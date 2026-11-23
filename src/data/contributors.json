@@ -1,0 +1,221 @@
+{
+  "mylawatan": {
+    "repo": "chunjie0213-ai/MyWisata-Malaysia-Tourism-Portal",
+    "isSolo": false,
+    "mode": "github-api",
+    "contributors": [
+      {
+        "login": "chunjie0213-ai",
+        "role": "Team Lead · Vendor & Outlet Owner",
+        "isOwner": true,
+        "avatarUrl": "https://avatars.githubusercontent.com/u/244511456?v=4",
+        "htmlUrl": "https://github.com/chunjie0213-ai"
+      },
+      {
+        "login": "TanZhengYang0912",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/192326899?v=4",
+        "htmlUrl": "https://github.com/TanZhengYang0912"
+      },
+      {
+        "login": "chihao0127",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/260450031?v=4",
+        "htmlUrl": "https://github.com/chihao0127"
+      },
+      {
+        "login": "sangyoutan617",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/295248974?v=4",
+        "htmlUrl": "https://github.com/sangyoutan617"
+      }
+    ]
+  },
+  "hripcb-lab": {
+    "repo": "chunjie0213-ai/HRIPCB-Preprocessing-Lab",
+    "isSolo": false,
+    "mode": "github-api",
+    "contributors": [
+      {
+        "login": "chunjie0213-ai",
+        "role": "CV Pipeline & Streamlit Owner",
+        "isOwner": true,
+        "avatarUrl": "https://avatars.githubusercontent.com/u/244511456?v=4",
+        "htmlUrl": "https://github.com/chunjie0213-ai"
+      },
+      {
+        "login": "TanZhengYang0912",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/192326899?v=4",
+        "htmlUrl": "https://github.com/TanZhengYang0912"
+      },
+      {
+        "login": "chihao0127",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/260450031?v=4",
+        "htmlUrl": "https://github.com/chihao0127"
+      },
+      {
+        "login": "Joskethegreat",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/144098501?v=4",
+        "htmlUrl": "https://github.com/Joskethegreat"
+      }
+    ]
+  },
+  "mysumber": {
+    "repo": "chunjie0213-ai/mySumber",
+    "isSolo": false,
+    "mode": "github-api",
+    "contributors": [
+      {
+        "login": "chunjie0213-ai",
+        "role": "Dataset, Admin & Edge AI Owner",
+        "isOwner": true,
+        "avatarUrl": "https://avatars.githubusercontent.com/u/244511456?v=4",
+        "htmlUrl": "https://github.com/chunjie0213-ai"
+      },
+      {
+        "login": "TanZhengYang0912",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/192326899?v=4",
+        "htmlUrl": "https://github.com/TanZhengYang0912"
+      },
+      {
+        "login": "chihao0127",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/260450031?v=4",
+        "htmlUrl": "https://github.com/chihao0127"
+      },
+      {
+        "login": "Joskethegreat",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/144098501?v=4",
+        "htmlUrl": "https://github.com/Joskethegreat"
+      }
+    ]
+  },
+  "ecosec-constructguard": {
+    "repo": "chunjie0213-ai/EcoSec-ConstructGuard",
+    "isSolo": false,
+    "badge": "Team Repo",
+    "mode": "snapshot-repo",
+    "contributors": [
+      {
+        "login": "chunjie0213-ai",
+        "role": "Full-Stack Architect · ImagineHack",
+        "isOwner": true,
+        "avatarUrl": "https://avatars.githubusercontent.com/u/244511456?v=4",
+        "htmlUrl": "https://github.com/chunjie0213-ai"
+      }
+    ]
+  },
+  "truebites": {
+    "repo": "chunjie0213-ai/TrueBites",
+    "isSolo": false,
+    "mode": "github-api",
+    "contributors": [
+      {
+        "login": "chunjie0213-ai",
+        "role": "AI Content Pipeline Owner",
+        "isOwner": true,
+        "avatarUrl": "https://avatars.githubusercontent.com/u/244511456?v=4",
+        "htmlUrl": "https://github.com/chunjie0213-ai"
+      },
+      {
+        "login": "chihao0127",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/260450031?v=4",
+        "htmlUrl": "https://github.com/chihao0127"
+      },
+      {
+        "login": "TanZhengYang0912",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/192326899?v=4",
+        "htmlUrl": "https://github.com/TanZhengYang0912"
+      },
+      {
+        "login": "tohlt-wp23-source",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/271665354?v=4",
+        "htmlUrl": "https://github.com/tohlt-wp23-source"
+      },
+      {
+        "login": "KYQ05",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/166084435?v=4",
+        "htmlUrl": "https://github.com/KYQ05"
+      },
+      {
+        "login": "Joskethegreat",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/144098501?v=4",
+        "htmlUrl": "https://github.com/Joskethegreat"
+      }
+    ]
+  },
+  "tarumt-chatbot": {
+    "repo": "chunjie0213-ai/tarumt-ai-chatbot",
+    "isSolo": true,
+    "badge": "Solo",
+    "mode": "github-api",
+    "contributors": [
+      {
+        "login": "chunjie0213-ai",
+        "role": "Sole ML & Desktop Engineer",
+        "isOwner": true,
+        "avatarUrl": "https://avatars.githubusercontent.com/u/244511456?v=4",
+        "htmlUrl": "https://github.com/chunjie0213-ai"
+      }
+    ]
+  },
+  "obesity-prediction": {
+    "repo": "chunjie0213-ai/obesity-level-prediction",
+    "isSolo": false,
+    "badge": "4-Member Team",
+    "mode": "snapshot-repo",
+    "contributors": [
+      {
+        "login": "chunjie0213-ai",
+        "role": "ML Modeling & Streamlit App",
+        "isOwner": true,
+        "avatarUrl": "https://avatars.githubusercontent.com/u/244511456?v=4",
+        "htmlUrl": "https://github.com/chunjie0213-ai"
+      }
+    ]
+  },
+  "tarumt-library": {
+    "repo": "chunjie0213-ai/TARUMT-Library-System",
+    "isSolo": false,
+    "badge": "4-Member Team",
+    "mode": "verified-team",
+    "contributors": [
+      {
+        "login": "chunjie0213-ai",
+        "role": "Borrowing & Booking Owner",
+        "isOwner": true,
+        "avatarUrl": "https://avatars.githubusercontent.com/u/244511456?v=4",
+        "htmlUrl": "https://github.com/chunjie0213-ai"
+      },
+      {
+        "login": "Joskethegreat",
+        "role": "Verified Teammate",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/144098501?v=4",
+        "htmlUrl": "https://github.com/Joskethegreat"
+      },
+      {
+        "login": "chihao0127",
+        "role": "Verified Teammate",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/260450031?v=4",
+        "htmlUrl": "https://github.com/chihao0127"
+      },
+      {
+        "login": "TanZhengYang0912",
+        "role": "Verified Teammate",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/192326899?v=4",
+        "htmlUrl": "https://github.com/TanZhengYang0912"
+      }
+    ]
+  },
+  "homez-ecommerce": {
+    "repo": "chunjie0213-ai/homez-ecommerce",
+    "isSolo": false,
+    "badge": "5-Member Team",
+    "mode": "snapshot-repo",
+    "contributors": [
+      {
+        "login": "chunjie0213-ai",
+        "role": "User Management Owner",
+        "isOwner": true,
+        "avatarUrl": "https://avatars.githubusercontent.com/u/244511456?v=4",
+        "htmlUrl": "https://github.com/chunjie0213-ai"
+      }
+    ]
+  }
+}
