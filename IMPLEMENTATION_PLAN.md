@@ -386,3 +386,18 @@ react / react-dom 从 ^19.3.1 锁为 19.3.1（R3F 9.8.2 的 peer 为 react >=19 
 | `react-dom/server` 预渲染、OG 封面重截 | 未实现 | Stretch；`og-cover.png` 仍是旧版视觉，需要在上线前用 `npm run record:demos -- --og-url ...` 重截 |
 
 **仍需你确认的事项（未改动 config 原文）**：实习窗口（config 仍为 Jun–Nov 2027）、是否加入 QA Automation、"16 / 14 States" 含义、各 Tier B 数字出处、MYLawatan 与 TrueBites 是否独立、Grand Finals 状态、全部 Engineering Notes 与中文文案的真实性审阅。
+
+---
+
+## v2 方向调整（2026-11-30，用户反馈"太普通"后）
+
+| 项 | v1 | v2 |
+|---|---|---|
+| 3D 位置 | 右侧展柜卡片（DOM 为主） | **全屏世界**：Canvas 铺满视口，滚动驱动镜头沿一条 CatmullRom 样条连续运镜（Hero → 9 个全屏项目场景 → 技术栈陪读 → 联系） |
+| 角色 | 带 navy 背景的方形贴图 + 边缘羽化 | **离线抠图**（`scripts/make-cutouts.py`，纯 NumPy/SciPy，无模型下载）+ 每个姿势一张深度图 → 2.5D 顶点位移：转向光标、弹簧摇头（bobblehead）、点击挤压回弹、拖动旋转 |
+| 配色 | 单一 navy + 琥珀 | **三面世界**：玩具面骨白 `#ECE8E0` + 信号橙 `#FF4F1F`；引擎面钴蓝 `#2233F0` + 酸性绿 `#D9FF3E`；联系页信号橙满版。**Seam 打开超过中线 → 整个世界翻转到引擎面** |
+| 字体 | Mona Sans 常规用法 | 巨型三行错位名字在公仔**身后**（前后景层次），每个字母随光标距离改变 wght/wdth（可变字体雕刻）+ 开场从发丝细渲染到粗体；Instrument Serif 斜体作第二声音 |
+| 装饰 | 图片里烘焙的发光立方体 | 抠图时去掉，改为真实 3D 线框立方体（随主题变色、被光标排斥） |
+| 转场 | 无 | 路由切换时墨色幕布 + 强调色缝线横扫 |
+
+导航速度保留：右侧场景索引条、⌘K、速览模式、`/projects` 表格。

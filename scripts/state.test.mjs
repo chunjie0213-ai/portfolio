@@ -139,3 +139,16 @@ test('routes: frozen URL scheme incl. /archive alias, trailing slash and 404', (
   assert.deepEqual(parseRoute('/nope', slugs), { kind: 'notfound' });
   assert.equal(normalizePath('/work/x/#y'), '/work/x');
 });
+
+import { stopIndex } from '../src/state/world.ts';
+
+test('world: scroll → float stop index is piecewise linear and clamped', () => {
+  const anchors = [0, 1000, 1500, 3000];
+  assert.equal(stopIndex(anchors, -50), 0);
+  assert.equal(stopIndex(anchors, 0), 0);
+  assert.equal(stopIndex(anchors, 500), 0.5);
+  assert.equal(stopIndex(anchors, 1250), 1.5);
+  assert.equal(stopIndex(anchors, 2250), 2.5);
+  assert.equal(stopIndex(anchors, 9999), 3);
+  assert.equal(stopIndex([], 100), 0);
+});

@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Search, Volume2, VolumeX } from 'lucide-react';
 import { useApp } from '../state/store.ts';
 import { useT } from '../i18n/index.ts';
@@ -16,10 +17,17 @@ export function TopBar() {
   const { route } = useRouter();
 
   const soundLabel = sound ? (audioRunning ? t.nav.soundOn : t.nav.soundResume) : t.nav.soundOff;
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
   const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
   return (
-    <header className="topbar">
+    <header className={`topbar${scrolled ? ' is-scrolled' : ''}`}>
       <div className="shell topbar__inner">
         <a href="/" onClick={onLink} className="topbar__name" aria-label={`${PROFILE_CONFIG.name} — ${t.nav.home}`}>
           <span className="topbar__dot" aria-hidden="true" />

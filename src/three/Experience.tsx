@@ -10,13 +10,14 @@ import * as THREE from 'three';
 import { useApp, selectReducedMotion } from '../state/store.ts';
 import { stepTier, tierSettings } from '../state/quality.ts';
 import { getProjects, PROJECT_SLUGS } from '../data/projects.ts';
-import { Avatar, poseUrl } from './Avatar.tsx';
+import { Avatar, poseUrl, depthUrl } from './Avatar.tsx';
+import { ContactShadow, FloatingCubes, PlinthRing, SideAtmosphere, nearProjects } from './WorldProps.tsx';
+import { world } from '../state/world.ts';
 import { CameraRig } from './CameraRig.tsx';
 import { Stage, MAT } from './Stage.tsx';
 import { TextureCache } from './textureCache.ts';
-import { BG } from './palette.ts';
+import { SIDES } from './palette.ts';
 
-const WIRE = '/avatar/avatar-wireframe.jpeg';
 
 
 
@@ -145,7 +146,10 @@ function World() {
   const touch = useMemo(() => window.matchMedia('(hover: none), (pointer: coarse)').matches, []);
   const settings = tierSettings(tier, touch);
 
-  const avatarCache = useMemo(() => new TextureCache(4, [poseUrl('idle'), WIRE]), []);
+  const avatarCache = useMemo(
+    () => new TextureCache(10, [poseUrl('idle'), poseUrl('wireframe'), depthUrl('idle'), depthUrl('wireframe')]),
+    []
+  );
   const screenCache = useMemo(() => new TextureCache(5), []);
   useEffect(() => {
     avatarCache.attach(gl);
@@ -156,28 +160,44 @@ function World() {
     };
   }, [gl, avatarCache, screenCache]);
 
-  // Keep the current project stage plus the previous one mounted (for the flight between).
+  const worldMode = slotKind === 'world';
+
+  // Slot mode: keep the current project stage plus the previous one (for the flight between).
   const [mounted, setMounted] = useState<string[]>([]);
   useEffect(() => {
-    if (station.kind !== 'project') return;
+    if (worldMode || station.kind !== 'project') return;
     setMounted((m) => {
       if (m[m.length - 1] === station.slug) return m;
       const keep = settings.stageRadius === 0 ? [] : m.filter((s) => s !== station.slug).slice(-1);
       return [...keep, station.slug];
     });
-  }, [station, settings.stageRadius]);
+  }, [station, settings.stageRadius, worldMode]);
 
+  // World mode: mount the stages around the scroll position (re-render only when the set changes).
+  const [near, setNear] = useState<string[]>([]);
+  useFrame(() => {
+    if (!worldMode) return;
+    const next = nearProjects(settings.stageRadius === 0 ? 0 : 1);
+    if (next.join() !== near.join()) setNear(next);
+  });
+
+  const list = worldMode ? near : mounted;
   return (
     <>
-      <ambientLight intensity={0.55} />
-      <directionalLight position={[3, 6, 5]} intensity={1.5} />
-      <directionalLight position={[-4, 3, -2]} intensity={0.35} color="#8FB3FF" />
+      <SideAtmosphere />
+      <ambientLight intensity={0.7} />
+      <directionalLight position={[3, 6, 5]} intensity={1.6} />
+      <directionalLight position={[-4, 3, -2]} intensity={0.45} color="#C9D2FF" />
       <Avatar cache={avatarCache} />
-      {mounted.map((slug) => {
+      <ContactShadow />
+      {slotKind !== 'stage' && <FloatingCubes />}
+      {worldMode && <PlinthRing slugs={PROJECT_SLUGS} />}
+      {list.map((slug) => {
         const p = projects.find((x) => x.slug === slug);
         if (!p) return null;
         const play = slotKind === 'stage' && station.kind === 'project' && station.slug === slug;
-        return <Stage key={slug} project={p} cache={screenCache} slugs={PROJECT_SLUGS} play={play} />;
+        const worldIndex = worldMode ? world.entries.findIndex((e) => e.stop.kind === 'project' && e.stop.slug === slug) : undefined;
+        return <Stage key={slug} project={p} cache={screenCache} slugs={PROJECT_SLUGS} play={play} worldIndex={worldIndex} />;
       })}
       <CameraRig slugs={PROJECT_SLUGS} parallax={settings.pointerParallax} />
     </>
@@ -256,7 +276,7 @@ export default function Experience() {
       onCreated={({ gl, scene }) => {
         gl.setClearColor(0x000000, 0);
         gl.autoClear = false;
-        scene.fog = new THREE.Fog(BG, 14, 34);
+        scene.fog = new THREE.Fog(SIDES.toy.bg, 18, 52);
         const canvas = gl.domElement;
         canvas.addEventListener('webglcontextlost', (e) => {
           if (disposing.current) return;

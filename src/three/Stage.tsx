@@ -7,7 +7,8 @@ import { slotPointer } from '../state/pointer.ts';
 import type { ViewProject } from '../data/projects.ts';
 import { SCREEN_FRAG, VERT_UV } from './shaders.ts';
 import { TextureCache } from './textureCache.ts';
-import { ACCENT, MUTED, NODE, PLINTH } from './palette.ts';
+import { ACCENT, INK, MUTED, NODE, PLINTH } from './palette.ts';
+import { world } from '../state/world.ts';
 import { GuardProp } from './guards.tsx';
 import { onRail, RAIL_RADIUS, stationAngle } from './stations.ts';
 
@@ -30,10 +31,10 @@ export const MAT = {
   plinth: new THREE.MeshStandardMaterial({ color: PLINTH, roughness: 0.62, metalness: 0.25 }),
   node: new THREE.MeshStandardMaterial({ color: NODE, roughness: 0.5, metalness: 0.2 }),
   accent: new THREE.MeshBasicMaterial({ color: ACCENT, toneMapped: false }),
-  ink: new THREE.MeshStandardMaterial({ color: '#C9D1DD', roughness: 0.45, metalness: 0.1 }),
+  ink: new THREE.MeshStandardMaterial({ color: INK, roughness: 0.45, metalness: 0.05 }),
   muted: new THREE.MeshStandardMaterial({ color: MUTED, roughness: 0.6 }),
-  dark: new THREE.MeshStandardMaterial({ color: '#0B1322', roughness: 0.7 }),
-  glass: new THREE.MeshStandardMaterial({ color: '#9FB4CC', transparent: true, opacity: 0.16, roughness: 0.1, depthWrite: false }),
+  dark: new THREE.MeshStandardMaterial({ color: '#0E0E14', roughness: 0.6 }),
+  glass: new THREE.MeshStandardMaterial({ color: '#E4E8FF', transparent: true, opacity: 0.2, roughness: 0.1, depthWrite: false }),
   line: new THREE.LineBasicMaterial({ color: MUTED, transparent: true, opacity: 0.55 }),
 };
 
@@ -60,11 +61,13 @@ interface StageProps {
   project: ViewProject;
   cache: TextureCache;
   slugs: readonly string[];
-  /** Play the guard moment (only on the case page, once the camera arrives). */
+  /** Play the guard moment (case page, once the camera arrives). */
   play: boolean;
+  /** Home world: this stage's index in the scroll spline; it plays when the scroll holds it. */
+  worldIndex?: number;
 }
 
-export function Stage({ project, cache, slugs, play }: StageProps) {
+export function Stage({ project, cache, slugs, play, worldIndex }: StageProps) {
   const group = useRef<THREE.Group>(null);
   const spin = useRef<THREE.Group>(null);
   const reduced = useApp(selectReducedMotion);
@@ -159,9 +162,10 @@ export function Stage({ project, cache, slugs, play }: StageProps) {
     // Guard moment clock: plays once per mount on the case page, after the texture is up.
     // Home-page previews and reduced motion show the finished state, no theatrics.
     const c = clock.current;
-    if (play && hasTex && !played.current && !reduced) {
+    const playing = worldIndex !== undefined ? Math.abs(world.f - worldIndex) < 0.2 : play;
+    if (playing && hasTex && !played.current && !reduced) {
       played.current = true;
-      c.t = -0.6; // let the camera arrive first
+      c.t = worldIndex !== undefined ? -0.15 : -0.6; // let the camera arrive first
       c.playing = true;
     }
     if (c.playing) {
@@ -169,6 +173,9 @@ export function Stage({ project, cache, slugs, play }: StageProps) {
       if (c.t >= GUARD_SECONDS + 0.6) c.playing = false;
     }
     if (isBench) uniforms.uSweep.value = Math.min(1, Math.max(0, c.t / GUARD_SECONDS));
+
+    // Home world: stages leave the shot once the scroll is past the project scenes.
+    if (group.current && worldIndex !== undefined) group.current.visible = world.f < world.entries.length - 2.45;
 
     // Drag-to-turn with a spring back to rest.
     if (spin.current) {

@@ -118,7 +118,7 @@ export function AboutPage() {
   }, [line]);
 
   return (
-    <div className="shell home" style={{ paddingBottom: 96 }}>
+    <div className="shell split" style={{ paddingBottom: 96 }}>
       <div style={{ paddingTop: 'calc(var(--topbar) + 48px)' }}>
         <p className="t-mono">{t.about.eyebrow}</p>
         <h1 className="t-h1" style={{ marginTop: 8, maxWidth: '12ch' }}>
@@ -166,7 +166,7 @@ export function AboutPage() {
           ))}
         </ul>
       </div>
-      <aside className="home__aside">
+      <aside className="home-aside">
         <div style={{ display: 'flex', flexDirection: 'column', height: '100%', gap: 14 }}>
           <Vitrine wireLine={line} className="about-vitrine" />
           <label className="t-mono" htmlFor="seam" style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
@@ -196,7 +196,7 @@ export function NotFound() {
     dispatch({ type: 'SECTION', section: 'notfound' });
   }, [dispatch]);
   return (
-    <div className="shell home" style={{ paddingBottom: 96 }}>
+    <div className="shell split" style={{ paddingBottom: 96 }}>
       <div style={{ paddingTop: 'calc(var(--topbar) + 80px)', minHeight: '70svh' }}>
         <p className="t-mono">404</p>
         <h1 className="t-h1" style={{ marginTop: 8, maxWidth: '14ch' }}>
@@ -209,7 +209,7 @@ export function NotFound() {
           <ArrowLeft size={18} aria-hidden="true" /> {t.notFound.home}
         </a>
       </div>
-      <aside className="home__aside">
+      <aside className="home-aside">
         <Vitrine />
       </aside>
     </div>

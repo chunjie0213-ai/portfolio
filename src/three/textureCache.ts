@@ -26,7 +26,8 @@ export class TextureCache {
     return this.resolved.get(url) ?? null;
   }
 
-  load(url: string): Promise<THREE.Texture> {
+  /** `linear`: data textures (depth maps) are not colour and must not be sRGB-decoded. */
+  load(url: string, opts: { linear?: boolean } = {}): Promise<THREE.Texture> {
     const existing = this.entries.get(url);
     if (existing) {
       this.touch(url);
@@ -36,7 +37,7 @@ export class TextureCache {
       this.loader.load(
         url,
         (tex) => {
-          tex.colorSpace = THREE.SRGBColorSpace;
+          tex.colorSpace = opts.linear ? THREE.NoColorSpace : THREE.SRGBColorSpace;
           tex.generateMipmaps = false;
           tex.minFilter = THREE.LinearFilter;
           tex.magFilter = THREE.LinearFilter;

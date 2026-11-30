@@ -22,12 +22,37 @@ float vnoise(vec2 p) {
 `;
 
 /**
- * Avatar "vitrine" material.
- * - Pose change: noise-threshold dissolve with an amber edge (no double-exposure ghosting).
- * - The Seam: wireframe pose shows in UV x ∈ [0.5, uLine] only (the wire art exists only
- *   on the right half). An amber hairline with an RGB split marks uLine.
- * - Edge feather into transparency so the plate melts into the matching page background.
+ * Avatar material (v2): RGBA cut-out poses on a subdivided plane.
+ * - Vertex: a soft depth dome (per pose) pushes the toy forward, so yaw/parallax reads as a
+ *   solid figure, plus a bobble-head sway that only bends the upper body.
+ * - Pose change: noise dissolve with an accent edge on the figure only.
+ * - The Seam: the wireframe pose shows in UV x ∈ [0.5, uLine] (wire art exists on the right
+ *   half only), with an accent hairline and a small chromatic split.
  */
+export const AVATAR_VERT = /* glsl */ `
+uniform sampler2D uDepthA;
+uniform sampler2D uDepthB;
+uniform float uMix;
+uniform float uDepth;
+uniform float uSway;
+uniform float uSquash;
+varying vec2 vUv;
+void main() {
+  vUv = uv;
+  float d = mix(texture2D(uDepthA, uv).r, texture2D(uDepthB, uv).r, uMix);
+  vec3 p = position;
+  p.z += d * uDepth;
+  float upper = smoothstep(0.5, 0.92, uv.y);
+  p.x += uSway * upper * (uv.y - 0.5) * 0.9;
+  p.z += abs(uSway) * upper * 0.05;
+  // squash & stretch around the pedestal (bottom) so the feet stay planted
+  float fromBase = uv.y - 0.06;
+  p.y += fromBase * 2.0 * (uSquash * -0.10);
+  p.x *= 1.0 + uSquash * 0.06 * smoothstep(0.1, 0.6, uv.y);
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+}
+`;
+
 export const AVATAR_FRAG = /* glsl */ `
 uniform sampler2D uPoseA;
 uniform sampler2D uPoseB;
@@ -40,56 +65,47 @@ uniform float uTime;
 uniform float uHasWire;
 uniform float uFlash;
 uniform vec3 uAccent;
-uniform vec3 uBgLin;
 varying vec2 vUv;
 ${NOISE}
 
 void main() {
   vec2 uv = vUv;
-  vec3 a = texture2D(uPoseA, uv).rgb;
-  vec3 b = texture2D(uPoseB, uv).rgb;
+  vec4 a = texture2D(uPoseA, uv);
+  vec4 b = texture2D(uPoseB, uv);
 
-  // 1. Pose dissolve. The amber edge only lives on the figure (not the plate background),
-  //    so a pose change reads as the toy re-rendering, not as noise on the backdrop.
   float n = vnoise(uv * 22.0) * 0.65 + vnoise(uv * 70.0) * 0.35;
   float edgeW = 0.03;
   float keepA = smoothstep(uMix - edgeW, uMix + edgeW, n);
-  vec3 col = mix(b, a, keepA);
+  vec4 col = mix(b, a, keepA);
   float dissolving = step(0.001, uMix) * step(uMix, 0.999);
-  float figure = max(smoothstep(0.025, 0.09, distance(a, uBgLin)), smoothstep(0.025, 0.09, distance(b, uBgLin)));
-  float rim = (1.0 - abs(keepA * 2.0 - 1.0));
-  rim = rim * rim * dissolving * figure;
-  col += uAccent * rim * 0.55;
+  float rim = 1.0 - abs(keepA * 2.0 - 1.0);
+  rim = rim * rim * dissolving * max(a.a, b.a);
+  col.rgb += uAccent * rim * 0.8;
+  col.a = max(col.a, rim * 0.9);
 
-  // 2. The Seam (wireframe half, right side only)
   float inWire = uHasWire * step(0.5, uv.x) * (1.0 - smoothstep(uLine - 0.004, uLine, uv.x));
   if (inWire > 0.0) {
-    vec3 w = texture2D(uWire, uv).rgb;
+    vec4 w = texture2D(uWire, uv);
     float band = exp(-pow((uv.y - uScanY) * 9.0, 2.0)) * uScan;
-    w += vec3(0.20, 0.55, 0.65) * band * 0.35;
+    w.rgb += vec3(0.25, 0.65, 0.75) * band * 0.4 * w.a;
     col = mix(col, w, inWire);
   }
   float dLine = abs(uv.x - uLine);
   float lineOn = uHasWire * step(0.5005, uLine) * step(uLine, 0.995);
-  float hair = smoothstep(0.0035, 0.0, dLine) * lineOn;
-  float halo = exp(-dLine * 90.0) * 0.35 * lineOn;
+  float hair = smoothstep(0.004, 0.0, dLine) * lineOn;
+  float halo = exp(-dLine * 70.0) * 0.4 * lineOn;
   if (hair + halo > 0.001) {
-    float split = 0.006 * (hair + halo);
+    float split = 0.007 * (hair + halo);
     float r = texture2D(uPoseA, uv + vec2(split, 0.0)).r;
     float bl = texture2D(uPoseA, uv - vec2(split, 0.0)).b;
-    col = mix(col, vec3(r, col.g, bl), clamp(halo * 2.0, 0.0, 1.0));
-    col += uAccent * (hair * 1.1 + halo);
+    col.rgb = mix(col.rgb, vec3(r, col.g, bl), clamp(halo * 2.0, 0.0, 1.0) * col.a);
+    float line = hair * smoothstep(0.02, 0.06, uv.y) * smoothstep(0.995, 0.95, uv.y);
+    col.rgb = mix(col.rgb, uAccent, line);
+    col.a = max(col.a, line);
   }
-
-  // 3. Reaction flash (surprised / celebrate)
-  float onFigure = smoothstep(0.025, 0.09, distance(col, uBgLin));
-  col += uAccent * uFlash * 0.12 * onFigure * (0.6 + 0.4 * vnoise(uv * 8.0 + uTime));
-
-  // 4. Edge feather (soft rounded square)
-  vec2 q = abs(uv - 0.5) * 2.0;
-  float d = max(q.x, q.y);
-  float alpha = 1.0 - smoothstep(0.86, 0.995, d);
-  gl_FragColor = vec4(col, alpha);
+  col.rgb += uAccent * uFlash * 0.14 * col.a * (0.6 + 0.4 * vnoise(uv * 8.0 + uTime));
+  if (col.a < 0.003) discard;
+  gl_FragColor = col;
   #include <colorspace_fragment>
 }
 `;

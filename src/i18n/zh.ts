@@ -70,8 +70,9 @@ export const zh: Dict<typeof en> = {
     copyEmail: '复制邮箱',
     copied: '已复制',
     copyFailed: '复制失败，邮箱见下方',
-    seamHint: '鼠标移到展柜上，看看里面',
-    seamHintTouch: '长按展柜，看看里面',
+    seamHint: '鼠标移到公仔身上，看看里面',
+    cursor: '看看里面 · 拖动转身 · 点一下',
+    seamHintTouch: '长按公仔，看看里面',
   },
   vitrine: {
     rendering: '渲染中',
@@ -82,6 +83,10 @@ export const zh: Dict<typeof en> = {
   work: {
     eyebrow: '精选作品',
     heading: '九个项目。每个都有一套系统、一个取舍、一处局限。',
+    introA: '九个系统。',
+    introB: '每一个都在防',
+    introC: '一种失败。',
+    introBody: '往下滚动，进入引擎室。每个展台都会重演这个项目要防住的那一刻，点开就是真实的系统、取舍与局限。',
     featured: '重点项目',
     archive: '其他项目',
     open: '查看案例',
@@ -92,6 +97,8 @@ export const zh: Dict<typeof en> = {
   stack: {
     eyebrow: '技术栈',
     heading: '按项目归类的工具。',
+    headingA: '工具，',
+    headingB: '按用到它们的项目归类。',
     groups: {
       languages: '语言',
       web: 'Web 与 API',

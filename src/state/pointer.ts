@@ -12,6 +12,8 @@ export const slotPointer = {
   drag: 0,
   /** Seam position set by the About page slider (0.5..1), or null when not in manual mode. */
   manualLine: null as number | null,
+  /** Incremented on every click/tap on the figure (squash & stretch impulse). */
+  pokes: 0,
   /** Index of the flow node hovered in the DOM list (mirrored in the 3D rail). */
   flowFocus: -1,
 };

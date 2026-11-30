@@ -58,8 +58,9 @@ export const en = {
     copyEmail: 'Copy email',
     copied: 'Copied',
     copyFailed: 'Copy failed — email shown below',
-    seamHint: 'Hover the case to look inside',
-    seamHintTouch: 'Press and hold the case to look inside',
+    seamHint: 'Hover the figure to look inside',
+    cursor: 'look inside · drag to turn · click',
+    seamHintTouch: 'Press and hold the figure to look inside',
   },
   vitrine: {
     rendering: 'rendering',
@@ -70,6 +71,11 @@ export const en = {
   work: {
     eyebrow: 'Selected work',
     heading: 'Nine projects. Each one has a system, a trade-off and a limit.',
+    introA: 'Nine systems.',
+    introB: 'Each one guards',
+    introC: 'against one failure.',
+    introBody:
+      'Scroll into the engine room. Every stage replays the moment its project exists to prevent, then opens into the real system, its trade-off and its limits.',
     featured: 'Featured',
     archive: 'Also built',
     open: 'Open case',
@@ -80,6 +86,8 @@ export const en = {
   stack: {
     eyebrow: 'Stack',
     heading: 'Tools, by the projects that use them.',
+    headingA: 'Tools,',
+    headingB: 'by the projects that use them.',
     groups: {
       languages: 'Languages',
       web: 'Web & APIs',

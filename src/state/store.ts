@@ -19,7 +19,8 @@ export type QualityOverride = 'auto' | 'high' | 'low';
 
 /** What the 3D camera is looking at inside the active slot. */
 export type Station = { kind: 'avatar' } | { kind: 'project'; slug: string };
-export type SlotKind = 'vitrine' | 'stage' | 'about';
+export type SlotKind = 'vitrine' | 'stage' | 'about' | 'world';
+export type Side = 'toy' | 'engine' | 'signal';
 
 export interface PerfSnapshot {
   fps: number;
@@ -98,6 +99,9 @@ export interface AppState {
   /** Scene parts whose textures are on the GPU ('avatar', 'stage:<slug>'): DOM fallbacks hide then. */
   ready: Record<string, true>;
   toast: { id: number; text: string } | null;
+  /** Colour side of the world for the current scene; the open Seam flips the hero to engine. */
+  sceneSide: Side;
+  seamFlip: boolean;
 
   setLang: (lang: Lang) => void;
   dispatch: (e: AvatarEvent) => void;
@@ -122,6 +126,8 @@ export interface AppState {
   markReady: (key: string) => void;
   clearReady: () => void;
   showToast: (text: string) => void;
+  setSceneSide: (side: Side) => void;
+  setSeamFlip: (on: boolean) => void;
 }
 
 const now = () => (typeof performance !== 'undefined' ? performance.now() : 0);
@@ -153,6 +159,8 @@ export const useApp = create<AppState>((set, get) => {
     perf: null,
     ready: {},
     toast: null,
+    sceneSide: 'toy',
+    seamFlip: false,
 
     setLang: (lang) => {
       writeStorage('cj-lang', lang);
@@ -208,6 +216,12 @@ export const useApp = create<AppState>((set, get) => {
       set((s) => ({ ready: { ...s.ready, [key]: true } }));
     },
     clearReady: () => set({ ready: {} }),
+    setSceneSide: (sceneSide) => {
+      if (get().sceneSide !== sceneSide) set({ sceneSide });
+    },
+    setSeamFlip: (seamFlip) => {
+      if (get().seamFlip !== seamFlip) set({ seamFlip });
+    },
     showToast: (text) => {
       const id = Date.now();
       set({ toast: { id, text } });
@@ -219,3 +233,4 @@ export const useApp = create<AppState>((set, get) => {
 });
 
 export const selectReducedMotion = (s: AppState) => s.manualReducedMotion ?? s.osReducedMotion;
+export const selectSide = (s: AppState): Side => (s.seamFlip && s.sceneSide === 'toy' ? 'engine' : s.sceneSide);

@@ -13,7 +13,7 @@ test.describe('desktop features', () => {
     await page.getByTestId('lang-toggle').click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans');
     await expect(page.getByText('全栈与 Applied AI 工程师')).toBeVisible();
-    await expect(page.getByRole('heading', { name: '九个项目。每个都有一套系统、一个取舍、一处局限。' })).toBeVisible();
+    await expect(page.getByText('九个系统。')).toBeVisible();
     // A case page in Chinese: overlay prose, untouched facts.
     await page.goto(url(testInfo, '/work/obesity-prediction'));
     await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans');
@@ -49,7 +49,8 @@ test.describe('desktop features', () => {
     await page.waitForTimeout(4500); // idle prefetch of the synth chunk happens; still no context
     await page.mouse.wheel(0, 1200);
     await page.getByTestId('work-row-truebites').hover();
-    await page.mouse.wheel(0, -3000);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(page.locator('#avatar-mirror')).toHaveAttribute('data-avatar-state', 'idle');
     expect(await page.evaluate(() => (window as unknown as { __audioCtx: number }).__audioCtx)).toBe(0);
     const toggle = page.getByTestId('sound-toggle');
     await expect(toggle).toHaveAttribute('aria-pressed', 'false');
@@ -81,10 +82,10 @@ test.describe('desktop features', () => {
     await page.keyboard.press('Escape');
     await expect(page.locator(mirror)).toHaveAttribute('data-avatar-state', 'idle');
 
-    const vb = (await page.getByTestId('vitrine').boundingBox())!;
+    const vb = (await page.getByTestId('figure-hit').boundingBox())!;
     // Four quick clicks (~150 ms apart, a human double-double-click pace).
     for (let i = 0; i < 4; i++) {
-      await page.mouse.click(vb.x + 60, vb.y + 120);
+      await page.mouse.click(vb.x + vb.width * 0.5, vb.y + vb.height * 0.45);
       await page.waitForTimeout(150);
     }
     await expect(page.locator(mirror)).toHaveAttribute('data-avatar-state', 'surprised');
@@ -146,12 +147,12 @@ test.describe('desktop features', () => {
     expectClean(problems);
   });
 
-  test('The Seam: hovering the right half opens the wireframe; the line follows the cursor', async ({ page, problems }, testInfo) => {
+  test('The Seam: hovering the right half opens the wireframe and flips the world to its engine side', async ({ page, problems }, testInfo) => {
     await page.goto(url(testInfo, '/'));
     await waitWebglReady(page);
     await expect.poll(() => page.evaluate(() => (window as unknown as { __app: { getState(): { bootDone: boolean } } }).__app.getState().bootDone)).toBe(true);
     await expect(page.locator(mirror)).toHaveAttribute('data-avatar-state', 'idle', { timeout: 6_000 });
-    const box = (await page.getByTestId('vitrine').boundingBox())!;
+    const box = (await page.getByTestId('figure-hit').boundingBox())!;
     const line = () =>
       page.evaluate(() => {
         const t = (window as unknown as { __three: { scene: { traverse(cb: (o: { material?: { uniforms?: { uLine?: { value: number } } } }) => void): void } } }).__three;
@@ -164,10 +165,12 @@ test.describe('desktop features', () => {
     await page.mouse.move(5, 5);
     await expect.poll(line).toBeLessThan(0.52);
     await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5);
-    await page.mouse.move(box.x + box.width * 0.7, box.y + box.height * 0.45, { steps: 4 });
+    await page.mouse.move(box.x + box.width * 0.88, box.y + box.height * 0.45, { steps: 4 });
     await expect.poll(line).toBeGreaterThan(0.6);
+    await expect(page.locator('html')).toHaveAttribute('data-side', 'engine');
     await page.mouse.move(5, 5);
     await expect.poll(line).toBeLessThan(0.52);
+    await expect(page.locator('html')).toHaveAttribute('data-side', 'toy');
     expectClean(problems);
   });
 
@@ -196,13 +199,13 @@ test.describe('desktop features', () => {
       ext.loseContext();
     });
     await expect(page.locator('html')).toHaveAttribute('data-webgl', 'lost');
-    await expect(page.getByTestId('vitrine')).toHaveAttribute('data-gl-ready', 'false');
+    await expect(page.locator('.hero-fallback')).toHaveAttribute('data-gl-ready', 'false');
     await expect(page.locator(mirror)).toBeVisible();
     const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    expect(bg).toBe('rgb(14, 23, 40)');
+    expect(bg).toBe('rgb(236, 232, 224)'); // bone page, never blank white/black
     await page.evaluate(() => (window as unknown as { __lose: WEBGL_lose_context }).__lose.restoreContext());
     await waitWebglReady(page);
-    await expect(page.getByTestId('vitrine')).toHaveAttribute('data-gl-ready', 'true', { timeout: 20_000 });
+    await expect(page.locator('.hero-fallback')).toHaveAttribute('data-gl-ready', 'true', { timeout: 20_000 });
     problems.errors = problems.errors.filter((e) => !/context lost|CONTEXT_LOST/i.test(e));
     expectClean(problems);
   });
@@ -226,6 +229,28 @@ test.describe('desktop features', () => {
     await expect.poll(line).toBeGreaterThan(0.8);
     await page.keyboard.press('Home');
     await expect.poll(line).toBeLessThan(0.52);
+    expectClean(problems);
+  });
+
+  test('home world: scrolling flies the camera through the scenes and switches the colour side', async ({ page, problems }, testInfo) => {
+    await page.goto(url(testInfo, '/'));
+    await waitWebglReady(page);
+    await expect(page.locator('html')).toHaveAttribute('data-side', 'toy');
+    const f = () => page.evaluate(() => {
+      const t = (window as unknown as { __three: { camera: { position: { x: number } } } }).__three;
+      return t.camera.position.x;
+    });
+    const x0 = await f();
+    await page.locator('#p-hripcb-lab').scrollIntoViewIfNeeded();
+    await page.evaluate(() => window.scrollBy(0, 200));
+    await expect(page.locator('html')).toHaveAttribute('data-side', 'engine');
+    await expect.poll(f, { timeout: 8_000 }).toBeGreaterThan(x0 + 5);
+    await page.locator('#contact').scrollIntoViewIfNeeded();
+    await expect(page.locator('html')).toHaveAttribute('data-side', 'signal');
+    await page.locator('#stack').scrollIntoViewIfNeeded();
+    await page.evaluate(() => window.scrollBy(0, 300));
+    await expect(page.locator('html')).toHaveAttribute('data-side', 'toy');
+    await expect(page.locator('#avatar-mirror')).toHaveAttribute('data-avatar-state', 'thinking');
     expectClean(problems);
   });
 
@@ -254,7 +279,8 @@ test.describe('fallbacks', () => {
   test('mobile: touch layout, palette reachable, sound toggle works', async ({ page, problems }, testInfo) => {
     test.skip(testInfo.project.name !== 'mobile', 'mobile project only');
     await page.goto(url(testInfo, '/'));
-    await expect(page.getByTestId('vitrine')).toBeVisible();
+    await expect(page.locator('main h1')).toBeVisible();
+    await expect(page.locator('#avatar-mirror')).toBeAttached();
     await page.getByTestId('palette-trigger').tap();
     await expect(page.getByTestId('palette')).toBeVisible();
     await page.keyboard.type('chatbot');

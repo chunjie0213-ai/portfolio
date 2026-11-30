@@ -3,7 +3,7 @@ import { useSlot } from '../hooks/useSlot.ts';
 import { useT } from '../i18n/index.ts';
 import { sfx } from '../audio/sound.ts';
 
-const poseSrc = (pose: string) => `/avatar/avatar-${pose}.jpeg`;
+const poseSrc = (pose: string) => `/avatar/cut/${pose}.webp`;
 
 /** True when the 3D layer is drawing the avatar, so the DOM image can step back. */
 export function useGlReady(key: string): boolean {

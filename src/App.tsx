@@ -1,7 +1,7 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Analytics } from '@vercel/analytics/react';
 import { RouterProvider, useLinkHandler, useRouter } from './hooks/useRouter.tsx';
-import { useApp, selectReducedMotion } from './state/store.ts';
+import { useApp, selectReducedMotion, selectSide } from './state/store.ts';
 import { routeSection } from './state/routes.ts';
 import { useHtmlLang, useT } from './i18n/index.ts';
 import { getProjects } from './data/projects.ts';
@@ -85,6 +85,39 @@ function useGlobalEffects() {
     document.documentElement.classList.toggle('reduced-motion', reduced);
   }, [reduced]);
 
+  // Magnetic primary buttons: a small pull toward the cursor, springing back on leave.
+  useEffect(() => {
+    if (reduced || window.matchMedia('(hover: none)').matches) return;
+    let active: HTMLElement | null = null;
+    const onMove = (e: PointerEvent) => {
+      const el = (e.target as HTMLElement | null)?.closest<HTMLElement>('.btn-primary') ?? null;
+      if (active && active !== el) {
+        active.style.setProperty('--mx', '0px');
+        active.style.setProperty('--my', '0px');
+        active.style.transition = '';
+      }
+      active = el;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
+      const dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+      el.style.setProperty('--mx', `${(dx * 6).toFixed(1)}px`);
+      el.style.setProperty('--my', `${(dy * 4).toFixed(1)}px`);
+    };
+    window.addEventListener('pointermove', onMove, { passive: true });
+    return () => window.removeEventListener('pointermove', onMove);
+  }, [reduced]);
+
+  // The world's colour side lives on <html data-side> (CSS tokens switch from it).
+  const side = useApp(selectSide);
+  useEffect(() => {
+    document.documentElement.dataset.side = side;
+  }, [side]);
+  useEffect(() => {
+    useApp.getState().setSeamFlip(false);
+    if (route.kind !== 'home') useApp.getState().setSceneSide('toy');
+  }, [route]);
+
   // Route → avatar section + document title + meta description.
   useEffect(() => {
     const app = useApp.getState();
@@ -101,6 +134,23 @@ function useGlobalEffects() {
     document.title = title;
     document.querySelector('meta[name="description"]')?.setAttribute('content', t.meta.description);
   }, [route, t, lang]);
+}
+
+/** Route change: an ink sheet wipes across with the accent seam on its edge. */
+function RouteWipe() {
+  const { pathname } = useRouter();
+  const reduced = useApp(selectReducedMotion);
+  const [n, setN] = useState(0);
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    setN((x) => x + 1);
+  }, [pathname]);
+  if (n === 0 || reduced) return null;
+  return <div className="wipe" key={n} aria-hidden="true" />;
 }
 
 function Toast() {
@@ -172,6 +222,7 @@ function Shell() {
         {route.kind === 'notfound' && <NotFound />}
       </main>
       <Footer />
+      <RouteWipe />
       <CommandPalette />
       <EnginePanel />
       <Toast />

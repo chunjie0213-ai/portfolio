@@ -21,6 +21,10 @@ for (const [name, path] of SHOTS) {
     if (testInfo.project.name !== 'no-webgl') await waitWebglReady(page);
     await page.waitForTimeout(3800);
     await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-${name}.png` });
-    await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-${name}-full.png`, fullPage: true, scale: 'css' });
+    // The home page is a long scroll film: viewport shots only (a full-page capture exceeds
+    // Chromium's texture limit). Other pages also get a full-page shot.
+    if (!name.startsWith('home')) {
+      await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-${name}-full.png`, fullPage: true, scale: 'css' });
+    }
   });
 }

@@ -1,8 +1,17 @@
-/** Colour tokens mirrored from CSS (`src/index.css` :root). Keep in sync. */
-export const BG = '#0E1728';
-export const BG_FLOOR = '#15273D';
-export const INK = '#E8ECF2';
-export const MUTED = '#8A96AB';
-export const ACCENT = '#FF8A3D';
-export const PLINTH = '#16233A';
-export const NODE = '#2E4266';
+/** Colour tokens mirrored from CSS (`src/index.css` html[data-side]). Keep in sync. */
+import type { Side } from '../state/store.ts';
+
+export const SIDES: Record<Side, { bg: string; ink: string; accent: string; muted: string }> = {
+  toy: { bg: '#ECE8E0', ink: '#111114', accent: '#FF4F1F', muted: '#5E5E66' },
+  engine: { bg: '#2233F0', ink: '#F3F0E8', accent: '#D9FF3E', muted: '#B9C0FF' },
+  signal: { bg: '#FF4F1F', ink: '#111114', accent: '#111114', muted: '#3D170B' },
+};
+
+/** Project stages always live on the engine side (cobalt blueprint). */
+export const ENGINE = SIDES.engine;
+export const ACCENT = ENGINE.accent;
+export const INK = ENGINE.ink;
+export const MUTED = ENGINE.muted;
+export const PLINTH = '#1424B8';
+export const NODE = '#3A4BFF';
+export const BG = ENGINE.bg;
