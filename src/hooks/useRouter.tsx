@@ -1,118 +1,96 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useState,
-  type ReactNode,
-} from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { normalizePath, parseRoute, type Route } from '../state/routes.ts';
+import { PROJECT_SLUGS } from '../data/projects.ts';
 
-interface RouterContextValue {
+interface RouterValue {
   pathname: string;
-  isTransitioning: boolean;
+  route: Route;
   navigate: (to: string, options?: { hash?: string }) => void;
 }
 
-const RouterContext = createContext<RouterContextValue>({
+const RouterContext = createContext<RouterValue>({
   pathname: '/',
-  isTransitioning: false,
+  route: { kind: 'home' },
   navigate: () => {},
 });
 
-function normalizePath(path: string): string {
-  const clean = path.split('#')[0].split('?')[0] || '/';
-  if (clean.length > 1 && clean.endsWith('/')) return clean.slice(0, -1);
-  return clean;
+function scrollToHash(hash?: string) {
+  if (!hash) {
+    window.scrollTo(0, 0);
+    return;
+  }
+  window.requestAnimationFrame(() => {
+    const el = document.getElementById(hash);
+    if (el) el.scrollIntoView({ block: 'start' });
+  });
 }
 
-const PREFETCH_IMAGES = [
-  '/projects/mylawatan-landing.webp',
-  '/projects/mylawatan-events-live.webp',
-  '/projects/mylawatan-vendor-overview.webp',
-  '/projects/mylawatan-vendor-scanner.webp',
-  '/projects/hripcb-pcb-raw.webp',
-  '/projects/hripcb-streamlit.webp',
-  '/projects/mysumber-customer.webp',
-  '/projects/mysumber-usage.webp',
-  '/projects/mysumber-admin.webp',
-  '/projects/mysumber-inventory.webp',
-  '/projects/constructguard-dashboard.webp',
-  '/projects/constructguard-view2.webp',
-  '/projects/truebites-discovery.webp',
-  '/projects/truebites-map.webp',
-  '/projects/truebites-admin.webp',
-  '/projects/chatbot-desktop-ui.webp',
-  '/projects/obesity-lumina-ui.webp',
-  '/projects/obesity-results-live.webp',
-  '/projects/library-cli-real.webp',
-  '/projects/library-borrows-real.webp',
-  '/projects/homez-storefront.webp',
-  '/projects/homez-home.webp',
-];
+/** Moves focus to the new page's <h1> so keyboard and screen-reader users land on content. */
+function focusHeading() {
+  window.requestAnimationFrame(() => {
+    const h1 = document.querySelector<HTMLElement>('main h1');
+    if (h1) {
+      h1.setAttribute('tabindex', '-1');
+      h1.focus({ preventScroll: true });
+    }
+  });
+}
 
-/**
- * Clean client-side router synchronized with AnimatePresence exit-before-scroll-reset:
- * - Never calls synchronous `window.scrollTo(0, 0)` before exiting transitions settle
- * - Prefetches active real project screenshots on idle mount for zero-flicker navigation
- */
-export function RouterProvider({
-  children,
-  onAfterRouteChange,
-}: {
-  children: ReactNode;
-  onAfterRouteChange?: (hash?: string) => void;
-}) {
-  const [pathname, setPathname] = useState<string>(() =>
-    typeof window !== 'undefined' ? normalizePath(window.location.pathname) : '/'
-  );
+export function RouterProvider({ children }: { children: ReactNode }) {
+  const [pathname, setPathname] = useState(() => normalizePath(window.location.pathname));
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      PREFETCH_IMAGES.forEach((src) => {
-        const img = new window.Image();
-        img.decoding = 'async';
-        img.src = src;
-      });
-    }, 300);
-    return () => window.clearTimeout(timer);
-  }, []);
-
-  useEffect(() => {
-    const onPopState = () => {
+    if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
+    const onPop = () => {
       setPathname(normalizePath(window.location.pathname));
-      onAfterRouteChange?.(window.location.hash.replace(/^#/, '') || undefined);
+      scrollToHash(window.location.hash.replace(/^#/, '') || undefined);
     };
-    window.addEventListener('popstate', onPopState);
-    return () => {
-      window.removeEventListener('popstate', onPopState);
-    };
-  }, [onAfterRouteChange]);
+    window.addEventListener('popstate', onPop);
+    // Cold deep link with a hash (e.g. /#work)
+    if (window.location.hash) scrollToHash(window.location.hash.slice(1));
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
 
   const navigate = useCallback(
     (to: string, options?: { hash?: string }) => {
-      const targetPath = normalizePath(to);
-      const targetHash = options?.hash;
-
-      if (targetPath === pathname) {
-        onAfterRouteChange?.(targetHash);
-        return;
+      const target = normalizePath(to);
+      const hash = options?.hash;
+      const url = hash ? `${target}#${hash}` : target;
+      if (target !== pathname || hash !== undefined) window.history.pushState({}, '', url);
+      if (target !== pathname) {
+        setPathname(target);
+        window.requestAnimationFrame(() => {
+          scrollToHash(hash);
+          focusHeading();
+        });
+      } else {
+        scrollToHash(hash);
       }
-
-      const fullUrl = targetHash ? `${targetPath}#${targetHash}` : targetPath;
-      window.history.pushState({}, '', fullUrl);
-      setPathname(targetPath);
-      window.requestAnimationFrame(() => onAfterRouteChange?.(targetHash));
     },
-    [pathname, onAfterRouteChange]
+    [pathname]
   );
 
-  return (
-    <RouterContext.Provider value={{ pathname, isTransitioning: false, navigate }}>
-      {children}
-    </RouterContext.Provider>
-  );
+  const route = useMemo(() => parseRoute(pathname, PROJECT_SLUGS), [pathname]);
+  const value = useMemo(() => ({ pathname, route, navigate }), [pathname, route, navigate]);
+  return <RouterContext.Provider value={value}>{children}</RouterContext.Provider>;
 }
 
 export function useRouter() {
   return useContext(RouterContext);
+}
+
+/** Internal link that uses client-side navigation but stays a real <a href>. */
+export function useLinkHandler() {
+  const { navigate } = useRouter();
+  return useCallback(
+    (e: React.MouseEvent<HTMLAnchorElement>) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = e.currentTarget;
+      if (a.target === '_blank' || a.origin !== window.location.origin) return;
+      e.preventDefault();
+      const hash = a.hash ? a.hash.slice(1) : undefined;
+      navigate(a.pathname, { hash });
+    },
+    [navigate]
+  );
 }

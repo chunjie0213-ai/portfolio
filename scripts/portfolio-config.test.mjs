@@ -5,15 +5,13 @@ import path from 'node:path';
 
 const rootDir = path.resolve(import.meta.dirname, '..');
 const configPath = path.join(rootDir, 'src', 'data', 'portfolio.config.ts');
-const hudPath = path.join(rootDir, 'src', 'components', 'showcases', 'HripcbYoloHud.tsx');
-const iphonePath = path.join(rootDir, 'src', 'components', 'showcases', 'MySumberIphoneShowcase.tsx');
 const configSource = fs.readFileSync(configPath, 'utf8');
-const combinedSource =
-  configSource +
-  '\n' +
-  fs.readFileSync(hudPath, 'utf8') +
-  '\n' +
-  fs.readFileSync(iphonePath, 'utf8');
+// Media can be referenced by the config or by the components that stage it (HRIPCB raw board).
+const combinedSource = [
+  configSource,
+  fs.readFileSync(path.join(rootDir, 'src', 'components', 'CaseStudy.tsx'), 'utf8'),
+  fs.readFileSync(path.join(rootDir, 'src', 'three', 'Stage.tsx'), 'utf8'),
+].join('\n');
 
 function isSandboxHost(url) {
   if (!url) return false;
@@ -214,17 +212,17 @@ test('PROFILE_CONFIG removes Resume links and declares complete Contact Hub & Ju
     'Missing LinkedIn URL'
   );
 
-  const footerSrc = fs.readFileSync(path.join(rootDir, 'src', 'components', 'CurtainFooter.tsx'), 'utf8');
+  const appSrc = fs.readFileSync(path.join(rootDir, 'src', 'App.tsx'), 'utf8');
   const paletteSrc = fs.readFileSync(path.join(rootDir, 'src', 'components', 'CommandPalette.tsx'), 'utf8');
-  assert.equal(footerSrc.includes('Resume'), false, 'CurtainFooter must not reference Resume');
+  assert.equal(/resume/i.test(appSrc.replace(/resumeAudioOnGesture/g, '')), false, 'App shell must not reference a Resume link');
   assert.equal(paletteSrc.includes('Download Resume'), false, 'CommandPalette must not reference Download Resume');
 });
 
 test('src/data/contributors.json covers all 9 projects with real verified contributor profiles and hides commit counts', () => {
   const contribPath = path.join(rootDir, 'src', 'data', 'contributors.json');
-  const badgeSrc = fs.readFileSync(path.join(rootDir, 'src', 'components', 'ContributorsBadge.tsx'), 'utf8');
+  const badgeSrc = fs.readFileSync(path.join(rootDir, 'src', 'components', 'CaseStudy.tsx'), 'utf8');
   assert.ok(fs.existsSync(contribPath), 'Missing src/data/contributors.json');
-  assert.equal(/\bcommits?\b/i.test(badgeSrc), false, 'ContributorsBadge.tsx must not render commit counts');
+  assert.equal(/\bcommits?\b/i.test(badgeSrc), false, 'Case study team list must not render commit counts');
   const contributors = JSON.parse(fs.readFileSync(contribPath, 'utf8'));
   const slugs = [...configSource.matchAll(/slug:\s*'([^']+)'/g)].map((m) => m[1]);
   assert.equal(slugs.length, 9, 'Expected 9 slugs in portfolio.config.ts');
@@ -245,14 +243,15 @@ test('src/data/contributors.json covers all 9 projects with real verified contri
   assert.equal(contributors['tarumt-chatbot'].contributors.length, 1, 'Chatbot should have 1 contributor');
 });
 
-test('all 4 local Lottie JSON domain animations exist and parse cleanly', () => {
-  const files = ['frontend-grid.json', 'fullstack-orbit.json', 'security-shield.json', 'ai-vision.json'];
-  for (const file of files) {
-    const full = path.join(rootDir, 'src', 'assets', 'lottie', file);
-    assert.ok(fs.existsSync(full), `Missing Lottie JSON: ${file}`);
-    const parsed = JSON.parse(fs.readFileSync(full, 'utf8'));
-    assert.ok(Array.isArray(parsed.layers) && parsed.layers.length >= 1, `Invalid Lottie layers in ${file}`);
+test('avatar poses used by the FSM exist; the garbled-hologram coding pose is not used', () => {
+  const poses = ['idle', 'welcome', 'thinking', 'presenting', 'celebrate', 'headphones', 'coffee', 'surprised', 'wireframe'];
+  for (const pose of poses) {
+    const full = path.join(rootDir, 'public', 'avatar', `avatar-${pose}.jpeg`);
+    assert.ok(fs.existsSync(full), `Missing avatar pose: ${pose}`);
+    assert.ok(fs.statSync(full).size > 20_000, `Avatar pose too small: ${pose}`);
   }
+  const fsm = fs.readFileSync(path.join(rootDir, 'src', 'state', 'avatarMachine.ts'), 'utf8');
+  assert.equal(fsm.includes("'coding'"), false, 'avatar-coding shows unreadable generated code and must not be a pose');
 });
 
 test('obesity-level-prediction metrics match verified source app.py values (RF 87.23%, LightGBM 86.52%, XGBoost 84.16%)', () => {
@@ -268,15 +267,11 @@ test('obesity-level-prediction metrics match verified source app.py values (RF 8
 
 test('mobile hardening: viewport-fit=cover, safe-area-inset-bottom, and webkit-playsinline are declared', () => {
   const indexHtml = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
-  const footerSrc = fs.readFileSync(path.join(rootDir, 'src', 'components', 'CurtainFooter.tsx'), 'utf8');
-  const videoFiles = [
-    path.join(rootDir, 'src', 'components', 'showcases', 'RealScreenshotTabShowcase.tsx'),
-    path.join(rootDir, 'src', 'components', 'showcases', 'MySumberIphoneShowcase.tsx'),
-    path.join(rootDir, 'src', 'components', 'ProjectMediaSlider.tsx'),
-  ];
+  const cssSrc = fs.readFileSync(path.join(rootDir, 'src', 'index.css'), 'utf8');
+  const videoFiles = [path.join(rootDir, 'src', 'components', 'CaseStudy.tsx')];
 
   assert.ok(indexHtml.includes('viewport-fit=cover'), 'Missing viewport-fit=cover in index.html');
-  assert.ok(footerSrc.includes('env(safe-area-inset-bottom)'), 'Missing safe-area-inset-bottom in CurtainFooter.tsx');
+  assert.ok(cssSrc.includes('env(safe-area-inset-bottom)'), 'Missing safe-area-inset-bottom in index.css');
   for (const file of videoFiles) {
     const src = fs.readFileSync(file, 'utf8');
     assert.ok(src.includes('webkit-playsinline'), `Missing webkit-playsinline in ${path.basename(file)}`);
@@ -325,6 +320,7 @@ test('release gate: SPA deployment configs, SEO OG cover, Favicon, and asset hyg
   assert.equal(vercelRaw.includes('Tan_Chun_Jie_Resume'), false, 'Stale Resume exclusion in vercel.json');
   assert.equal(vercelRaw.includes('og-image.png'), false, 'Stale og-image.png in vercel.json');
   assert.ok(vercelRaw.includes('projects/'), 'vercel.json rewrite must exclude projects/ static assets');
+  assert.ok(vercelRaw.includes('avatar/'), 'vercel.json rewrite must exclude avatar/ static assets');
   assert.ok(vercelRaw.includes('_vercel/'), 'vercel.json rewrite must exclude _vercel/ analytics endpoint');
   assert.ok(vercelRaw.includes('og-cover'), 'vercel.json must configure og-cover.png');
 

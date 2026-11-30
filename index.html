@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en" class="dark" data-webgl="off">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -8,7 +8,7 @@
       name="description"
       content="Tan Chun Jie — Final-year Software Engineering (Honours) student at TAR UMT and Top Coders Malaysia 2026 Campus Champion. Full-stack, Flutter, and Applied AI portfolio seeking a 5-month internship (Jun – Nov 2027)."
     />
-    <meta name="theme-color" content="#090A0D" />
+    <meta name="theme-color" content="#0E1728" />
     <link rel="canonical" href="https://tanchunjie.vercel.app/" />
 
     <!-- OpenGraph -->
@@ -35,16 +35,26 @@
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
-    <!-- Typography: Plus Jakarta Sans (Display), Inter (Editorial), JetBrains Mono (Indices/Telemetry) -->
+    <!-- Typography: Mona Sans (variable wdth/wght, display + body) and JetBrains Mono (data, labels).
+         Chinese uses the system CJK stack: no multi-megabyte CJK webfont. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
+    <!-- LCP: the idle pose is the first image in the vitrine. -->
+    <link rel="preload" as="image" href="/avatar/avatar-idle.jpeg" fetchpriority="high" />
   </head>
-  <body class="bg-[#090A0D] text-[#D1D5DB] antialiased selection:bg-[#FF5500] selection:text-white">
+  <body>
     <div id="root"></div>
+    <noscript>
+      <main style="font-family: system-ui, sans-serif; color: #e8ecf2; background: #0e1728; padding: 48px 20px; max-width: 720px; margin: 0 auto">
+        <h1>Tan Chun Jie</h1>
+        <p>Software Engineering (Honours) student at TAR UMT, Kuala Lumpur. Full-stack and applied AI projects.</p>
+        <p>Email: <a style="color: #ff8a3d" href="mailto:chunjie0213@gmail.com">chunjie0213@gmail.com</a> · GitHub: <a style="color: #ff8a3d" href="https://github.com/chunjie0213-ai">chunjie0213-ai</a></p>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
