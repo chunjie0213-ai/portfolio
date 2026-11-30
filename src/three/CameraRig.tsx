@@ -33,13 +33,25 @@ export function CameraRig({ slugs, parallax }: { slugs: readonly string[]; paral
     if (stop.kind === 'avatar') {
       const f = FRAME.avatar;
       if (worldMode) {
-        // Hero: pedestal near the bottom edge, hair well below the top bar.
-        const d = fitDistance(compact ? f.w * 1.1 : f.w, 1.06, fov, aspect, 1);
-        const y = compact ? 0.34 : 0.07;
+        // Hero: the figure stands BELOW the name masthead (top ~24% of the screen), feet near
+        // the bottom edge on desktop, above the action buttons on phones. Values solve
+        //   head (y=0.86) at ~27% from top, pedestal (y=-0.94) at ~97% (desktop) / ~75% (phone).
+        const halfH = compact ? 1.84 : 1.29;
+        const d = fitDistance(compact ? 0.9 : f.w, halfH, fov, aspect, 1);
+        const y = compact ? -0.02 : 0.27;
         return { eye: onRail(0, RAIL_RADIUS + d, y), look: onRail(0, RAIL_RADIUS, y) };
       }
       const d = fitDistance(f.w, f.h, fov, aspect);
       return { eye: onRail(0, RAIL_RADIUS + d, f.lookY), look: onRail(0, RAIL_RADIUS, f.lookY) };
+    }
+    if (stop.kind === 'intro') {
+      // Pure typography over the cobalt sky: the camera hovers above the first stage and
+      // looks up, so the stage descends into frame as the scroll reaches it.
+      const first = poseFor({ kind: 'project', slug: slugs[0] }, aspect, true);
+      return {
+        eye: first.eye.clone().add(new THREE.Vector3(0, 5.5, 0)),
+        look: first.look.clone().add(new THREE.Vector3(0, 11, 0)),
+      };
     }
     if (stop.kind === 'contact' || stop.kind === 'companion') {
       // Seen a little from the side; the figure sits right, clear of the text (upper-right at contact).
@@ -52,7 +64,12 @@ export function CameraRig({ slugs, parallax }: { slugs: readonly string[]; paral
       const lift = stop.kind === 'companion' ? -0.05 : -0.2;
       const look = target.clone().add(new THREE.Vector3(0, compact ? -0.2 : lift, 0));
       // Desktop: upper-right of the email. Phone: peeking in from the right edge.
-      look.addScaledVector(tmp.side, compact ? -1.0 : stop.kind === 'contact' ? -1.45 : -1.05);
+      // Phones: at contact the figure peeks in from the right edge; over the stack list it
+      // steps out of frame entirely (the list needs the full width).
+      const phone = aspect < 0.75 && window.innerWidth < 600;
+      // Phones have no free column next to the stack list or the contact details.
+      const shift = phone ? -3.4 : stop.kind === 'companion' ? (compact ? -0.72 : -1.05) : compact ? -1.0 : -1.45;
+      look.addScaledVector(tmp.side, shift);
       if (compact) eye.addScaledVector(dir, d * 0.25);
       return { eye, look };
     }

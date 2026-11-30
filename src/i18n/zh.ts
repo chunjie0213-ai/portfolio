@@ -74,19 +74,12 @@ export const zh: Dict<typeof en> = {
     cursor: '看看里面 · 拖动转身 · 点一下',
     seamHintTouch: '长按公仔，看看里面',
   },
-  vitrine: {
-    rendering: '渲染中',
-    rendered: '已渲染',
-    inspecting: '透视中',
-    pose: '姿势',
-  },
   work: {
     eyebrow: '精选作品',
-    heading: '九个项目。每个都有一套系统、一个取舍、一处局限。',
-    introA: '九个系统。',
-    introB: '每一个都在防',
-    introC: '一种失败。',
-    introBody: '往下滚动，进入引擎室。每个展台都会重演这个项目要防住的那一刻，点开就是真实的系统、取舍与局限。',
+    introA: '九个项目。',
+    introB: '做出来，测过，',
+    introC: '也复盘过。',
+    introBody: '往下滚动逐个查看：真实界面、数据怎么流动、我做的取舍，以及接下来要补的局限。',
     featured: '重点项目',
     archive: '其他项目',
     open: '查看案例',
@@ -96,9 +89,9 @@ export const zh: Dict<typeof en> = {
   },
   stack: {
     eyebrow: '技术栈',
-    heading: '按项目归类的工具。',
     headingA: '工具，',
     headingB: '按用到它们的项目归类。',
+    legend: '右上角的小数字，是用到这个工具的项目数。',
     groups: {
       languages: '语言',
       web: 'Web 与 API',
@@ -156,11 +149,12 @@ export const zh: Dict<typeof en> = {
   about: {
     eyebrow: '关于',
     heading: '一半是玩具，一半是引擎。',
+    lede: '这个公仔就是我。线框那一半，是藏在底下的引擎：我做的那些系统。',
     recognition: '荣誉与教育',
     seamLabel: '拖动渲染缝',
   },
   notFound: {
-    heading: '这个页面从来没有被渲染过。',
+    heading: '这个页面，从来没有被渲染过。',
     body: '这个地址不对应任何页面。',
     home: '回到首页',
   },
@@ -203,6 +197,8 @@ export const zh: Dict<typeof en> = {
     wireframe: '道具线框',
     close: '关闭',
     off: '3D 已关闭',
+    on: '开',
+    offShort: '关',
   },
   footer: {
     built: '使用 React、Three.js 与自定义 GLSL 构建。',

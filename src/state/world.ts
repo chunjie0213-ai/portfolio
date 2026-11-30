@@ -9,6 +9,7 @@ export type WorldStop =
   | { kind: 'avatar' }
   | { kind: 'project'; slug: string }
   | { kind: 'companion' }
+  | { kind: 'intro' }
   | { kind: 'contact' };
 
 export interface WorldEntry {

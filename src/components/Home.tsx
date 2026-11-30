@@ -67,6 +67,22 @@ function Scene({
   );
 }
 
+/** The work intro: a camera stop of its own, so the flight never parks under its text. */
+function IntroScene({ stop, children }: { stop: WorldStop; children: ReactNode }) {
+  const t = useT();
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    return registerStop(el, stop);
+  }, [stop]);
+  return (
+    <section ref={ref} id="work" className="intro" data-side="engine" data-section="work" data-key="p-mylawatan" aria-labelledby="work-title" aria-label={t.work.eyebrow}>
+      {children}
+    </section>
+  );
+}
+
 /** Watches which scene holds the middle of the screen: sets the side, the avatar section, the rail. */
 function useSceneWatcher(onActive: (key: string) => void) {
   const dispatch = useApp((s) => s.dispatch);
@@ -201,6 +217,7 @@ export function Home() {
   const stops = useMemo(() => {
     const m = new Map<string, WorldStop>();
     m.set('top', { kind: 'avatar' });
+    m.set('intro', { kind: 'intro' });
     projects.forEach((p) => m.set(p.slug, { kind: 'project', slug: p.slug }));
     m.set('stack', { kind: 'companion' });
     m.set('contact', { kind: 'contact' });
@@ -230,9 +247,7 @@ export function Home() {
 
       {/* 00 — HERO (toy side) */}
       <Scene id="top" stop={stops.get('top')!} side="toy" section="lobby" className="hero" label={PROFILE_CONFIG.name}>
-        <div className="scene__back">
-          <KineticName name={PROFILE_CONFIG.name} id="hero-title" />
-        </div>
+        <KineticName name={PROFILE_CONFIG.name} id="hero-title" />
         <div className="hero-fallback" data-gl-ready={glReady ? 'true' : 'false'}>
           <img
             key={pose}
@@ -282,7 +297,7 @@ export function Home() {
       </Scene>
 
       {/* WORK — into the engine */}
-      <section id="work" className="intro" data-side="engine" data-section="work" data-key="p-mylawatan" aria-labelledby="work-title">
+      <IntroScene stop={stops.get('intro')!}>
         <div className="shell">
           <p className="t-mono">01 — {t.work.eyebrow}</p>
           <h2 id="work-title" className="intro__title">
@@ -292,13 +307,10 @@ export function Home() {
             {t.work.introBody}
           </p>
         </div>
-      </section>
+      </IntroScene>
 
       {projects.map((p) => (
         <Scene key={p.slug} id={`p-${p.slug}`} stop={stops.get(p.slug)!} side="engine" section="work" className="pscene" label={p.title}>
-          <div className="pscene__sticky pscene__sticky--back" aria-hidden="true">
-            <p className="pscene__ghost">{p.title}</p>
-          </div>
           <div className="pscene__sticky pscene__sticky--front">
             <div className="pscene__card">
               <p className="pscene__num t-num" aria-hidden="true">
@@ -332,6 +344,9 @@ export function Home() {
               </a>
             </div>
             <ol className="pscene__flow t-mono" aria-label={t.case.flow}>
+              <li style={{ listStyle: 'none', color: 'var(--ink)', marginBottom: 4 }} aria-hidden="true">
+                {t.case.flow}
+              </li>
               {p.flow.map((node, i) => (
                 <li key={node} style={{ listStyle: 'none' }}>
                   {String(i + 1).padStart(2, '0')} {node}
@@ -346,9 +361,12 @@ export function Home() {
       <Scene id="stack" stop={stops.get('stack')!} side="toy" section="stack" className="stack-scene" label={t.nav.stack}>
         <div className="shell scene__front stack-inner">
           <p className="t-mono">02 — {t.stack.eyebrow}</p>
-          <h2 className="t-h2" style={{ margin: '0 0 40px', maxWidth: '16ch' }}>
+          <h2 className="t-h2" style={{ margin: 0, maxWidth: '16ch' }}>
             {t.stack.headingA} <span className="t-serif">{t.stack.headingB}</span>
           </h2>
+          <p className="t-mono" style={{ margin: '16px 0 36px' }}>
+            {t.stack.legend}
+          </p>
           {groups.map(([group, items]) => (
             <div key={group} className="stack-row">
               <h3 className="t-mono" style={{ margin: 0, paddingTop: 8, color: 'var(--ink)' }}>

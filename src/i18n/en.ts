@@ -62,20 +62,13 @@ export const en = {
     cursor: 'look inside · drag to turn · click',
     seamHintTouch: 'Press and hold the figure to look inside',
   },
-  vitrine: {
-    rendering: 'rendering',
-    rendered: 'rendered',
-    inspecting: 'inspecting',
-    pose: 'pose',
-  },
   work: {
     eyebrow: 'Selected work',
-    heading: 'Nine projects. Each one has a system, a trade-off and a limit.',
-    introA: 'Nine systems.',
-    introB: 'Each one guards',
-    introC: 'against one failure.',
+    introA: 'Nine projects.',
+    introB: 'Built, tested,',
+    introC: 'and reviewed.',
     introBody:
-      'Scroll into the engine room. Every stage replays the moment its project exists to prevent, then opens into the real system, its trade-off and its limits.',
+      'Scroll through each one: the real screens, how the data flows, the trade-off I chose and the limits I would fix next.',
     featured: 'Featured',
     archive: 'Also built',
     open: 'Open case',
@@ -85,9 +78,9 @@ export const en = {
   },
   stack: {
     eyebrow: 'Stack',
-    heading: 'Tools, by the projects that use them.',
     headingA: 'Tools,',
     headingB: 'by the projects that use them.',
+    legend: 'The small number is how many projects use the tool.',
     groups: {
       languages: 'Languages',
       web: 'Web & APIs',
@@ -100,7 +93,7 @@ export const en = {
   },
   contact: {
     eyebrow: 'Contact',
-    heading: "Let's talk.",
+    heading: 'Get in touch.',
     email: 'Email',
     phone: 'Phone',
     github: 'GitHub',
@@ -145,6 +138,7 @@ export const en = {
   about: {
     eyebrow: 'About',
     heading: 'Half toy, half engine.',
+    lede: 'The figure is me as a collectible toy. The wireframe half is the engine underneath: the systems I build.',
     recognition: 'Recognition',
     seamLabel: 'Drag the seam',
   },
@@ -192,6 +186,8 @@ export const en = {
     wireframe: 'Wireframe props',
     close: 'Close',
     off: '3D off',
+    on: 'on',
+    offShort: 'off',
   },
   footer: {
     built: 'Built with React, Three.js and custom GLSL.',

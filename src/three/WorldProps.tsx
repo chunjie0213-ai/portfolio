@@ -40,14 +40,16 @@ export function ContactShadow() {
     []
   );
   useEffect(() => () => mat.dispose(), [mat]);
+  const mesh = useRef<THREE.Mesh>(null);
   useFrame((_, dt) => {
+    if (mesh.current) mesh.current.visible = figureVisible();
     const app = useApp.getState();
     const side = selectSide(app);
     const a = side === 'engine' ? 0.42 : 0.24;
     mat.uniforms.uAlpha.value += (a - mat.uniforms.uAlpha.value) * Math.min(1, dt * 4);
   });
   return (
-    <mesh position={[0, -0.9, 0.05]} rotation={[-Math.PI / 2, 0, 0]} scale={[1.25, 0.42, 1]} material={mat} renderOrder={1}>
+    <mesh ref={mesh} position={[0, -0.9, 0.05]} rotation={[-Math.PI / 2, 0, 0]} scale={[1.25, 0.42, 1]} material={mat} renderOrder={1}>
       <planeGeometry args={[1, 1]} />
     </mesh>
   );
@@ -96,6 +98,7 @@ export function FloatingCubes() {
     mat.color.lerp(tmp.c, Math.min(1, dt * 5));
     const g = group.current;
     if (!g) return;
+    g.visible = figureVisible();
     const t = frame.clock.elapsedTime;
     g.children.forEach((child, i) => {
       const [x, y, z, s] = spec[i];
@@ -134,7 +137,7 @@ export function PlinthRing({ slugs }: { slugs: readonly string[] }) {
   const group = useRef<THREE.Group>(null);
   useFrame(() => {
     // Only among the project scenes (hidden in the hero, the stack list and contact).
-    if (group.current) group.current.visible = world.f > 0.82 && world.f < world.entries.length - 2.45;
+    if (group.current) group.current.visible = world.f > 1.6 && world.f < world.entries.length - 2.45;
   });
   const plinths = useRef<THREE.InstancedMesh>(null);
   const rings = useRef<THREE.InstancedMesh>(null);
@@ -178,6 +181,17 @@ export function PlinthRing({ slugs }: { slugs: readonly string[] }) {
       <instancedMesh ref={rings} args={[rg, rm, slugs.length]} />
     </group>
   );
+}
+
+/**
+ * Home world: the figure (and its cubes and shadow) appears in the hero, beside the stack list
+ * and at contact — never drifting through the intro or the project scenes.
+ */
+export function figureVisible(): boolean {
+  const app = useApp.getState();
+  if (app.slotKind !== 'world') return true;
+  const n = world.entries.length;
+  return world.f < 0.55 || world.f > n - 2.6;
 }
 
 /** Which project stages should be mounted in world mode: the stop under the scroll ± 1. */

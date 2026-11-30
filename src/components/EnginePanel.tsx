@@ -103,10 +103,10 @@ export function EnginePanel() {
           <span className="muted">{t.engine.motion}</span>
           <div className="seg">
             <button type="button" aria-pressed={!reduced} onClick={() => app.setReducedMotion(false)}>
-              on
+              {t.engine.on}
             </button>
             <button type="button" aria-pressed={reduced} onClick={() => app.setReducedMotion(true)}>
-              off
+              {t.engine.offShort}
             </button>
           </div>
         </div>
@@ -114,7 +114,7 @@ export function EnginePanel() {
           <span className="muted">{t.engine.wireframe}</span>
           <div className="seg">
             <button type="button" aria-pressed={wireframe} onClick={() => app.setWireframeProps(!wireframe)}>
-              {wireframe ? 'on' : 'off'}
+              {wireframe ? t.engine.on : t.engine.offShort}
             </button>
           </div>
         </div>

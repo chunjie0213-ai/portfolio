@@ -19,10 +19,11 @@ function StageSlot({ project }: { project: ViewProject }) {
       <div className="stage-slot__fallback">
         <img src={project.previewImage} alt={`${project.title} — ${project.slides[0]?.caption ?? ''}`} decoding="async" />
       </div>
-      <p className="vitrine__caption t-mono" aria-hidden="true">
-        <span>{project.title}</span>
-        <span>{glReady ? t.case.stageHint : ''}</span>
-      </p>
+      {glReady && (
+        <p className="vitrine__caption t-mono" aria-hidden="true" style={{ justifyContent: 'flex-end' }}>
+          <span>{t.case.stageHint}</span>
+        </p>
+      )}
     </div>
   );
 }

@@ -24,7 +24,6 @@ export function Vitrine({
 }) {
   const t = useT();
   const pose = useApp((s) => s.pose);
-  const bootDone = useApp((s) => s.bootDone);
   const dispatch = useApp((s) => s.dispatch);
   const glReady = useGlReady('avatar');
   const ref = useSlot(wireLine !== undefined ? 'about' : 'vitrine', {
@@ -66,16 +65,6 @@ export function Vitrine({
           <img src={poseSrc('wireframe')} alt="" width={1024} height={1024} draggable={false} />
         </div>
       )}
-      <span className="vitrine__tick vitrine__tick--tl" aria-hidden="true" />
-      <span className="vitrine__tick vitrine__tick--tr" aria-hidden="true" />
-      <span className="vitrine__tick vitrine__tick--bl" aria-hidden="true" />
-      <span className="vitrine__tick vitrine__tick--br" aria-hidden="true" />
-      <div className="vitrine__caption t-mono" aria-hidden="true">
-        <span>
-          {t.vitrine.pose} · {pose}
-        </span>
-        <span className={bootDone || !glReady ? '' : 'accent'}>{bootDone || !glReady ? t.vitrine.rendered : t.vitrine.rendering}</span>
-      </div>
     </div>
   );
 }

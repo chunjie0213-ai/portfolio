@@ -8,6 +8,7 @@ import { wireframeAllowed, type Pose } from '../state/avatarMachine.ts';
 import { AVATAR_FRAG, AVATAR_VERT } from './shaders.ts';
 import { TextureCache } from './textureCache.ts';
 import { SIDES } from './palette.ts';
+import { figureVisible } from './WorldProps.tsx';
 
 export const poseUrl = (pose: Pose | 'wireframe') => `/avatar/cut/${pose}.webp`;
 export const depthUrl = (pose: Pose | 'wireframe') => `/avatar/cut/${pose}-depth.png`;
@@ -128,6 +129,7 @@ export function Avatar({ cache }: { cache: TextureCache }) {
     if (!s.shown) return;
     const m = mesh.current;
     const worldMode = app.slotKind === 'world';
+    if (m) m.visible = figureVisible();
 
     // Accent follows the world's side (orange on toy, acid on engine).
     tools.accent.set(SIDES[selectSide(app)].accent);

@@ -13,7 +13,7 @@ test.describe('desktop features', () => {
     await page.getByTestId('lang-toggle').click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans');
     await expect(page.getByText('全栈与 Applied AI 工程师')).toBeVisible();
-    await expect(page.getByText('九个系统。')).toBeVisible();
+    await expect(page.getByText('九个项目。', { exact: true })).toBeVisible();
     // A case page in Chinese: overlay prose, untouched facts.
     await page.goto(url(testInfo, '/work/obesity-prediction'));
     await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans');
@@ -261,6 +261,26 @@ test.describe('desktop features', () => {
     await expect(page.getByTestId('engine-panel')).toBeVisible();
     expectClean(problems);
   });
+});
+
+test('masthead reads in order: one line on wide screens, left-aligned lines on phones', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === 'no-webgl', 'layout only');
+  await page.goto(url(testInfo, '/'));
+  await expect(page.locator('main h1')).toHaveAccessibleName('Tan Chun Jie');
+  const lines = await page.locator('.mega-name__line').evaluateAll((els) =>
+    els.map((e) => {
+      const r = e.getBoundingClientRect();
+      return { left: Math.round(r.left), right: Math.round(r.right), text: (e.textContent ?? '').toUpperCase() };
+    })
+  );
+  const vw = await page.evaluate(() => innerWidth);
+  if (testInfo.project.name === 'desktop') {
+    expect(lines.map((l) => l.text)).toEqual(['TAN CHUN JIE'.replace(/ /g, '')]);
+  } else {
+    expect(lines.map((l) => l.text)).toEqual(['TANCHUN', 'JIE']);
+    expect(Math.abs(lines[0].left - lines[1].left)).toBeLessThanOrEqual(2); // same left edge, no stagger
+  }
+  for (const l of lines) expect(l.right).toBeLessThanOrEqual(vw);
 });
 
 test.describe('fallbacks', () => {

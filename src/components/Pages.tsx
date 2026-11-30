@@ -124,7 +124,10 @@ export function AboutPage() {
         <h1 className="t-h1" style={{ marginTop: 8, maxWidth: '12ch' }}>
           {t.about.heading}
         </h1>
-        <p className="t-lead" style={{ marginTop: 28, maxWidth: '52ch' }}>
+        <p className="t-serif" style={{ marginTop: 18, fontSize: 'clamp(1.3rem, 2vw, 1.75rem)', lineHeight: 1.3, maxWidth: '36ch' }}>
+          {t.about.lede}
+        </p>
+        <p className="t-lead" style={{ marginTop: 24, maxWidth: '52ch' }}>
           {t.profile.aboutBio}
         </p>
         <dl className="contact-grid" style={{ marginTop: 36 }}>
