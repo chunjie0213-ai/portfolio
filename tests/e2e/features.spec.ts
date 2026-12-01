@@ -13,7 +13,7 @@ test.describe('desktop features', () => {
     await page.getByTestId('lang-toggle').click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans');
     await expect(page.getByText('全栈与 Applied AI 工程师')).toBeVisible();
-    await expect(page.getByText('九个项目。', { exact: true })).toBeVisible();
+    await expect(page.getByText('五个项目，', { exact: true })).toBeVisible();
     // A case page in Chinese: overlay prose, untouched facts.
     await page.goto(url(testInfo, '/work/obesity-prediction'));
     await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans');
@@ -175,17 +175,15 @@ test.describe('desktop features', () => {
     expectClean(problems);
   });
 
-  test('stage: guard moment plays, hover-linked flow, draw calls within budget', async ({ page, problems }, testInfo) => {
-    await page.goto(url(testInfo, '/work/hripcb-lab'));
+  test('webgl: the world stays within its draw-call and texture budget', async ({ page, problems }, testInfo) => {
+    await page.goto(url(testInfo, '/'));
     await waitWebglReady(page);
-    await expect(page.getByTestId('stage-slot')).toHaveAttribute('data-gl-ready', 'true');
-    await page.waitForTimeout(2500); // guard moment + first perf sample (stage in view)
+    await page.waitForTimeout(2500); // first perf sample
     const perf = await page.evaluate(() => (window as unknown as { __perf: { calls: number; textures: number } }).__perf);
-    expect(perf.calls).toBeGreaterThan(5);
+    expect(perf.calls).toBeGreaterThan(0);
     expect(perf.calls).toBeLessThanOrEqual(60);
-    // avatar pose + wireframe + depth maps + stage screen(s)
+    // avatar pose + wireframe + depth maps (projects are CSS 3D now, not textures)
     expect(perf.textures).toBeLessThanOrEqual(10);
-    await page.getByTestId('flow').locator('li').nth(2).hover();
     expectClean(problems);
   });
 
@@ -277,6 +275,49 @@ test('keyboard: skip link moves focus into main; content comes before the scene 
   for (const n of names) expect(n).toMatch(/Open case\s*:\s*\S/);
 });
 
+test('big bang: scrolling takes a project apart, explains it, then rebuilds a laptop with a keyboard', async ({ page, problems }, testInfo) => {
+  test.skip(testInfo.project.name === 'no-webgl', 'same CSS 3D path as desktop');
+  await page.goto(url(testInfo, '/work/mylawatan'));
+  const track = page.getByTestId('bigbang-mylawatan');
+  const pin = track.locator('.bb-pin');
+  const { top, span } = await track.evaluate((el) => ({ top: el.getBoundingClientRect().top + scrollY, span: el.offsetHeight - innerHeight }));
+  // Real text only: every principle card must quote the project's own points.
+  const story = (await track.locator('.sr-only').innerText()).replace(/\s+/g, ' ');
+  const seen: string[] = [];
+  let hotLegend = false;
+  const titles = new Set<string>();
+  for (let i = 0; i <= 48; i++) {
+    await page.evaluate((y) => window.scrollTo(0, y), top + (span * i) / 48);
+    await page.waitForTimeout(110);
+    const ph = (await pin.getAttribute('data-phase')) ?? '';
+    if (seen.at(-1) !== ph) seen.push(ph);
+    if (ph === 'flow' && (await track.locator('.bb-legend .is-hot').count())) hotLegend = true;
+    if (ph === 'principle') {
+      const t = await track.locator('.bb-card__title').allInnerTexts();
+      t.forEach((x) => titles.add(x.trim()));
+    }
+  }
+  expect(seen).toEqual(['demo', 'dive', 'bang', 'flow', 'principle', 'assemble', 'done']);
+  expect(hotLegend, 'the packet lights each flow step in the legend').toBe(true);
+  expect(titles.size).toBeGreaterThanOrEqual(2);
+  for (const t of titles) expect(story).toContain(t);
+  // The finished laptop: an opaque base with a full keyboard and a trackpad.
+  await page.waitForTimeout(900);
+  await expect(pin).toHaveAttribute('data-phase', 'done');
+  const base = track.locator('.bb-base');
+  await expect.poll(() => base.evaluate((el) => Number(getComputedStyle(el).opacity))).toBeGreaterThan(0.9);
+  expect(await base.locator('.bb-kbd i').count()).toBeGreaterThan(70);
+  await expect(base.locator('.bb-trackpad')).toBeAttached();
+  expectClean(problems);
+});
+
+test('home shows the five lead projects as stages; the rest sit in one list', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'content check');
+  await page.goto(url(testInfo, '/'));
+  await expect(page.locator('[data-testid^="bigbang-"]')).toHaveCount(5);
+  await expect(page.locator('#more a[data-testid^="work-row-"]')).toHaveCount(4);
+});
+
 test('phones: the top-bar button is a Menu that reaches every page', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'mobile', 'mobile only');
   await page.goto(url(testInfo, '/'));
@@ -307,8 +348,8 @@ test.describe('fallbacks', () => {
     await expect(page.locator(mirror)).toBeVisible();
     // No 3D render-in to wait for: the name shows at full weight straight away.
     expect(await page.evaluate(() => getComputedStyle(document.querySelector('.mega-name__ch')!).fontWeight)).toBe('820');
-    await page.goto(url(testInfo, '/work/mylawatan'));
-    await expect(page.getByTestId('stage-slot').locator('img')).toBeVisible();
+    await page.goto(url(testInfo, '/work/tarumt-library'));
+    await expect(page.getByTestId('bigbang-tarumt-library').locator('.bb-media img')).toBeVisible();
     expectClean(problems);
   });
 

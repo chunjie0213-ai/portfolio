@@ -10,6 +10,7 @@ import { slotPointer } from '../state/pointer.ts';
 import { copyEmail, contactAction } from './actions.ts';
 import { useGlReady } from './Vitrine.tsx';
 import { KineticName } from './KineticName.tsx';
+import { BigBang } from './BigBang.tsx';
 import { sfx } from '../audio/sound.ts';
 import type { Section } from '../state/avatarMachine.ts';
 
@@ -200,6 +201,9 @@ export function Home() {
   const onLink = useLinkHandler();
   const glReady = useGlReady('avatar');
   const projects = getProjects(lang);
+  // Home shows the five most important projects in full; the rest open from the list below.
+  const featured = projects.slice(0, 5);
+  const rest = projects.slice(5);
   const stack = getStackMap();
   const worldRef = useWorldSlot();
   const touch = useMemo(() => window.matchMedia('(hover: none), (pointer: coarse)').matches, []);
@@ -218,16 +222,17 @@ export function Home() {
     const m = new Map<string, WorldStop>();
     m.set('top', { kind: 'avatar' });
     m.set('intro', { kind: 'intro' });
-    projects.forEach((p) => m.set(p.slug, { kind: 'project', slug: p.slug }));
+    featured.forEach((p) => m.set(p.slug, { kind: 'project', slug: p.slug }));
     m.set('stack', { kind: 'companion' });
     m.set('contact', { kind: 'contact' });
     return m;
-  }, [projects]);
+  }, [featured]);
 
   // Numbers belong to projects only (01–09); sections are named, never numbered here.
   const railItems = [
     { key: 'top', href: '/#top', label: t.nav.home, num: '' },
-    ...projects.map((p) => ({ key: `p-${p.slug}`, href: `/#p-${p.slug}`, label: p.title, num: String(p.index + 1).padStart(2, '0') })),
+    ...featured.map((p) => ({ key: `p-${p.slug}`, href: `/#p-${p.slug}`, label: p.title, num: String(p.index + 1).padStart(2, '0') })),
+    { key: 'more', href: '/#more', label: t.work.more, num: '' },
     { key: 'stack', href: '/#stack', label: t.nav.stack, num: '' },
     { key: 'contact', href: '/#contact', label: t.nav.contact, num: '' },
   ];
@@ -301,54 +306,42 @@ export function Home() {
         </div>
       </IntroScene>
 
-      {projects.map((p) => (
-        <Scene key={p.slug} id={`p-${p.slug}`} stop={stops.get(p.slug)!} side="engine" section="work" className="pscene" label={p.title}>
-          <div className="pscene__sticky pscene__sticky--front">
-            <div className="pscene__card">
-              <p className="pscene__num t-num" aria-hidden="true">
-                {String(p.index + 1).padStart(2, '0')}
-              </p>
-              <h3 className="pscene__title">{p.title}</h3>
-              <p className="t-mono" style={{ margin: '10px 0 0', color: 'var(--ink)' }}>
-                {p.role}
-              </p>
-              <p className="t-body" style={{ margin: '12px 0 0' }}>
-                {p.shortLine}
-              </p>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 14 }}>
-                {p.primaryStack.slice(0, 4).map((s) => (
-                  <span key={s} className="tag">
-                    {s}
-                  </span>
-                ))}
-              </div>
-              <a
-                href={`/work/${p.slug}`}
-                onClick={(e) => {
-                  sfx('thump');
-                  onLink(e);
-                }}
-                className="btn-primary"
-                style={{ marginTop: 20, background: 'var(--accent)', color: 'var(--accent-ink)' }}
-                data-testid={`work-row-${p.slug}`}
-              >
-                {t.work.open}
-                <span className="sr-only">: {p.title}</span> <ArrowRight className="arrow" size={18} aria-hidden="true" />
-              </a>
-            </div>
-            <ol className="pscene__flow t-mono" aria-label={t.case.flow}>
-              <li style={{ listStyle: 'none', color: 'var(--ink)', marginBottom: 4 }} aria-hidden="true">
-                {t.case.flow}
-              </li>
-              {p.flow.map((node, i) => (
-                <li key={node} style={{ listStyle: 'none' }}>
-                  {String(i + 1).padStart(2, '0')} {node}
-                </li>
-              ))}
-            </ol>
-          </div>
+      {featured.map((p, i) => (
+        <Scene key={p.slug} id={`p-${p.slug}`} stop={stops.get(p.slug)!} side="engine" section="work" label={p.title}>
+          <BigBang project={p} mode="home" skipTo={i < featured.length - 1 ? `/#p-${featured[i + 1].slug}` : '/#more'} />
         </Scene>
       ))}
+
+      {/* The other projects: the same take-apart view lives on each project's own page. */}
+      <section id="more" className="more" data-side="engine" data-section="work" data-key="more" aria-labelledby="more-title">
+        <div className="shell">
+          <p className="t-mono">{t.work.eyebrow}</p>
+          <h2 id="more-title" className="t-h2" style={{ margin: 0 }}>
+            {t.work.more}
+          </h2>
+          <p className="t-lead" style={{ marginTop: 14, maxWidth: '44ch' }}>
+            {t.work.moreBody}
+          </p>
+          <ul className="more-list">
+            {rest.map((p) => (
+              <li key={p.slug}>
+                <a href={`/work/${p.slug}`} onClick={onLink} data-testid={`work-row-${p.slug}`} onMouseEnter={() => sfx('tick')}>
+                  <span className="t-mono t-num">{String(p.index + 1).padStart(2, '0')}</span>
+                  <span className="more-title">{p.title}</span>
+                  <span className="more-go">
+                    {t.work.open}
+                    <span className="sr-only">: {p.title}</span> →
+                  </span>
+                  <span className="more-sub">{p.shortLine}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <a href="/projects" onClick={onLink} className="btn-secondary" style={{ marginTop: 28 }}>
+            {t.work.viewAll} <ArrowRight size={16} aria-hidden="true" />
+          </a>
+        </div>
+      </section>
 
       {/* STACK — back on the toy side; the figure keeps you company on the right */}
       <Scene id="stack" stop={stops.get('stack')!} side="toy" section="stack" className="stack-scene" label={t.nav.stack}>

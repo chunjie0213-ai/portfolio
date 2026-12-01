@@ -9,12 +9,10 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useApp, selectReducedMotion } from '../state/store.ts';
 import { stepTier, tierSettings } from '../state/quality.ts';
-import { getProjects, PROJECT_SLUGS } from '../data/projects.ts';
+import { PROJECT_SLUGS } from '../data/projects.ts';
 import { Avatar, poseUrl, depthUrl } from './Avatar.tsx';
-import { ContactShadow, FloatingCubes, PlinthRing, SideAtmosphere, nearProjects } from './WorldProps.tsx';
-import { world } from '../state/world.ts';
+import { ContactShadow, FloatingCubes, SideAtmosphere } from './WorldProps.tsx';
 import { CameraRig } from './CameraRig.tsx';
-import { Stage, MAT } from './Stage.tsx';
 import { TextureCache } from './textureCache.ts';
 import { SIDES } from './palette.ts';
 
@@ -124,9 +122,6 @@ function WireframeToggle() {
   const on = useApp((s) => s.wireframeProps);
   const scene = useThree((s) => s.scene);
   useEffect(() => {
-    Object.values(MAT).forEach((m) => {
-      if ('wireframe' in m) (m as THREE.MeshStandardMaterial).wireframe = on;
-    });
     scene.traverse((o) => {
       const mesh = o as THREE.Mesh;
       const mat = mesh.material as THREE.MeshStandardMaterial | undefined;
@@ -137,12 +132,9 @@ function WireframeToggle() {
 }
 
 function World() {
-  const lang = useApp((s) => s.lang);
-  const station = useApp((s) => s.station);
   const slotKind = useApp((s) => s.slotKind);
   const tier = useApp((s) => s.tier);
   const gl = useThree((s) => s.gl);
-  const projects = useMemo(() => getProjects(lang), [lang]);
   const touch = useMemo(() => window.matchMedia('(hover: none), (pointer: coarse)').matches, []);
   const settings = tierSettings(tier, touch);
 
@@ -150,38 +142,12 @@ function World() {
     () => new TextureCache(10, [poseUrl('idle'), poseUrl('wireframe'), depthUrl('idle'), depthUrl('wireframe')]),
     []
   );
-  const screenCache = useMemo(() => new TextureCache(5), []);
   useEffect(() => {
     avatarCache.attach(gl);
-    screenCache.attach(gl);
-    return () => {
-      avatarCache.disposeAll();
-      screenCache.disposeAll();
-    };
-  }, [gl, avatarCache, screenCache]);
+    return () => avatarCache.disposeAll();
+  }, [gl, avatarCache]);
 
-  const worldMode = slotKind === 'world';
-
-  // Slot mode: keep the current project stage plus the previous one (for the flight between).
-  const [mounted, setMounted] = useState<string[]>([]);
-  useEffect(() => {
-    if (worldMode || station.kind !== 'project') return;
-    setMounted((m) => {
-      if (m[m.length - 1] === station.slug) return m;
-      const keep = settings.stageRadius === 0 ? [] : m.filter((s) => s !== station.slug).slice(-1);
-      return [...keep, station.slug];
-    });
-  }, [station, settings.stageRadius, worldMode]);
-
-  // World mode: mount the stages around the scroll position (re-render only when the set changes).
-  const [near, setNear] = useState<string[]>([]);
-  useFrame(() => {
-    if (!worldMode) return;
-    const next = nearProjects(settings.stageRadius === 0 ? 0 : 1);
-    if (next.join() !== near.join()) setNear(next);
-  });
-
-  const list = worldMode ? near : mounted;
+  // Projects are shown by the DOM "Big Bang" stage; the WebGL world only holds the figure.
   return (
     <>
       <SideAtmosphere />
@@ -191,14 +157,6 @@ function World() {
       <Avatar cache={avatarCache} />
       <ContactShadow />
       {slotKind !== 'stage' && <FloatingCubes />}
-      {worldMode && <PlinthRing slugs={PROJECT_SLUGS} />}
-      {list.map((slug) => {
-        const p = projects.find((x) => x.slug === slug);
-        if (!p) return null;
-        const play = slotKind === 'stage' && station.kind === 'project' && station.slug === slug;
-        const worldIndex = worldMode ? world.entries.findIndex((e) => e.stop.kind === 'project' && e.stop.slug === slug) : undefined;
-        return <Stage key={slug} project={p} cache={screenCache} slugs={PROJECT_SLUGS} play={play} worldIndex={worldIndex} />;
-      })}
       <CameraRig slugs={PROJECT_SLUGS} parallax={settings.pointerParallax} />
     </>
   );

@@ -3,30 +3,10 @@ import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { useApp } from '../state/store.ts';
 import { useT } from '../i18n/index.ts';
 import { useLinkHandler } from '../hooks/useRouter.tsx';
-import { useSlot } from '../hooks/useSlot.ts';
-import { slotPointer } from '../state/pointer.ts';
 import { formatMetric, getProjects, type ViewProject } from '../data/projects.ts';
 import type { ProjectMediaSlide } from '../data/portfolio.config.ts';
-import { useGlReady } from './Vitrine.tsx';
+import { BigBang } from './BigBang.tsx';
 import { sfx } from '../audio/sound.ts';
-
-function StageSlot({ project }: { project: ViewProject }) {
-  const t = useT();
-  const ref = useSlot('stage', { drag: true });
-  const glReady = useGlReady(`stage:${project.slug}`);
-  return (
-    <div ref={ref} className="stage-slot" data-gl-ready={glReady ? 'true' : 'false'} data-testid="stage-slot">
-      <div className="stage-slot__fallback">
-        <img src={project.previewImage} alt={`${project.title} — ${project.slides[0]?.caption ?? ''}`} decoding="async" />
-      </div>
-      {glReady && (
-        <p className="vitrine__caption t-mono" aria-hidden="true" style={{ justifyContent: 'flex-end' }}>
-          <span>{t.case.stageHint}</span>
-        </p>
-      )}
-    </div>
-  );
-}
 
 function Slide({ slide, project }: { slide: ProjectMediaSlide; project: ViewProject }) {
   const t = useT();
@@ -131,7 +111,6 @@ function teamLabel(team: ViewProject['team'], lang: 'en' | 'zh', solo: string, c
 export function CaseStudy({ slug }: { slug: string }) {
   const t = useT();
   const lang = useApp((s) => s.lang);
-  const setStation = useApp((s) => s.setStation);
   const dispatch = useApp((s) => s.dispatch);
   const onLink = useLinkHandler();
   const projects = getProjects(lang);
@@ -140,13 +119,9 @@ export function CaseStudy({ slug }: { slug: string }) {
   const next = projects[(index + 1) % projects.length];
 
   useEffect(() => {
-    setStation({ kind: 'project', slug });
     dispatch({ type: 'SECTION', section: 'case' });
     sfx('swell');
-    return () => {
-      slotPointer.flowFocus = -1;
-    };
-  }, [slug, setStation, dispatch]);
+  }, [slug, dispatch]);
 
   if (!p) return null;
   const showMetric = p.metric.tier !== 'C';
@@ -188,7 +163,7 @@ export function CaseStudy({ slug }: { slug: string }) {
             <dd style={{ margin: '4px 0 0' }}>{teamLabel(team, lang, t.case.solo, t.case.contributors)}</dd>
           </div>
         </dl>
-        <StageSlot project={p} />
+        <BigBang project={p} mode="case" skipTo="#ov" />
       </header>
 
       <div className="article">
@@ -234,17 +209,8 @@ export function CaseStudy({ slug }: { slug: string }) {
             {t.case.flow}
           </h2>
           <ol className="flow" data-testid="flow">
-            {p.flow.map((node, i) => (
-              <li
-                key={node}
-                onMouseEnter={() => {
-                  slotPointer.flowFocus = i;
-                  sfx('tick');
-                }}
-                onMouseLeave={() => {
-                  slotPointer.flowFocus = -1;
-                }}
-              >
+            {p.flow.map((node) => (
+              <li key={node} onMouseEnter={() => sfx('tick')}>
                 {node}
               </li>
             ))}

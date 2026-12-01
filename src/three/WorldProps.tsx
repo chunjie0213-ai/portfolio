@@ -3,9 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useApp, selectReducedMotion, selectSide } from '../state/store.ts';
 import { slotPointer } from '../state/pointer.ts';
-import { world } from '../state/world.ts';
-import { SIDES, PLINTH, ACCENT } from './palette.ts';
-import { onRail, RAIL_RADIUS, stationAngle } from './stations.ts';
+import { SIDES } from './palette.ts';
 
 /** Scene fog + background tint follow the world's current side. */
 export function SideAtmosphere() {
@@ -172,60 +170,6 @@ export function FloatingCubes() {
   );
 }
 
-/** Ghost plinths for every project on the rail (cheap instanced ring, seen from the air). */
-export function PlinthRing({ slugs }: { slugs: readonly string[] }) {
-  const group = useRef<THREE.Group>(null);
-  useFrame(() => {
-    // Only among the project scenes (hidden in the hero, the stack list and contact).
-    // The ring of plinths only shows while flying between stages (it is the sense of one world);
-    // once settled it would crowd the frame around the current stage.
-    const settle = Math.abs(world.f - Math.round(world.f));
-    if (group.current) group.current.visible = world.f > 1.6 && world.f < world.entries.length - 2.45 && settle > 0.14;
-  });
-  const plinths = useRef<THREE.InstancedMesh>(null);
-  const rings = useRef<THREE.InstancedMesh>(null);
-  const { pg, rg, pm, rm } = useMemo(
-    () => ({
-      pg: new THREE.CylinderGeometry(2.15, 2.3, 0.22, 48),
-      rg: new THREE.TorusGeometry(2.16, 0.02, 6, 72),
-      pm: new THREE.MeshStandardMaterial({ color: PLINTH, roughness: 0.6 }),
-      rm: new THREE.MeshBasicMaterial({ color: ACCENT, toneMapped: false }),
-    }),
-    []
-  );
-  useEffect(
-    () => () => {
-      pg.dispose();
-      rg.dispose();
-      pm.dispose();
-      rm.dispose();
-    },
-    [pg, rg, pm, rm]
-  );
-  useEffect(() => {
-    const m4 = new THREE.Matrix4();
-    const q = new THREE.Quaternion();
-    const qr = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, 0, 0));
-    slugs.forEach((slug, i) => {
-      const a = stationAngle({ kind: 'project', slug }, slugs);
-      const pos = onRail(a, RAIL_RADIUS, -0.03);
-      q.setFromEuler(new THREE.Euler(0, a, 0));
-      m4.compose(pos, q, new THREE.Vector3(1, 1, 1));
-      plinths.current?.setMatrixAt(i, m4);
-      m4.compose(pos.clone().setY(0.112), q.clone().multiply(qr), new THREE.Vector3(1, 1, 1));
-      rings.current?.setMatrixAt(i, m4);
-    });
-    if (plinths.current) plinths.current.instanceMatrix.needsUpdate = true;
-    if (rings.current) rings.current.instanceMatrix.needsUpdate = true;
-  }, [slugs]);
-  return (
-    <group ref={group}>
-      <instancedMesh ref={plinths} args={[pg, pm, slugs.length]} />
-      <instancedMesh ref={rings} args={[rg, rm, slugs.length]} />
-    </group>
-  );
-}
-
 /**
  * Home world: the figure (and its cubes and shadow) appears in the hero, beside the stack list
  * and at contact — never drifting through the intro or the project scenes.
@@ -233,17 +177,7 @@ export function PlinthRing({ slugs }: { slugs: readonly string[] }) {
 export function figureVisible(): boolean {
   const app = useApp.getState();
   if (app.slotKind !== 'world') return true;
-  const n = world.entries.length;
-  return world.f < 0.55 || world.f > n - 2.6;
-}
-
-/** Which project stages should be mounted in world mode: the stop under the scroll ± 1. */
-export function nearProjects(radius: number): string[] {
-  const i = Math.round(world.f);
-  const out: string[] = [];
-  for (let k = i - radius; k <= i + radius; k++) {
-    const e = world.entries[k];
-    if (e && e.stop.kind === 'project') out.push(e.stop.slug);
-  }
-  return out;
+  // By section, not scroll fraction: project scenes are long and must stay clear of the figure.
+  const sec = app.avatar.section;
+  return sec === 'lobby' || sec === 'stack' || sec === 'contact';
 }

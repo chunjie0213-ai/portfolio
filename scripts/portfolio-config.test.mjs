@@ -6,11 +6,10 @@ import path from 'node:path';
 const rootDir = path.resolve(import.meta.dirname, '..');
 const configPath = path.join(rootDir, 'src', 'data', 'portfolio.config.ts');
 const configSource = fs.readFileSync(configPath, 'utf8');
-// Media can be referenced by the config or by the components that stage it (HRIPCB raw board).
+// Media can be referenced by the config or by the case page that shows it (HRIPCB raw board).
 const combinedSource = [
   configSource,
   fs.readFileSync(path.join(rootDir, 'src', 'components', 'CaseStudy.tsx'), 'utf8'),
-  fs.readFileSync(path.join(rootDir, 'src', 'three', 'Stage.tsx'), 'utf8'),
 ].join('\n');
 
 function isSandboxHost(url) {
