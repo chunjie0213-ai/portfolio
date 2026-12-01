@@ -25,6 +25,9 @@ export function SideAtmosphere() {
   return null;
 }
 
+/** Live figure state shared between the avatar and its props (written each frame, read each frame). */
+export const figureState = { lift: 0 };
+
 /** Soft contact shadow under the figure's pedestal. */
 export function ContactShadow() {
   const mat = useMemo(
@@ -42,10 +45,17 @@ export function ContactShadow() {
   useEffect(() => () => mat.dispose(), [mat]);
   const mesh = useRef<THREE.Mesh>(null);
   useFrame((_, dt) => {
-    if (mesh.current) mesh.current.visible = figureVisible();
+    const m = mesh.current;
+    if (m) {
+      m.visible = figureVisible();
+      // Lift-aware: the figure's squash/hop shrinks and fades its shadow a little.
+      const lift = Math.abs(figureState.lift);
+      const k = 1 - Math.min(0.1, lift * 0.25);
+      m.scale.set(1.25 * k, 0.42 * k, 1);
+    }
     const app = useApp.getState();
     const side = selectSide(app);
-    const a = side === 'engine' ? 0.42 : 0.24;
+    const a = (side === 'engine' ? 0.42 : 0.24) * (1 - Math.min(0.35, Math.abs(figureState.lift)));
     mat.uniforms.uAlpha.value += (a - mat.uniforms.uAlpha.value) * Math.min(1, dt * 4);
   });
   return (
@@ -89,7 +99,19 @@ export function FloatingCubes() {
     },
     [geo, mat]
   );
-  const tmp = useMemo(() => ({ c: new THREE.Color(), ndc: new THREE.Vector3(), push: spec.map(() => new THREE.Vector2()) }), [spec]);
+  const tmp = useMemo(
+    () => ({
+      c: new THREE.Color(),
+      ndc: new THREE.Vector3(),
+      push: spec.map(() => new THREE.Vector2()),
+      // Easter egg (R14 fling-and-spring): offset + velocity per cube, sprung back home.
+      off: spec.map(() => new THREE.Vector3()),
+      vel: spec.map(() => new THREE.Vector3()),
+      spin: spec.map(() => 0),
+      lastPose: '',
+    }),
+    [spec]
+  );
 
   useFrame((frame, rawDt) => {
     const dt = Math.min(rawDt, 1 / 30);
@@ -100,8 +122,24 @@ export function FloatingCubes() {
     if (!g) return;
     g.visible = figureVisible();
     const t = frame.clock.elapsedTime;
+    if (app.pose !== tmp.lastPose) {
+      if (app.pose === 'surprised' && !reduced) {
+        spec.forEach(([x, y, z], i) => {
+          const dir = new THREE.Vector3(x, y - 0.1, z + 0.6).normalize();
+          tmp.vel[i].copy(dir.multiplyScalar(5.5 + (i % 3) * 1.4)).add(new THREE.Vector3(0, 1.6, 0));
+          tmp.spin[i] = 14 + i * 2;
+        });
+      }
+      tmp.lastPose = app.pose;
+    }
     g.children.forEach((child, i) => {
       const [x, y, z, s] = spec[i];
+      const o = tmp.off[i];
+      const v = tmp.vel[i];
+      // damped spring home: stiffness 60, damping 6 (soft enough to read the throw)
+      v.addScaledVector(o, -60 * dt).multiplyScalar(Math.max(0, 1 - 6 * dt));
+      o.addScaledVector(v, dt);
+      tmp.spin[i] *= Math.max(0, 1 - 3 * dt);
       const bob = reduced ? 0 : Math.sin(t * 0.8 + i * 1.7) * 0.05;
       // pointer repulsion in screen space
       tmp.ndc.set(x, y, z).project(camera);
@@ -114,10 +152,10 @@ export function FloatingCubes() {
       const p = tmp.push[i];
       p.x += ((dist > 0 ? (dx / dist) * force : 0) - p.x) * Math.min(1, dt * 6);
       p.y += ((dist > 0 ? (dy / dist) * force : 0) - p.y) * Math.min(1, dt * 6);
-      child.position.set(x + p.x, y + bob + p.y, z);
+      child.position.set(x + p.x + o.x, y + bob + p.y + o.y, z + o.z);
       if (!reduced) {
-        child.rotation.x += dt * (0.25 + i * 0.03);
-        child.rotation.y += dt * (0.35 - i * 0.02);
+        child.rotation.x += dt * (0.25 + i * 0.03 + tmp.spin[i]);
+        child.rotation.y += dt * (0.35 - i * 0.02 + tmp.spin[i] * 0.7);
       }
       child.scale.setScalar(s);
     });

@@ -64,6 +64,7 @@ uniform float uScan;
 uniform float uTime;
 uniform float uHasWire;
 uniform float uFlash;
+uniform float uGlint;
 uniform vec3 uAccent;
 varying vec2 vUv;
 ${NOISE}
@@ -73,17 +74,14 @@ void main() {
   vec4 a = texture2D(uPoseA, uv);
   vec4 b = texture2D(uPoseB, uv);
 
-  float n = vnoise(uv * 22.0) * 0.65 + vnoise(uv * 70.0) * 0.35;
-  float edgeW = 0.03;
-  float keepA = smoothstep(uMix - edgeW, uMix + edgeW, n);
-  vec4 col = mix(b, a, keepA);
-  float dissolving = step(0.001, uMix) * step(uMix, 0.999);
-  float rim = 1.0 - abs(keepA * 2.0 - 1.0);
-  rim = rim * rim * dissolving * max(a.a, b.a);
-  col.rgb += uAccent * rim * 0.8;
-  col.a = max(col.a, rim * 0.9);
+  // Pose swap: premultiplied crossfade (never punches holes where the two silhouettes differ).
+  // It is short and paired with a squash-and-stretch on the mesh, so it reads as a toy "pop".
+  float t = smoothstep(0.0, 1.0, uMix);
+  float al = a.a * (1.0 - t) + b.a * t;
+  vec3 pre = a.rgb * a.a * (1.0 - t) + b.rgb * b.a * t;
+  vec4 col = vec4(al > 0.0001 ? pre / al : vec3(0.0), al);
 
-  float inWire = uHasWire * step(0.5, uv.x) * (1.0 - smoothstep(uLine - 0.004, uLine, uv.x));
+  float inWire = uHasWire * step(0.506, uLine) * step(0.5, uv.x) * (1.0 - smoothstep(uLine - 0.004, uLine, uv.x));
   if (inWire > 0.0) {
     vec4 w = texture2D(uWire, uv);
     float band = exp(-pow((uv.y - uScanY) * 9.0, 2.0)) * uScan;
@@ -91,7 +89,9 @@ void main() {
     col = mix(col, w, inWire);
   }
   float dLine = abs(uv.x - uLine);
-  float lineOn = uHasWire * step(0.5005, uLine) * step(uLine, 0.995);
+  // The hairline fades in with the seam's opening, so a nearly closed seam never leaves a
+  // stray line down the middle of the figure.
+  float lineOn = uHasWire * smoothstep(0.505, 0.54, uLine) * step(uLine, 0.995);
   float hair = smoothstep(0.004, 0.0, dLine) * lineOn;
   float halo = exp(-dLine * 70.0) * 0.4 * lineOn;
   if (hair + halo > 0.001) {
@@ -103,7 +103,13 @@ void main() {
     col.rgb = mix(col.rgb, uAccent, line);
     col.a = max(col.a, line);
   }
-  col.rgb += uAccent * uFlash * 0.14 * col.a * (0.6 + 0.4 * vnoise(uv * 8.0 + uTime));
+  // Reaction flash: a short brightening of the figure itself (adding a hue would stain dark
+  // parts such as the pedestal).
+  col.rgb = mix(col.rgb, min(col.rgb * 1.35 + 0.06, vec3(1.0)), uFlash * 0.55 * col.a);
+  // Glasses glint: a thin diagonal light band sweeps across the lens zone once.
+  float lens = smoothstep(0.66, 0.70, uv.y) * smoothstep(0.80, 0.76, uv.y) * smoothstep(0.36, 0.40, uv.x) * smoothstep(0.64, 0.60, uv.x);
+  float band = exp(-pow(((uv.x + (uv.y - 0.73) * 0.8) - mix(0.30, 0.72, uGlint)) * 38.0, 2.0));
+  col.rgb += vec3(1.0) * band * lens * step(0.001, uGlint) * step(uGlint, 0.999) * 0.55 * col.a;
   if (col.a < 0.003) discard;
   gl_FragColor = col;
   #include <colorspace_fragment>

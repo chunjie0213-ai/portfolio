@@ -182,7 +182,8 @@ test.describe('desktop features', () => {
     const perf = await page.evaluate(() => (window as unknown as { __perf: { calls: number; textures: number } }).__perf);
     expect(perf.calls).toBeGreaterThan(5);
     expect(perf.calls).toBeLessThanOrEqual(60);
-    expect(perf.textures).toBeLessThanOrEqual(8);
+    // avatar pose + wireframe + depth maps + stage screen + up to 2 exploded real screenshots
+    expect(perf.textures).toBeLessThanOrEqual(10);
     await page.getByTestId('flow').locator('li').nth(2).hover();
     expectClean(problems);
   });

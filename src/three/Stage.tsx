@@ -10,6 +10,7 @@ import { TextureCache } from './textureCache.ts';
 import { ACCENT, INK, MUTED, NODE, PLINTH } from './palette.ts';
 import { world } from '../state/world.ts';
 import { GuardProp } from './guards.tsx';
+import { ExplodedShots } from './ExplodedShots.tsx';
 import { onRail, RAIL_RADIUS, stationAngle } from './stations.ts';
 
 export const GUARD_SECONDS = 1.6;
@@ -239,6 +240,7 @@ export function Stage({ project, cache, slugs, play, worldIndex }: StageProps) {
         <mesh ref={packet} geometry={GEO.packet} material={MAT.accent} />
 
         <GuardProp slug={project.slug} clock={clock} cache={cache} />
+        <ExplodedShots project={project} cache={cache} clock={clock} screen={screen} />
       </group>
       <pointLight position={[0.6, 2.4, 2.2]} color={ACCENT} intensity={5} distance={7} decay={1.6} />
     </group>

@@ -8,12 +8,12 @@ import { wireframeAllowed, type Pose } from '../state/avatarMachine.ts';
 import { AVATAR_FRAG, AVATAR_VERT } from './shaders.ts';
 import { TextureCache } from './textureCache.ts';
 import { SIDES } from './palette.ts';
-import { figureVisible } from './WorldProps.tsx';
+import { figureState, figureVisible } from './WorldProps.tsx';
 
 export const poseUrl = (pose: Pose | 'wireframe') => `/avatar/cut/${pose}.webp`;
 export const depthUrl = (pose: Pose | 'wireframe') => `/avatar/cut/${pose}-depth.png`;
 
-const DISSOLVE = 0.45;
+const DISSOLVE = 0.22;
 const BOOT_DELAY = 0.35;
 const BOOT_SWEEP = 0.9;
 const DEPTH = 0.3;
@@ -43,6 +43,7 @@ export function Avatar({ cache }: { cache: TextureCache }) {
       uTime: { value: 0 },
       uHasWire: { value: 0 },
       uFlash: { value: 0 },
+      uGlint: { value: 0 },
       uDepth: { value: DEPTH },
       uSway: { value: 0 },
       uSquash: { value: 0 },
@@ -79,6 +80,7 @@ export function Avatar({ cache }: { cache: TextureCache }) {
       ndc: new THREE.Vector2(),
       accent: new THREE.Color(),
       spring: { sway: 0, swayV: 0, squash: 0, squashV: 0, lastYaw: 0, pokes: slotPointer.pokes },
+      glint: { near: false, cooldown: 0 },
     }),
     []
   );
@@ -159,6 +161,7 @@ export function Avatar({ cache }: { cache: TextureCache }) {
         uniforms.uDepthB.value = depth;
         uniforms.uMix.value = 0.0001;
         s.mixing = true;
+        if (!reduced) tools.spring.squashV += 4.5; // the toy "pops" into its new pose
       });
     }
     if (s.mixing) {
@@ -221,6 +224,21 @@ export function Avatar({ cache }: { cache: TextureCache }) {
       }
     }
     easing.damp(uniforms.uScan, 'value', canWire && s.hitU >= 0 ? 1 : 0, 0.2, dt);
+
+    // Glasses glint: when the pointer first comes near the face, one sweep (then a cooldown).
+    const gl = tools.glint;
+    gl.cooldown = Math.max(0, gl.cooldown - dt);
+    const nearFace = s.hitU >= 0 && uniforms.uScanY.value > 0.6 && uniforms.uScanY.value < 0.9;
+    if (nearFace && !gl.near && gl.cooldown === 0 && !reduced && uniforms.uGlint.value === 0) {
+      uniforms.uGlint.value = 0.0001;
+      gl.cooldown = 4;
+    }
+    gl.near = nearFace;
+    if (uniforms.uGlint.value > 0) {
+      uniforms.uGlint.value += dt / 0.6;
+      if (uniforms.uGlint.value >= 1) uniforms.uGlint.value = 0;
+    }
+    figureState.lift = uniforms.uSquash.value;
 
     // --- Body: yaw toward the pointer, drag spin, bobble, squash ------------
     if (!m) return;

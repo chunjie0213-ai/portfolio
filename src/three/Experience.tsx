@@ -150,7 +150,7 @@ function World() {
     () => new TextureCache(10, [poseUrl('idle'), poseUrl('wireframe'), depthUrl('idle'), depthUrl('wireframe')]),
     []
   );
-  const screenCache = useMemo(() => new TextureCache(5), []);
+  const screenCache = useMemo(() => new TextureCache(9), []);
   useEffect(() => {
     avatarCache.attach(gl);
     screenCache.attach(gl);

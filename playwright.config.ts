@@ -12,7 +12,7 @@ export default defineConfig({
   timeout: 60_000,
   expect: { timeout: 15_000 },
   fullyParallel: false,
-  workers: 2,
+  workers: 1, // SwiftShader WebGL is CPU-heavy: parallel workers time out on a busy machine
   retries: 0,
   reporter: [['list']],
   outputDir: 'test-results',
