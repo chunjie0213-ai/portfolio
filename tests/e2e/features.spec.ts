@@ -284,6 +284,47 @@ test('masthead reads in order: one line on wide screens, left-aligned lines on p
   for (const l of lines) expect(l.right).toBeLessThanOrEqual(vw);
 });
 
+test('keyboard: skip link moves focus into main; content comes before the scene rail', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'desktop keyboard');
+  await page.goto(url(testInfo, '/', 'view=quick'));
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.skip-link')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('main')).toBeFocused();
+  // After the top bar, the next stops are the hero actions, not the 12 rail links.
+  const order: string[] = [];
+  for (let i = 0; i < 12; i++) {
+    await page.keyboard.press('Tab');
+    order.push(await page.evaluate(() => (document.activeElement as HTMLElement).innerText.trim()));
+  }
+  expect(order).toContain('View the work');
+  expect(order.findIndex((t) => t === 'View the work')).toBeLessThan(order.findIndex((t) => /MYLawatan/.test(t)) === -1 ? 99 : order.findIndex((t) => /MYLawatan/.test(t)));
+  // Every "Open case" link names its project for screen readers.
+  const names = await page.getByTestId(/work-row-/).evaluateAll((els) => els.map((e) => (e as HTMLElement).innerText.replace(/\s+/g, ' ').trim()));
+  expect(names).toHaveLength(9);
+  for (const n of names) expect(n).toMatch(/Open case\s*:\s*\S/);
+});
+
+test('phones: the top-bar button is a Menu that reaches every page', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'mobile', 'mobile only');
+  await page.goto(url(testInfo, '/'));
+  await expect(page.getByTestId('palette-trigger')).toContainText('Menu');
+  await page.getByTestId('palette-trigger').tap();
+  for (const label of ['About', 'All projects', 'Contact', 'Stack']) {
+    await expect(page.getByTestId('palette').getByRole('option', { name: new RegExp('^' + label) })).toHaveCount(1);
+  }
+});
+
+test('stack lists each tool once (Supabase counts all three projects)', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'content check');
+  await page.goto(url(testInfo, '/', 'view=quick'));
+  const tools = await page.locator('.tool').evaluateAll((els) => els.map((e) => (e.firstChild?.textContent ?? '').trim()));
+  expect(new Set(tools).size).toBe(tools.length);
+  expect(tools).not.toContain('Supabase PostGIS');
+  expect(tools).not.toContain('Groq LLM');
+  await expect(page.locator('.tool', { hasText: /^Supabase/ }).locator('sup')).toHaveText('3');
+});
+
 test.describe('fallbacks', () => {
   test('no WebGL: static tier, DOM avatar and screenshots carry the page', async ({ page, problems }, testInfo) => {
     test.skip(testInfo.project.name !== 'no-webgl', 'no-webgl project only');
@@ -292,6 +333,8 @@ test.describe('fallbacks', () => {
     await expect(page.locator('html')).toHaveAttribute('data-webgl', 'off');
     await expect(page.locator('canvas')).toHaveCount(0);
     await expect(page.locator(mirror)).toBeVisible();
+    // No 3D render-in to wait for: the name shows at full weight straight away.
+    expect(await page.evaluate(() => getComputedStyle(document.querySelector('.mega-name__ch')!).fontWeight)).toBe('820');
     await page.goto(url(testInfo, '/work/mylawatan'));
     await expect(page.getByTestId('stage-slot').locator('img')).toBeVisible();
     expectClean(problems);

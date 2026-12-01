@@ -3,8 +3,8 @@ import type { Side } from '../state/store.ts';
 
 export const SIDES: Record<Side, { bg: string; ink: string; accent: string; muted: string }> = {
   toy: { bg: '#ECE8E0', ink: '#111114', accent: '#FF4F1F', muted: '#5E5E66' },
-  engine: { bg: '#2233F0', ink: '#F3F0E8', accent: '#D9FF3E', muted: '#B9C0FF' },
-  signal: { bg: '#FF4F1F', ink: '#111114', accent: '#111114', muted: '#3D170B' },
+  engine: { bg: '#2233F0', ink: '#F3F0E8', accent: '#D9FF3E', muted: '#C8CDFF' },
+  signal: { bg: '#FF4F1F', ink: '#111114', accent: '#111114', muted: '#2E1208' },
 };
 
 /** Project stages always live on the engine side (cobalt blueprint). */

@@ -214,7 +214,7 @@ function Shell() {
       </a>
       <TopBar />
       <QuickBanner />
-      <main id="main">
+      <main id="main" tabIndex={-1} style={{ outline: 'none' }}>
         {route.kind === 'home' && <Home />}
         {route.kind === 'projects' && <ProjectsPage />}
         {route.kind === 'about' && <AboutPage />}

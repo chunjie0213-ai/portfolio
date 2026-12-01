@@ -88,7 +88,9 @@ export function FloatingCubes() {
     []
   );
   const { geo, mat } = useMemo(() => {
-    const g = new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1));
+    const box = new THREE.BoxGeometry(1, 1, 1);
+    const g = new THREE.EdgesGeometry(box);
+    box.dispose(); // only the edges are kept
     const m = new THREE.LineBasicMaterial({ color: SIDES.toy.accent, transparent: true, opacity: 0.95 });
     return { geo: g, mat: m };
   }, []);

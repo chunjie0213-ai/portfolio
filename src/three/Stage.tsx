@@ -240,7 +240,8 @@ export function Stage({ project, cache, slugs, play, worldIndex }: StageProps) {
         <mesh ref={packet} geometry={GEO.packet} material={MAT.accent} />
 
         <GuardProp slug={project.slug} clock={clock} cache={cache} />
-        <ExplodedShots project={project} cache={cache} clock={clock} screen={screen} />
+        {/* Home world only: case pages frame the main screen and list every shot below. */}
+        {worldIndex !== undefined && <ExplodedShots project={project} cache={cache} clock={clock} screen={screen} />}
       </group>
       <pointLight position={[0.6, 2.4, 2.2]} color={ACCENT} intensity={5} distance={7} decay={1.6} />
     </group>

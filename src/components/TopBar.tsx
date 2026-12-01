@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Search, Volume2, VolumeX } from 'lucide-react';
+import { Menu, Search, Volume2, VolumeX } from 'lucide-react';
 import { useApp } from '../state/store.ts';
 import { useT } from '../i18n/index.ts';
 import { useLinkHandler, useRouter } from '../hooks/useRouter.tsx';
@@ -58,12 +58,15 @@ export function TopBar() {
             type="button"
             className="btn-ghost btn-line"
             onClick={() => setPaletteOpen(true)}
-            aria-label={`${t.nav.search} (${isMac ? '⌘' : 'Ctrl'}+K)`}
+            aria-label={`${t.nav.menu} (${isMac ? '⌘' : 'Ctrl'}+K)`}
             data-testid="palette-trigger"
           >
-            <Search size={16} aria-hidden="true" />
-            <span className="hidden sm:inline">{t.nav.searchHint}</span>
-            <span className="kbd hidden sm:inline" aria-hidden="true">
+            {/* Below 900px the page links are hidden, so this button is the menu. */}
+            <Search size={16} aria-hidden="true" className="max-[899px]:hidden" />
+            <Menu size={16} aria-hidden="true" className="min-[900px]:hidden" />
+            <span className="min-[900px]:hidden">{t.nav.menuShort}</span>
+            <span className="hidden min-[900px]:inline">{t.nav.searchHint}</span>
+            <span className="kbd hidden min-[900px]:inline" aria-hidden="true">
               {isMac ? '⌘K' : 'Ctrl K'}
             </span>
           </button>

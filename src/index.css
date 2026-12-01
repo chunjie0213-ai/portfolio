@@ -17,6 +17,8 @@ html[data-side='toy'] {
   --line: rgba(17, 17, 20, 0.14);
   --line-strong: rgba(17, 17, 20, 0.32);
   --accent: #ff4f1f;
+  /* accent used AS TEXT: darker so small text keeps 4.5:1 on bone (orange is 2.7:1) */
+  --accent-text: #b0300c;
   --accent-ink: #111114;
   --focus: #ff4f1f;
 }
@@ -25,10 +27,11 @@ html[data-side='engine'] {
   --surface: #1b29d0;
   --ink: #f3f0e8;
   --ink-2: #dfe1ff;
-  --muted: #b9c0ff;
+  --muted: #c8cdff; /* 4.9:1 on cobalt */
   --line: rgba(243, 240, 232, 0.22);
   --line-strong: rgba(243, 240, 232, 0.45);
   --accent: #d9ff3e;
+  --accent-text: #d9ff3e;
   --accent-ink: #111114;
   --focus: #d9ff3e;
 }
@@ -37,10 +40,11 @@ html[data-side='signal'] {
   --surface: #f0461a;
   --ink: #111114;
   --ink-2: #2a120a;
-  --muted: #3d170b;
+  --muted: #2e1208; /* 5.3:1 on signal, 4.6:1 on its surface */
   --line: rgba(17, 17, 20, 0.2);
   --line-strong: rgba(17, 17, 20, 0.45);
   --accent: #111114;
+  --accent-text: #111114;
   --accent-ink: #ff4f1f;
   --focus: #111114;
 }
@@ -188,7 +192,7 @@ html[data-side='signal'] {
   color: var(--muted);
 }
 .accent {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* ------------------------------------------------------------------ */
@@ -644,7 +648,7 @@ html[data-side='toy'] .status-pill::before {
   font-variation-settings: 'wdth' 125;
   line-height: 0.8;
   letter-spacing: -0.04em;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .pscene__title {
   margin: 10px 0 0;
@@ -783,12 +787,9 @@ a.tag:hover {
   font-family: var(--font-mono);
   font-size: 0.7rem;
   font-weight: 400;
-  color: var(--accent);
+  color: var(--accent-text);
   margin-left: 2px;
   vertical-align: super;
-}
-html[data-side='toy'] .tool sup {
-  color: var(--accent);
 }
 
 /* Contact */
@@ -996,7 +997,7 @@ html[data-side='toy'] .tool sup {
   opacity: 0;
 }
 .stage-slot .t-mono {
-  color: #b9c0ff;
+  color: #c8cdff;
 }
 .article-section {
   display: grid;
@@ -1020,7 +1021,7 @@ html[data-side='toy'] .tool sup {
   letter-spacing: -0.05em;
   line-height: 0.85;
   font-variant-numeric: tabular-nums;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .flow {
   list-style: none;

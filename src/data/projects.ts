@@ -181,7 +181,7 @@ const STACK_GROUP: Record<string, StackGroup> = {
   Tkinter: 'apps',
   Flutter: 'apps',
   Supabase: 'data',
-  'Supabase PostGIS': 'data',
+  PostGIS: 'data',
   'Edge Functions': 'data',
   'MySQL PDO': 'data',
   'Google Maps': 'data',
@@ -192,7 +192,6 @@ const STACK_GROUP: Record<string, StackGroup> = {
   YOLOv8s: 'ai',
   PyTorch: 'ai',
   Groq: 'ai',
-  'Groq LLM': 'ai',
   TensorFlow: 'ai',
   Keras: 'ai',
   'TF-IDF': 'ai',
@@ -208,10 +207,23 @@ export interface StackEntry {
   slugs: string[];
 }
 
+/**
+ * Config stack labels → canonical tool names, so one tool is counted once
+ * ("Supabase PostGIS" is Supabase + PostGIS; "Groq LLM" is Groq).
+ */
+const STACK_ALIASES: Record<string, string[]> = {
+  'Supabase PostGIS': ['Supabase', 'PostGIS'],
+  'Groq LLM': ['Groq'],
+};
+
+export function canonicalTools(label: string): string[] {
+  return STACK_ALIASES[label] ?? [label];
+}
+
 export function getStackMap(): StackEntry[] {
   const map = new Map<string, StackEntry>();
   for (const p of RESOLVED) {
-    for (const name of p.primaryStack) {
+    for (const name of p.primaryStack.flatMap(canonicalTools)) {
       const entry = map.get(name) ?? { name, group: STACK_GROUP[name] ?? 'web', slugs: [] };
       if (!entry.slugs.includes(p.slug)) entry.slugs.push(p.slug);
       map.set(name, entry);

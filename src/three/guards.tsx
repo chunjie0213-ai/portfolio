@@ -66,7 +66,9 @@ function TheGate({ clock }: { clock: Clock }) {
       railAt(0.04 + forward - back, v);
       b.current.position.set(v.x, v.y + 0.16, v.z + shake);
       const fade = 1 - seg(t, 1.35, 1.6);
-      b.current.scale.setScalar(Math.max(0.001, fade));
+      // keep the pass's card proportions while it shrinks away
+      const k = Math.max(0.001, fade);
+      b.current.scale.set(0.17 * k, 0.11 * k, 0.02 * k);
       b.current.visible = fade > 0.01;
     }
   });
@@ -84,7 +86,12 @@ function TheGate({ clock }: { clock: Clock }) {
 /* 2 · HRIPCB — The Bench: the detector sits frozen in a glass case; the screen sweep is in Stage. */
 function TheBench() {
   const p = railPoint(2);
-  const edges = useMemo(() => new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(0.46, 0.46, 0.46)), new THREE.LineBasicMaterial({ color: INK, transparent: true, opacity: 0.6 })), []);
+  const edges = useMemo(() => {
+    const box = new THREE.BoxGeometry(0.46, 0.46, 0.46);
+    const line = new THREE.LineSegments(new THREE.EdgesGeometry(box), new THREE.LineBasicMaterial({ color: INK, transparent: true, opacity: 0.6 }));
+    box.dispose(); // only the edges are kept
+    return line;
+  }, []);
   useEffect(
     () => () => {
       edges.geometry.dispose();

@@ -224,26 +224,18 @@ export function Home() {
     return m;
   }, [projects]);
 
+  // Numbers belong to projects only (01–09); sections are named, never numbered here.
   const railItems = [
-    { key: 'top', href: '/#top', label: t.nav.home, num: '00' },
+    { key: 'top', href: '/#top', label: t.nav.home, num: '' },
     ...projects.map((p) => ({ key: `p-${p.slug}`, href: `/#p-${p.slug}`, label: p.title, num: String(p.index + 1).padStart(2, '0') })),
-    { key: 'stack', href: '/#stack', label: t.nav.stack, num: '10' },
-    { key: 'contact', href: '/#contact', label: t.nav.contact, num: '11' },
+    { key: 'stack', href: '/#stack', label: t.nav.stack, num: '' },
+    { key: 'contact', href: '/#contact', label: t.nav.contact, num: '' },
   ];
 
   return (
     <div className="home2">
       <div ref={worldRef} aria-hidden="true" style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: -1 }} />
 
-      <nav className="rail" aria-label="Scenes">
-        {railItems.map((r) => (
-          <a key={r.key} href={r.href} onClick={onLink} aria-current={active === r.key ? 'true' : undefined}>
-            <span>
-              {r.num} · {r.label}
-            </span>
-          </a>
-        ))}
-      </nav>
 
       {/* 00 — HERO (toy side) */}
       <Scene id="top" stop={stops.get('top')!} side="toy" section="lobby" className="hero" label={PROFILE_CONFIG.name}>
@@ -299,7 +291,7 @@ export function Home() {
       {/* WORK — into the engine */}
       <IntroScene stop={stops.get('intro')!}>
         <div className="shell">
-          <p className="t-mono">01 — {t.work.eyebrow}</p>
+          <p className="t-mono">{t.work.eyebrow}</p>
           <h2 id="work-title" className="intro__title">
             <span>{t.work.introA}</span> <span className="t-serif">{t.work.introB}</span> <span>{t.work.introC}</span>
           </h2>
@@ -340,7 +332,8 @@ export function Home() {
                 style={{ marginTop: 20, background: 'var(--accent)', color: 'var(--accent-ink)' }}
                 data-testid={`work-row-${p.slug}`}
               >
-                {t.work.open} <ArrowRight className="arrow" size={18} aria-hidden="true" />
+                {t.work.open}
+                <span className="sr-only">: {p.title}</span> <ArrowRight className="arrow" size={18} aria-hidden="true" />
               </a>
             </div>
             <ol className="pscene__flow t-mono" aria-label={t.case.flow}>
@@ -360,7 +353,7 @@ export function Home() {
       {/* STACK — back on the toy side; the figure keeps you company on the right */}
       <Scene id="stack" stop={stops.get('stack')!} side="toy" section="stack" className="stack-scene" label={t.nav.stack}>
         <div className="shell scene__front stack-inner">
-          <p className="t-mono">02 — {t.stack.eyebrow}</p>
+          <p className="t-mono">{t.stack.eyebrow}</p>
           <h2 className="t-h2" style={{ margin: 0, maxWidth: '16ch' }}>
             {t.stack.headingA} <span className="t-serif">{t.stack.headingB}</span>
           </h2>
@@ -399,7 +392,7 @@ export function Home() {
       {/* CONTACT — signal orange */}
       <Scene id="contact" stop={stops.get('contact')!} side="signal" section="contact" className="contact-scene" label={t.nav.contact}>
         <div className="shell scene__front">
-          <p className="t-mono">03 — {t.contact.eyebrow}</p>
+          <p className="t-mono">{t.contact.eyebrow}</p>
           <h2 className="t-h2" style={{ margin: 0 }}>
             {t.contact.heading}
           </h2>
@@ -451,6 +444,17 @@ export function Home() {
           </dl>
         </div>
       </Scene>
+
+      {/* Scene index (fixed on the right; last in tab order so content comes first). */}
+      <nav className="rail" aria-label={t.nav.scenes}>
+        {railItems.map((r) => (
+          <a key={r.key} href={r.href} onClick={onLink} aria-current={active === r.key ? 'true' : undefined}>
+            <span>
+              {r.num ? `${r.num} · ${r.label}` : r.label}
+            </span>
+          </a>
+        ))}
+      </nav>
     </div>
   );
 }

@@ -67,7 +67,10 @@ export function ExperienceHost() {
 
   // Decide the tier (re-run when the user changes quality or quick view).
   useEffect(() => {
-    useApp.getState().setTier(detectTier(readTierInputs()));
+    const tier = detectTier(readTierInputs());
+    useApp.getState().setTier(tier);
+    // No 3D render will happen, so there is no render-in to wait for: show the page finished.
+    if (tier === 'static' || useApp.getState().quickView) useApp.getState().setBootDone();
   }, [quickView, quality]);
 
   // Mount the 3D layer only after the DOM page has painted.

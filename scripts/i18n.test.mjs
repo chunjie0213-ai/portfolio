@@ -5,7 +5,7 @@ import path from 'node:path';
 import { en } from '../src/i18n/en.ts';
 import { zh } from '../src/i18n/zh.ts';
 import { PROJECTS_ZH } from '../src/data/portfolio.zh.ts';
-import { getPatchedSource, getProjects, PROJECT_SLUGS, getStackMap } from '../src/data/projects.ts';
+import { getPatchedSource, getProjects, PROJECT_SLUGS, getStackMap, canonicalTools } from '../src/data/projects.ts';
 import { ENGINEERING_NOTES } from '../src/data/engineering-notes.ts';
 import { METRIC_TIER, CLAIM_PATCHES } from '../src/data/claims.ts';
 
@@ -105,9 +105,14 @@ test('stack map is derived from each project primaryStack (no unsupported cross-
   for (const entry of getStackMap()) {
     for (const slug of entry.slugs) {
       const p = src.find((x) => x.slug === slug);
-      assert.ok(p.primaryStack.includes(entry.name), `${entry.name} → ${slug} not in its primaryStack`);
+      assert.ok(p.primaryStack.flatMap(canonicalTools).includes(entry.name), `${entry.name} → ${slug} not in its primaryStack`);
     }
   }
+  // One tool, one row: Supabase counts MYLawatan, mySumber and TrueBites.
+  const names = getStackMap().map((e) => e.name);
+  assert.equal(new Set(names).size, names.length, 'duplicate tool rows');
+  assert.deepEqual(getStackMap().find((e) => e.name === 'Supabase').slugs.sort(), ['mylawatan', 'mysumber', 'truebites']);
+  assert.equal(names.includes('Groq LLM') || names.includes('Supabase PostGIS'), false);
 });
 
 test('humanizer audit: no AI cliché phrases in UI copy, overlay or notes', () => {
