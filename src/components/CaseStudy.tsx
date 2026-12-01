@@ -5,7 +5,7 @@ import { useT } from '../i18n/index.ts';
 import { useLinkHandler } from '../hooks/useRouter.tsx';
 import { formatMetric, getProjects, type ViewProject } from '../data/projects.ts';
 import type { ProjectMediaSlide } from '../data/portfolio.config.ts';
-import { BigBang } from './BigBang.tsx';
+import { DeviceDemo } from './DeviceDemo.tsx';
 import { sfx } from '../audio/sound.ts';
 
 function Slide({ slide, project }: { slide: ProjectMediaSlide; project: ViewProject }) {
@@ -163,7 +163,7 @@ export function CaseStudy({ slug }: { slug: string }) {
             <dd style={{ margin: '4px 0 0' }}>{teamLabel(team, lang, t.case.solo, t.case.contributors)}</dd>
           </div>
         </dl>
-        <BigBang project={p} mode="case" skipTo="#ov" />
+        <DeviceDemo project={p} />
       </header>
 
       <div className="article">

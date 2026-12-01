@@ -40,7 +40,7 @@ export function useSlot(kind: SlotKind, opts: { drag?: boolean; onAvatarClick?: 
         if (dragging) {
           const dx = (e.clientX - dragStartX) / el.clientWidth;
           if (Math.abs(dx) > 0.01) moved = true;
-          slotPointer.drag = Math.max(-0.6, Math.min(0.6, dx * 1.6));
+          slotPointer.drag = dx * 1.6;
         }
       };
       const onLeave = (e: PointerEvent) => {

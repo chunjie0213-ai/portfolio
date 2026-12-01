@@ -1,10 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowRight } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react';
+import { ArrowDown, ArrowRight, X } from 'lucide-react';
 import type { ViewProject } from '../data/projects.ts';
 import { useApp, selectReducedMotion } from '../state/store.ts';
 import { useT } from '../i18n/index.ts';
 import { useLinkHandler } from '../hooks/useRouter.tsx';
 import { sfx } from '../audio/sound.ts';
+import { DeviceLid, LaptopBase } from './Device.tsx';
+import { LAYER_ICON, layerKind } from './layerKind.ts';
 
 /**
  * "Big Bang" project stage (CSS 3D, no WebGL). Scroll-scrubbed sequence:
@@ -89,15 +91,6 @@ function rng(seed: string) {
   };
 }
 
-const KEY_ROWS: number[][] = [
-  [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-  [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.6],
-  [1.6, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-  [1.9, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.9],
-  [2.4, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2.4],
-  [1, 1, 1, 1.3, 5.6, 1.3, 1, 3],
-];
-
 interface Props {
   project: ViewProject;
   mode: 'home' | 'case';
@@ -115,6 +108,7 @@ export function BigBang({ project: p, mode, skipTo }: Props) {
   const tl = useMemo(() => timeline(cards), [cards]);
   const shots = useMemo(() => extraShots(p), [p]);
   const num = String(p.index + 1).padStart(2, '0');
+  const kinds = useMemo(() => p.flow.map(layerKind), [p.flow]);
 
   const [compact] = useState(() => (typeof window !== 'undefined' ? window.innerWidth < 900 : false));
   const COLS = phone ? (compact ? 4 : 5) : compact ? 8 : 12;
@@ -146,6 +140,11 @@ export function BigBang({ project: p, mode, skipTo }: Props) {
   const [phase, setPhase] = useState<Phase>('demo');
   const [level, setLevel] = useState(-1);
   const [card, setCard] = useState(0);
+  const [picked, setPicked] = useState(-1);
+  const [peek, setPeek] = useState<string | null>(null);
+  /** Click interactions read by the animation loop (no re-render per frame). */
+  const ix = useRef({ picked: -1, tease: 0, lift: [0, 0, 0, 0, 0] });
+  const chipRefs = useRef<(HTMLSpanElement | null)[]>([]);
 
   const trackRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -159,6 +158,7 @@ export function BigBang({ project: p, mode, skipTo }: Props) {
   const flashRef = useRef<HTMLDivElement>(null);
   const tileRefs = useRef<(HTMLDivElement | null)[]>([]);
   const slabRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const pipeRefs = useRef<(HTMLElement | null)[]>([]);
   const satRefs = useRef<(HTMLDivElement | null)[]>([]);
   const ringRefs = useRef<(HTMLDivElement | null)[]>([]);
   const hudRef = useRef<HTMLDivElement>(null);
@@ -239,6 +239,7 @@ export function BigBang({ project: p, mode, skipTo }: Props) {
     let lastLevel = -2;
     let lastCard = -1;
     const satHidden = shots.map(() => false);
+    const chipHidden = [false, false, false, false];
 
     const boxesOf = () =>
       [hudRef.current, sideRef.current]
@@ -272,6 +273,10 @@ export function BigBang({ project: p, mode, skipTo }: Props) {
       const tilt = reduced ? tiltT : step(S.tilt, tiltT, dt);
       const spread = reduced ? eT : step(S.spread, eT, dt);
       const shatter = reduced ? 0 : step(S.shatter, eT, dt);
+      // a click on the screen before the bang: it cracks a little and snaps back
+      const iv = ix.current;
+      iv.tease = Math.max(0, iv.tease - dt * 1.4);
+      const teaseK = reduced ? 0 : Math.sin(iv.tease * Math.PI) * 0.2;
       const satk = reduced ? satT : step(S.sats, satT, dt);
       const pk = reduced ? pkT : step(S.packet, pkT, dt);
       const m = reduced ? mT : step(S.mac, mT, dt);
@@ -302,27 +307,31 @@ export function BigBang({ project: p, mode, skipTo }: Props) {
       // camera: face-on → isometric dive → laptop three-quarter view
       pointer.sx += (pointer.x - pointer.sx) * Math.min(1, dt * 5);
       pointer.sy += (pointer.y - pointer.sy) * Math.min(1, dt * 5);
-      const orbit = reduced ? 0 : Math.max(spread, m * 0.5);
+      const orbit = reduced ? 0 : Math.max(spread, m * 0.5, (1 - tilt) * 0.6); // the demo screen tilts with the pointer too
       const sx = (Math.random() - 0.5) * 22 * shake;
       const sy = (Math.random() - 0.5) * 22 * shake;
       const isoX = 56;
       const isoZ = -36;
-      const macX = phone ? 62 : 64;
-      const macZ = phone ? -18 : -26;
+      // finished device: a laptop seen from above-front; a phone stands face-on and turns a little
+      const macX = phone ? 2 : 64;
+      const macZ = phone ? 0 : -26;
+      const ry = phone ? m * (-22 + pointer.sx * 40) : 0;
       const rx = (isoX * tilt) * (1 - m) + macX * m - pointer.sy * 12 * orbit;
       const rz = (isoZ * tilt) * (1 - m) + macZ * m + pointer.sx * 20 * orbit;
       // keep the exploded stack and the finished device inside the frame (a phone is tall, a laptop is wide)
-      const lift = spread * H * (phone ? (narrow ? 0.12 : 0.4) : narrow ? 0 : 0.6); // the deep layer stack would run off the bottom
-      const drop = narrow && phone ? H * 0.14 * (1 - m) : 0; // clear of the buttons on a phone screen
-      const ty = tilt * H * (narrow ? -0.2 : phone ? -0.08 : 0.1) * (1 - m) - lift + drop + m * H * (phone ? 0.4 : narrow ? 0.32 : 0.02);
+      const lift = spread * H * (phone ? (narrow ? 0.12 : 0.4) : narrow ? 0 : 0.78); // the deep layer stack would run off the bottom
+      const drop = narrow && phone ? H * 0.14 : 0; // clear of the buttons on a phone screen
+      const ty = tilt * H * (narrow ? -0.2 : phone ? -0.08 : 0.1) * (1 - m) - lift + drop + m * H * (phone ? 0 : narrow ? 0.32 : 0.16);
       const tx = narrow && !phone ? -m * W * 0.1 : 0;
-      const sc = 1 - tilt * 0.12 * (1 - m) - spread * (phone ? 0.22 : narrow ? 0 : 0.16) - m * (phone ? 0.16 : narrow ? 0.22 : 0.24);
-      world!.style.transform = `translate(${sx + tx}px, ${sy + ty}px) rotateX(${rx}deg) rotateZ(${rz}deg) scale(${sc})`;
+      const sc = 1 - tilt * 0.12 * (1 - m) - spread * (phone ? 0.22 : narrow ? 0 : 0.16) - m * (phone ? 0.06 : narrow ? 0.22 : 0.3);
+      world!.style.transform = `translate(${sx + tx}px, ${sy + ty}px) rotateX(${rx}deg) rotateZ(${rz}deg) rotateY(${ry}deg) scale(${sc})`;
 
       // the device
       const lid = lidRef.current;
-      if (lid) lid.style.transform = `rotateX(${-(phone ? 82 : 100) * m}deg)`;
-      if (bezelRef.current) bezelRef.current.style.opacity = String(Math.min(1, m * 1.6));
+      // laptop lid opens to ~108° (rotating -72° from lying flat behind the hinge); a phone stays flat
+      if (lid) lid.style.transform = `rotateX(${-(phone ? 0 : 72) * m}deg)`;
+      // the screen keeps its frame until the bang, loses it, and gets it back when the device is whole
+      if (bezelRef.current) bezelRef.current.style.opacity = String(Math.min(1, Math.max(m * 1.6, 1 - sm(tl.bang[0], tl.bang[0] + 0.12, s))));
       if (baseRef.current) {
         baseRef.current.style.opacity = String(Math.min(1, m * 1.4));
         baseRef.current.style.transform = `translateZ(${-(1 - m) * H * 0.7}px)`;
@@ -333,7 +342,10 @@ export function BigBang({ project: p, mode, skipTo }: Props) {
       const gap = Math.min(H, 420) * (narrow ? 0.3 : 0.36);
       slabRefs.current.forEach((el, i) => {
         if (!el) return;
-        el.style.transform = `translateZ(${-(i + 1) * gap * spread}px) rotateZ(${spread * (i % 2 ? 1.6 : -1.6)}deg)`;
+        // a clicked layer slides up out of the stack
+        iv.lift[i] += ((iv.picked === i ? 1 : 0) - iv.lift[i]) * (1 - Math.exp(-dt * (reduced ? 60 : 9)));
+        const up = iv.lift[i];
+        el.style.transform = `translateZ(${-(i + 1) * gap * spread + up * gap * 0.62 * spread}px) rotateZ(${spread * (i % 2 ? 1.6 : -1.6) * (1 - up)}deg) scale(${1 + up * 0.05})`;
         el.style.opacity = String(Math.min(1, spread * 3));
       });
 
@@ -344,7 +356,7 @@ export function BigBang({ project: p, mode, skipTo }: Props) {
       tileRefs.current.forEach((el, i) => {
         if (!el) return;
         const mt = tiles[i];
-        const k = shatter;
+        const k = Math.max(shatter, teaseK);
         const drift = Math.sin(time * 0.9 + mt.ph) * 10 * Math.min(1, k);
         el.style.transform = `translate3d(${mt.dx * W * 0.62 * k}px, ${mt.dy * H * 0.75 * k + drift}px, ${mt.dz * H * 0.9 * k + 2}px) rotateX(${mt.rx * k}deg) rotateY(${mt.ry * k}deg) rotateZ(${mt.rz * k}deg)`;
         if (k < 0.02) el.style.opacity = '0';
@@ -371,6 +383,21 @@ export function BigBang({ project: p, mode, skipTo }: Props) {
         if (boxes) satHidden[i] = hits(el.getBoundingClientRect(), boxes);
         const vis = Math.min(1, satk * 2.5);
         el.style.opacity = String(satHidden[i] ? 0 : vis);
+        // only a screen you can actually see takes a click
+        el.style.pointerEvents = vis > 0.6 && !satHidden[i] ? 'auto' : 'none';
+      });
+
+      // the project's real stack tags float round the demo screen, then scatter at the dive
+      const chipK = reduced ? 1 - tiltT : Math.max(0, 1 - tilt * 1.6);
+      const CHIP = [[-1.16, -0.66, 70], [1.14, -0.78, 110], [1.2, 0.52, 50], [-1.12, 0.7, 90]]; // just outside the screen's edges
+      chipRefs.current.forEach((el, i) => {
+        if (!el) return;
+        const [x, y, z] = CHIP[i % CHIP.length];
+        const bob = Math.sin(time * 1.1 + i * 1.7) * 7;
+        const out = 1 + (1 - chipK) * 0.8;
+        el.style.transform = `translate3d(${x * W * 0.5 * out}px, ${y * H * 0.5 * out + bob}px, ${z * chipK}px)`;
+        if (boxes) chipHidden[i] = hits(el.getBoundingClientRect(), boxes);
+        el.style.opacity = String(chipHidden[i] ? 0 : chipK);
       });
 
       // data packet descends through the five layers
@@ -382,8 +409,26 @@ export function BigBang({ project: p, mode, skipTo }: Props) {
       }
       const ph = phaseAt(tl, s);
       const lvl = ph === 'flow' && spread > 0.6 ? Math.min(4, Math.floor(Math.min(4.999, Math.max(0, lv)))) : -1;
-      slabRefs.current.forEach((el, i) => el?.classList.toggle('is-hot', lvl === i));
+      slabRefs.current.forEach((el, i) => {
+        el?.classList.toggle('is-hot', lvl === i);
+        // a layer the packet has already passed stays "on"
+        el?.classList.toggle('is-done', ph === 'principle' || (ph === 'flow' && spread > 0.6 && lv > i + 0.5));
+      });
+      pipeRefs.current.forEach((el, i) => {
+        if (!el) return;
+        el.style.height = `${gap * spread}px`;
+        el.classList.toggle('is-on', ph === 'principle' || (ph === 'flow' && lv > i + 0.5));
+      });
       const cardIdx = ph === 'principle' ? Math.min(cards - 1, Math.floor((s - tl.principles[0]) / 0.5)) : -1;
+
+      slabRefs.current.forEach((el, i) => {
+        el?.classList.toggle('is-picked', iv.picked === i);
+        el?.classList.toggle('is-dim', iv.picked >= 0 && iv.picked !== i);
+      });
+      if (iv.picked >= 0 && ph !== 'flow' && ph !== 'principle') {
+        iv.picked = -1;
+        setPicked(-1);
+      }
 
       if (ph !== lastPhase) {
         lastPhase = ph;
@@ -409,6 +454,69 @@ export function BigBang({ project: p, mode, skipTo }: Props) {
       window.removeEventListener('pointermove', onPointer);
     };
   }, [quick, reduced, tl, tiles, shots, phone, COLS, ROWS, cards]);
+
+  /** A small burst of sparks where the visitor clicked (decorative). */
+  const burst = (x: number, y: number, n = 16) => {
+    const root = rootRef.current;
+    if (!root || reduced) return;
+    const r = root.getBoundingClientRect();
+    for (let k = 0; k < n; k++) {
+      const el = document.createElement('i');
+      el.className = 'bb-spark';
+      el.style.left = `${x - r.left}px`;
+      el.style.top = `${y - r.top}px`;
+      root.appendChild(el);
+      const a = (k / n) * Math.PI * 2 + Math.random() * 0.4;
+      const d = 50 + Math.random() * 90;
+      const anim = el.animate(
+        [
+          { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 },
+          { transform: `translate(calc(-50% + ${Math.cos(a) * d}px), calc(-50% + ${Math.sin(a) * d}px)) scale(0.2)`, opacity: 0 },
+        ],
+        { duration: 600 + Math.random() * 300, easing: 'cubic-bezier(.2,.8,.2,1)' }
+      );
+      anim.onfinish = () => el.remove();
+    }
+  };
+  const pick = (i: number) => {
+    const next = ix.current.picked === i ? -1 : i;
+    ix.current.picked = next;
+    setPicked(next);
+    sfx(next >= 0 ? 'thump' : 'tick');
+  };
+  // Clicks are resolved from the point, not the event target: the 3D layers move between
+  // pointerdown and pointerup, so the browser often reports their shared parent instead.
+  const down = useRef({ x: 0, y: 0 });
+  const onWorldDown = (e: ReactMouseEvent) => {
+    down.current = { x: e.clientX, y: e.clientY };
+  };
+  const onWorldClick = (e: ReactMouseEvent) => {
+    if (Math.hypot(e.clientX - down.current.x, e.clientY - down.current.y) > 8) return; // a drag, not a click
+    const ph = rootRef.current?.dataset.phase;
+    const under = document.elementsFromPoint(e.clientX, e.clientY);
+    const sat = under.map((el) => el.closest('.bb-sat')).find(Boolean) as HTMLDivElement | undefined;
+    if (sat) {
+      setPeek(shots[satRefs.current.indexOf(sat)] ?? null);
+      sfx('tick');
+      return;
+    }
+    if (ph === 'flow' || ph === 'principle') {
+      // overlapping translucent layers: the one nearest the viewer (the highest) wins
+      const idx = under
+        .map((el) => slabRefs.current.indexOf(el.closest('.bb-slab') as HTMLDivElement))
+        .filter((i) => i >= 0);
+      if (idx.length) {
+        pick(Math.min(...idx));
+        burst(e.clientX, e.clientY);
+        return;
+      }
+    }
+    if ((ph === 'demo' || ph === 'dive') && under.some((el) => el.closest('.bb-lid'))) {
+      ix.current.tease = 1;
+      burst(e.clientX, e.clientY, 22);
+      sfx('thump');
+    }
+  };
 
   const openLink =
     mode === 'home' ? (
@@ -485,7 +593,22 @@ export function BigBang({ project: p, mode, skipTo }: Props) {
         </div>
 
         <div ref={sideRef} className={`bb-side${showLegend ? ' is-on' : ''}`} aria-hidden="true">
-          {phase === 'principle' ? (
+          {picked >= 0 ? (
+            <div className="bb-card bb-card--layer" key={`layer-${picked}`}>
+              <button type="button" tabIndex={-1} className="bb-card__close" onClick={() => pick(picked)} aria-label={t.bigbang.close}>
+                <X size={16} aria-hidden="true" />
+              </button>
+              <p className="t-mono">
+                {t.bigbang.layer} 0{picked + 1} / 05
+              </p>
+              <p className="bb-card__title">{p.flow[picked]}</p>
+              <p className="bb-card__body">
+                {picked === 0 ? t.bigbang.first : `${t.bigbang.from} 0${picked} · ${p.flow[picked - 1]}`}
+                <br />
+                {picked === 4 ? t.bigbang.last : `${t.bigbang.to} 0${picked + 2} · ${p.flow[picked + 1]}`}
+              </p>
+            </div>
+          ) : phase === 'principle' ? (
             <div className="bb-card" key={card}>
               {point ? (
                 <>
@@ -506,10 +629,20 @@ export function BigBang({ project: p, mode, skipTo }: Props) {
             <div className="bb-legend">
               <p className="t-mono">{t.case.flow}</p>
               {p.flow.map((n, i) => (
-                <div key={n} className={level === i ? 'is-hot' : ''}>
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  key={n}
+                  className={level === i ? 'is-hot' : ''}
+                  onClick={(e) => {
+                    pick(i);
+                    burst(e.clientX, e.clientY, 10);
+                  }}
+                >
                   <span className="t-num">0{i + 1}</span> {n}
-                </div>
+                </button>
               ))}
+              <p className="t-mono bb-legend__hint">{t.bigbang.pick}</p>
             </div>
           )}
         </div>
@@ -534,17 +667,41 @@ export function BigBang({ project: p, mode, skipTo }: Props) {
 
         {/* 3D scene */}
         <div className="bb-viewport" aria-hidden="true">
-          <div ref={worldRef} className="bb-world">
+          <div ref={worldRef} className="bb-world" onPointerDown={onWorldDown} onClick={onWorldClick}>
+            {p.primaryStack.slice(0, 4).map((tag, i) => (
+              <span
+                key={tag}
+                ref={(el) => {
+                  chipRefs.current[i] = el;
+                }}
+                className="bb-chip"
+              >
+                {tag}
+              </span>
+            ))}
             {[1, 2, 3, 4, 5].map((n, i) => (
               <div
                 key={n}
                 ref={(el) => {
                   slabRefs.current[i] = el;
                 }}
-                className="bb-layer bb-slab"
+                className={`bb-layer bb-slab k-${kinds[i]}`}
               >
                 <b>0{n}</b>
                 <span>{p.flow[i]}</span>
+                {/* decorative: an icon standing on the layer, a pipe down to the next one, a ripple */}
+                <div className="bb-holo">
+                  <Holo kind={kinds[i]} />
+                </div>
+                {i < 4 && (
+                  <i
+                    className="bb-pipe"
+                    ref={(el) => {
+                      pipeRefs.current[i] = el;
+                    }}
+                  />
+                )}
+                <em className="bb-ripple" />
               </div>
             ))}
             {shots.map((src, i) => (
@@ -558,26 +715,10 @@ export function BigBang({ project: p, mode, skipTo }: Props) {
               />
             ))}
 
-            {!phone && (
-              <div ref={baseRef} className="bb-base">
-                <div className="bb-kbd">
-                  {KEY_ROWS.map((row, r) => (
-                    <div key={r} className={`bb-row${r === 0 ? ' bb-row--fn' : ''}`}>
-                      {row.map((w, k) => (
-                        <i key={k} style={{ flexGrow: w }} />
-                      ))}
-                    </div>
-                  ))}
-                </div>
-                <div className="bb-trackpad" />
-                <div className="bb-lip" />
-              </div>
-            )}
+            {!phone && <LaptopBase ref={baseRef} />}
 
-            <div ref={lidRef} className="bb-lid">
-              <div ref={bezelRef} className="bb-bezel" />
-              <div className="bb-screen">
-                <div ref={mediaRef} className="bb-media">
+            <DeviceLid lidRef={lidRef} bezelRef={bezelRef}>
+              <div ref={mediaRef} className="bb-media">
                 {media ? (
                   <video
                     ref={videoRef}
@@ -592,19 +733,18 @@ export function BigBang({ project: p, mode, skipTo }: Props) {
                 ) : (
                   <img src={p.previewImage} alt="" draggable={false} />
                 )}
-                </div>
-                {tiles.map((m, i) => (
-                  <div
-                    key={`${m.col}-${m.row}`}
-                    ref={(el) => {
-                      tileRefs.current[i] = el;
-                    }}
-                    className="bb-tile"
-                    style={{ backgroundImage: `url(${p.previewImage})` }}
-                  />
-                ))}
               </div>
-            </div>
+              {tiles.map((m, i) => (
+                <div
+                  key={`${m.col}-${m.row}`}
+                  ref={(el) => {
+                    tileRefs.current[i] = el;
+                  }}
+                  className="bb-tile"
+                  style={{ backgroundImage: `url(${p.previewImage})` }}
+                />
+              ))}
+            </DeviceLid>
 
             <div ref={packetRef} className="bb-packet" />
             {[0, 1].map((i) => (
@@ -618,8 +758,24 @@ export function BigBang({ project: p, mode, skipTo }: Props) {
             ))}
           </div>
         </div>
+        <p className="bb-cue t-mono" aria-hidden="true">
+          <ArrowDown size={14} /> {t.bigbang.cue} <span>· {t.bigbang.cueClick}</span>
+        </p>
+        {peek && (
+          <button type="button" className="bb-peek" onClick={() => setPeek(null)} aria-label={t.bigbang.close}>
+            <img src={peek} alt="" />
+            <span className="bb-peek__x" aria-hidden="true">
+              <X size={18} />
+            </span>
+          </button>
+        )}
         <div ref={flashRef} className="bb-flash" aria-hidden="true" />
       </div>
     </div>
   );
+}
+
+function Holo({ kind }: { kind: ReturnType<typeof layerKind> }) {
+  const Icon = LAYER_ICON[kind];
+  return <Icon strokeWidth={1.6} />;
 }

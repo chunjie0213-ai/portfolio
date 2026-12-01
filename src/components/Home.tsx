@@ -153,7 +153,7 @@ function FigureHit() {
         const move = (ev: PointerEvent) => {
           const dx = (ev.clientX - startX) / window.innerWidth;
           if (Math.abs(dx) > 0.01) moved = true;
-          slotPointer.drag = Math.max(-0.5, Math.min(0.5, dx * 1.6));
+          slotPointer.drag = dx * 1.6; // unclamped: the 3D figure can be turned all the way round
         };
         const up = () => {
           slotPointer.drag = 0;
@@ -259,7 +259,7 @@ export function Home() {
           />
         </div>
         <FigureHit />
-        <div className="shell scene__front">
+        <div className="shell scene__front scene__front--pass">
           <div className="hero__copy">
             <div className="hero__panel">
               <p className="t-mono" style={{ margin: 0 }}>

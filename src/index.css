@@ -434,6 +434,15 @@ html[data-webgl='lost'] .webgl-layer {
   position: relative;
   z-index: 10;
 }
+/* the hero copy sits over the figure: only the panel and buttons take the pointer, so the
+   figure underneath can still be hovered and dragged all the way round */
+.scene__front--pass {
+  pointer-events: none;
+}
+.scene__front--pass .hero__panel,
+.scene__front--pass .hero__actions > * {
+  pointer-events: auto;
+}
 
 /* Hero */
 .hero {
@@ -1145,13 +1154,17 @@ a.tag:hover {
   gap: 10px;
   text-align: right;
 }
-.bb-legend div {
+.bb-legend button {
+  all: unset;
+  display: block;
+  cursor: pointer;
+  pointer-events: auto;
   font-weight: 700;
   font-size: clamp(0.86rem, 1.2vw, 1.02rem);
   opacity: 0.55;
   transition: opacity 0.2s, color 0.2s, transform 0.35s var(--ease-spring);
 }
-.bb-legend div.is-hot {
+.bb-legend button.is-hot {
   opacity: 1;
   color: var(--accent-text);
   transform: translateX(-8px);
@@ -1206,7 +1219,7 @@ a.tag:hover {
   z-index: 1;
   display: grid;
   place-items: center;
-  perspective: 1700px;
+  perspective: 2600px;
   transform: translateZ(0);
   isolation: isolate;
 }
@@ -1228,13 +1241,158 @@ a.tag:hover {
   border-radius: 14px;
 }
 .bb-slab {
-  background: rgba(27, 41, 208, 0.62);
+  --tex: rgba(217, 255, 62, 0.13);
+  background-color: rgba(27, 41, 208, 0.62);
+  background-image: radial-gradient(var(--tex) 1.2px, transparent 1.6px);
+  background-size: calc(var(--W) * 0.04) calc(var(--W) * 0.04);
   border: 2px solid var(--accent);
   opacity: 0;
+  transition: background-color 0.3s;
+}
+.bb-slab.is-done {
+  background-color: rgba(34, 51, 240, 0.78);
+  --tex: rgba(217, 255, 62, 0.22);
 }
 .bb-slab.is-hot {
-  background: rgba(217, 255, 62, 0.24);
+  background-color: rgba(217, 255, 62, 0.24);
   box-shadow: 0 0 0 4px rgba(217, 255, 62, 0.32);
+}
+/* each kind of step gets its own texture (decorative) */
+.bb-slab.k-db,
+.bb-slab.k-list {
+  background-image: repeating-linear-gradient(0deg, var(--tex) 0 1.5px, transparent 1.5px calc(var(--W) * 0.035));
+  background-size: auto;
+}
+.bb-slab.k-ai,
+.bb-slab.k-chart {
+  background-image: linear-gradient(var(--tex) 1px, transparent 1px), linear-gradient(90deg, var(--tex) 1px, transparent 1px);
+  background-size: calc(var(--W) * 0.05) calc(var(--W) * 0.05);
+}
+.bb-slab.k-signal,
+.bb-slab.k-audio {
+  background-image: repeating-radial-gradient(circle at 82% 50%, var(--tex) 0 1.5px, transparent 1.5px calc(var(--W) * 0.045));
+  background-size: auto;
+}
+.bb-slab.k-lock,
+.bb-slab.k-pay {
+  background-image: repeating-linear-gradient(45deg, var(--tex) 0 1.5px, transparent 1.5px calc(var(--W) * 0.03));
+  background-size: auto;
+}
+.bb-slab.k-scan {
+  background-image: linear-gradient(90deg, var(--tex) 50%, transparent 50%), linear-gradient(var(--tex) 50%, transparent 50%);
+  background-size: calc(var(--W) * 0.06) calc(var(--W) * 0.06);
+  background-blend-mode: difference;
+}
+/* the step's icon stands up off its layer and hops when the packet arrives */
+.bb-holo {
+  position: absolute;
+  right: 8%;
+  top: 18%;
+  width: calc(var(--W) * 0.17);
+  height: calc(var(--W) * 0.17);
+  display: grid;
+  place-items: center;
+  color: rgba(217, 255, 62, 0.75);
+  transform-origin: 50% 100%;
+  transform: rotateX(-90deg) scale(0.72);
+  transition: transform 0.55s var(--ease-spring), color 0.25s;
+}
+.bb-holo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 24%;
+  background: rgba(12, 16, 96, 0.88);
+  box-shadow: 0 0 0 2px currentColor inset, 0 10px 24px -8px rgba(0, 0, 0, 0.45);
+}
+.bb-holo svg {
+  position: relative;
+  width: 58%;
+  height: 58%;
+}
+.bb-slab.is-done .bb-holo {
+  color: var(--accent-text);
+  transform: rotateX(-90deg) scale(0.9);
+}
+.bb-slab.is-hot .bb-holo {
+  color: var(--accent-text);
+  transform: rotateX(-90deg) translateY(-14%) scale(1.18);
+  animation: bb-hop 0.6s var(--ease-out);
+}
+@keyframes bb-hop {
+  0% {
+    transform: rotateX(-90deg) scale(0.72);
+  }
+  45% {
+    transform: rotateX(-90deg) translateY(-38%) scale(1.3);
+  }
+  100% {
+    transform: rotateX(-90deg) translateY(-14%) scale(1.18);
+  }
+}
+.bb--phone .bb-holo {
+  right: 12%;
+  top: 34%;
+  width: calc(var(--W) * 0.34);
+  height: calc(var(--W) * 0.34);
+}
+/* a data pipe joins each layer to the next; it lights up behind the packet */
+.bb-pipe {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5px;
+  height: 0;
+  margin-left: -2.5px;
+  transform-origin: 50% 0;
+  transform: rotateX(-90deg);
+  transform-style: preserve-3d;
+  border-radius: 3px;
+  background: rgba(217, 255, 62, 0.22);
+}
+.bb-pipe::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  transform: rotateY(90deg);
+}
+.bb-pipe.is-on {
+  background: var(--accent);
+  box-shadow: 0 0 14px rgba(217, 255, 62, 0.8);
+}
+.bb-ripple {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin: -5px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  opacity: 0;
+  pointer-events: none;
+}
+.bb-slab.is-hot .bb-ripple {
+  animation: bb-ripple 0.9s var(--ease-out);
+}
+@keyframes bb-ripple {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    width: calc(var(--W) * 0.9);
+    height: calc(var(--W) * 0.9);
+    margin: calc(var(--W) * -0.45);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bb-slab.is-hot .bb-holo,
+  .bb-slab.is-hot .bb-ripple {
+    animation: none;
+  }
 }
 .bb-slab b {
   position: absolute;
@@ -1290,6 +1448,42 @@ a.tag:hover {
 .bb--phone .bb-bezel {
   inset: -3% -6%;
   border-radius: 16% / 7.5%;
+}
+.bb-bezel {
+  transform-style: preserve-3d;
+}
+.bb-edge {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #2b2b33;
+}
+.bb-edge:nth-child(odd) {
+  background: #3a3a44;
+}
+.bb--phone .bb-edge {
+  background: #4a4d57;
+}
+.bb--phone .bb-edge:nth-child(odd) {
+  background: #5c606b;
+}
+/* the phone's island appears once it is whole again */
+.bb--phone .bb-screen::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 2.2%;
+  width: 30%;
+  height: 3.6%;
+  translate: -50% 0;
+  border-radius: 999px;
+  background: #050507;
+  transform: translateZ(1px);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.bb--phone[data-phase='done'] .bb-screen::after {
+  opacity: 1;
 }
 .bb-screen {
   position: absolute;
@@ -1361,8 +1555,8 @@ a.tag:hover {
 /* The laptop base: lies flat in front of the hinge, with keyboard, trackpad and front lip. */
 .bb-base {
   position: absolute;
-  left: -7%;
-  width: 114%;
+  left: -3%;
+  width: 106%;
   top: 100%;
   height: 98%;
   padding: 4% 6% 0;
@@ -1370,8 +1564,9 @@ a.tag:hover {
   flex-direction: column;
   align-items: center;
   gap: 5%;
-  border-radius: 0 0 5% 5% / 0 0 8% 8%;
+  border-radius: 1.5% 1.5% 5% 5% / 2.5% 2.5% 8% 8%;
   background: linear-gradient(170deg, #e4e7ec 0%, #c9cdd5 60%, #b4b8c1 100%);
+  transform-style: preserve-3d;
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08) inset;
   opacity: 0;
 }
@@ -1412,28 +1607,442 @@ a.tag:hover {
   background: linear-gradient(170deg, #d9dce2, #c2c6ce);
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1) inset, 0 1px 0 rgba(255, 255, 255, 0.6) inset;
 }
-.bb-lip {
+.bb-base-edge {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: calc(var(--W) * 0.028);
-  transform-origin: 50% 100%;
-  transform: rotateX(-90deg);
-  border-radius: 0 0 10px 10px;
-  background: linear-gradient(#a3a7b0, #7f838d);
+  inset: 0;
+  border-radius: inherit;
+  background: #9a9ea8;
 }
-.bb-lip::after {
-  /* thumb notch */
-  content: '';
+.bb-base-edge:nth-child(even) {
+  background: #8a8e98;
+}
+.bb-base-edge:last-child {
+  background: #6f737d;
+  box-shadow: 0 18px 40px -8px rgba(0, 0, 0, 0.35);
+}
+
+/* Big Bang interactions: things you can click */
+.bb-tile,
+.bb-packet,
+.bb-ring,
+.bb-pipe,
+.bb-ripple,
+.bb-chip {
+  pointer-events: none;
+}
+.bb-pin:not([data-phase='flow']):not([data-phase='principle']) .bb-slab {
+  pointer-events: none;
+}
+/* once shattered, the (invisible) screen must not swallow clicks meant for the layers below */
+.bb-pin:not([data-phase='demo']):not([data-phase='dive']) .bb-lid {
+  pointer-events: none;
+}
+.bb-pin[data-phase='flow'] .bb-slab,
+.bb-pin[data-phase='principle'] .bb-slab {
+  cursor: pointer;
+}
+.bb-pin[data-phase='flow'] .bb-slab:hover,
+.bb-pin[data-phase='principle'] .bb-slab:hover {
+  box-shadow: 0 0 0 3px rgba(217, 255, 62, 0.5);
+}
+.bb-slab.is-picked {
+  background-color: rgba(217, 255, 62, 0.3);
+  box-shadow: 0 0 0 4px var(--accent), 0 30px 60px -20px rgba(0, 0, 0, 0.5);
+}
+.bb-slab.is-picked .bb-holo {
+  color: var(--accent-text);
+  animation: bb-spin 0.9s var(--ease-out);
+  transform: rotateX(-90deg) translateY(-18%) scale(1.25);
+}
+@keyframes bb-spin {
+  from {
+    transform: rotateX(-90deg) translateY(-18%) scale(0.8) rotateY(-360deg);
+  }
+}
+.bb-slab.is-dim {
+  border-color: rgba(217, 255, 62, 0.3);
+  background-color: rgba(27, 41, 208, 0.32);
+}
+.bb-slab.is-dim span,
+.bb-slab.is-dim b,
+.bb-slab.is-dim .bb-holo {
+  opacity: 0.4;
+}
+.bb-side.is-on .bb-legend button {
+  pointer-events: auto;
+}
+.bb-legend button:hover {
+  opacity: 1;
+}
+.bb-card--layer {
+  position: relative;
+  padding-right: 52px;
+}
+.bb-card__close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.bb-legend__hint {
+  margin: 4px 0 0;
+  opacity: 0.75;
+}
+.bb-pin[data-phase='demo'] .bb-lid,
+.bb-pin[data-phase='dive'] .bb-lid {
+  cursor: pointer;
+}
+.bb-sat {
+  cursor: zoom-in;
+  pointer-events: none;
+}
+/* the project's real stack tags float round the demo screen */
+.bb-chip {
   position: absolute;
   left: 50%;
-  top: 0;
-  width: 14%;
-  height: 45%;
+  top: 50%;
+  translate: -50% -50%;
+  padding: 7px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--accent-text);
+  background: rgba(12, 16, 96, 0.86);
+  box-shadow: 0 0 0 1.5px var(--accent), 0 14px 30px -12px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+}
+@media (max-width: 899px) {
+  .bb-chip {
+    display: none;
+  }
+}
+/* glass glint across the screen before it breaks */
+.bb-screen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.24) 49%, transparent 60%) no-repeat;
+  background-size: 260% 100%;
+  background-position: 130% 0;
+  transform: translateZ(1px);
+  opacity: 0;
+  pointer-events: none;
+}
+.bb-pin[data-phase='demo'] .bb-screen::before,
+.bb-pin[data-phase='dive'] .bb-screen::before {
+  opacity: 1;
+  animation: bb-gloss 4.8s ease-in-out infinite;
+}
+@keyframes bb-gloss {
+  0%,
+  35% {
+    background-position: 130% 0;
+  }
+  70%,
+  100% {
+    background-position: -40% 0;
+  }
+}
+.bb-spark {
+  position: absolute;
+  z-index: 40;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--accent);
+  box-shadow: 0 0 10px rgba(217, 255, 62, 0.8);
+  pointer-events: none;
+}
+.bb-spark:nth-child(3n) {
+  width: 5px;
+  height: 14px;
+}
+.bb-cue {
+  position: absolute;
+  z-index: 20;
+  left: 50%;
+  bottom: 22px;
   translate: -50% 0;
-  border-radius: 0 0 8px 8px;
-  background: #6f737d;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  color: var(--ink);
+  opacity: 0;
+  transition: opacity 0.4s;
+  pointer-events: none;
+}
+.bb-cue span {
+  color: var(--muted);
+}
+.bb-cue svg {
+  animation: bb-nudge 1.4s var(--ease-out) infinite;
+}
+@keyframes bb-nudge {
+  50% {
+    transform: translateY(4px);
+  }
+}
+.bb-pin[data-phase='demo'] .bb-cue {
+  opacity: 1;
+}
+@media (max-width: 899px) {
+  .bb-cue span {
+    display: none;
+  }
+}
+.bb-peek {
+  position: absolute;
+  inset: 0;
+  z-index: 45;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: rgba(10, 13, 70, 0.74);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  cursor: zoom-out;
+  animation: bb-fade 0.25s var(--ease-out);
+}
+.bb-peek img {
+  max-width: min(82vw, 1100px);
+  max-height: 76svh;
+  border-radius: 14px;
+  box-shadow: 0 0 0 2px #2a2a33, 0 40px 90px -30px rgba(0, 0, 0, 0.7);
+  animation: bb-card-in 0.42s var(--ease-spring);
+}
+.bb-peek__x {
+  position: absolute;
+  top: calc(var(--topbar) + 16px);
+  right: var(--gutter);
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+@keyframes bb-fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bb-slab.is-picked .bb-holo,
+  .bb-pin[data-phase='demo'] .bb-screen::before,
+  .bb-cue svg {
+    animation: none;
+  }
+}
+
+/* Case page: a device on a warm studio table you can tilt and step into */
+.dv {
+  margin-top: 32px;
+}
+.dv-stage {
+  position: relative;
+  height: clamp(400px, 70svh, 760px);
+  border-radius: 28px;
+  background: radial-gradient(120% 90% at 50% 28%, #faf8f3 0%, #e7e1d5 64%, #d9d2c3 100%);
+  box-shadow: 0 0 0 1px var(--line) inset;
+  perspective: 2600px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  touch-action: pan-y;
+}
+.dv-floor {
+  position: absolute;
+  left: 50%;
+  top: 60%;
+  width: calc(var(--W) * 1.5);
+  height: calc(var(--W) * 0.34);
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(52, 38, 14, 0.3), transparent);
+  filter: blur(8px);
+  transition: opacity 0.6s;
+}
+.dv--phone .dv-floor {
+  top: 78%;
+  width: calc(var(--W) * 1.8);
+}
+.dv-tilt,
+.dv-world,
+.dv-world > * {
+  transform-style: preserve-3d;
+}
+.dv-world {
+  position: relative;
+  width: var(--W);
+  height: var(--H);
+  transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: scale(1) translateX(calc(var(--W) * -0.05)) translateY(calc(var(--H) * -0.02)) translateZ(0px) rotateX(58deg) rotateZ(-18deg) rotateY(0deg);
+}
+.dv-stage.is-zoom .dv-world {
+  /* lid face-on, centred, filling the stage (see DeviceDemo: lid hinge maths) */
+  transform: scale(var(--zs)) translateX(0px) translateY(calc(var(--H) * 0.346)) translateZ(calc(var(--H) * -0.475)) rotateX(72deg) rotateZ(0deg) rotateY(0deg);
+}
+.dv--phone .dv-world {
+  transform: scale(1) translateX(0px) translateY(calc(var(--H) * -0.03)) translateZ(0px) rotateX(4deg) rotateZ(0deg) rotateY(-24deg);
+}
+.dv--phone.is-zoom .dv-world {
+  transform: scale(var(--zs)) translateX(0px) translateY(calc(var(--H) * -0.05)) translateZ(0px) rotateX(0deg) rotateZ(0deg) rotateY(0deg);
+}
+.dv .bb-base,
+.dv .bb-bezel {
+  opacity: 1;
+  transition: opacity 0.5s;
+}
+.dv-stage.is-zoom .bb-base,
+.dv-stage.is-zoom .dv-floor {
+  opacity: 0;
+}
+.dv .bb-lid {
+  transform: rotateX(-72deg);
+}
+.dv--phone .bb-lid {
+  transform: none;
+}
+.dv-stage.bb--phone .bb-screen::after {
+  opacity: 1;
+}
+.dv-hit {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  border-radius: inherit;
+  cursor: zoom-in;
+  transform: translateZ(2px);
+}
+.dv-stage.is-zoom .dv-hit {
+  cursor: pointer;
+}
+.dv-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  translate: -50% 0;
+  margin: 0;
+  max-width: 92%;
+  text-align: center;
+  color: var(--muted);
+}
+.dv-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+.dv-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1.5px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.dv-btn[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--bg);
+}
+.dv-btn--icon {
+  width: 40px;
+  padding: 0;
+  flex: 0 0 auto;
+}
+.dv-scrub {
+  flex: 1 1 140px;
+  min-width: 0;
+  accent-color: var(--accent);
+}
+.dv-thumbs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 3px;
+}
+.dv-thumb {
+  position: relative;
+  flex: 0 0 auto;
+  width: 64px;
+  height: 42px;
+  padding: 0;
+  border-radius: 9px;
+  overflow: hidden;
+  border: 0;
+  background: #111;
+  cursor: pointer;
+  opacity: 0.62;
+  transition: opacity var(--dur-ui) var(--ease-out), box-shadow var(--dur-ui) var(--ease-out);
+}
+.dv-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.dv-thumb:hover,
+.dv-thumb[aria-pressed='true'] {
+  opacity: 1;
+}
+.dv-thumb[aria-pressed='true'] {
+  box-shadow: 0 0 0 2.5px var(--accent);
+}
+.dv-thumb__play {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  color: #fff;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
+}
+.dv-caption {
+  margin: 10px 0 0;
+}
+@media (max-width: 699px) {
+  .dv-stage {
+    height: clamp(360px, 60svh, 560px);
+    border-radius: 20px;
+  }
+  .dv-thumbs {
+    margin-left: 0;
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dv-world {
+    transition-duration: 0.01s;
+  }
 }
 
 /* Quick view: text card, no 3D */
@@ -1519,10 +2128,10 @@ a.tag:hover {
     border-radius: 16px;
     background: rgba(27, 41, 208, 0.94);
   }
-  .bb-legend > .t-mono {
+  .bb-legend > .t-mono:first-child {
     grid-column: 1 / -1;
   }
-  .bb-legend div.is-hot {
+  .bb-legend button.is-hot {
     transform: none;
   }
   .bb-card {

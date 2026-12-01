@@ -10,10 +10,9 @@ import * as THREE from 'three';
 import { useApp, selectReducedMotion } from '../state/store.ts';
 import { stepTier, tierSettings } from '../state/quality.ts';
 import { PROJECT_SLUGS } from '../data/projects.ts';
-import { Avatar, poseUrl, depthUrl } from './Avatar.tsx';
+import { Avatar } from './Avatar.tsx';
 import { ContactShadow, FloatingCubes, SideAtmosphere } from './WorldProps.tsx';
 import { CameraRig } from './CameraRig.tsx';
-import { TextureCache } from './textureCache.ts';
 import { SIDES } from './palette.ts';
 
 
@@ -134,18 +133,8 @@ function WireframeToggle() {
 function World() {
   const slotKind = useApp((s) => s.slotKind);
   const tier = useApp((s) => s.tier);
-  const gl = useThree((s) => s.gl);
   const touch = useMemo(() => window.matchMedia('(hover: none), (pointer: coarse)').matches, []);
   const settings = tierSettings(tier, touch);
-
-  const avatarCache = useMemo(
-    () => new TextureCache(10, [poseUrl('idle'), poseUrl('wireframe'), depthUrl('idle'), depthUrl('wireframe')]),
-    []
-  );
-  useEffect(() => {
-    avatarCache.attach(gl);
-    return () => avatarCache.disposeAll();
-  }, [gl, avatarCache]);
 
   // Projects are shown by the DOM "Big Bang" stage; the WebGL world only holds the figure.
   return (
@@ -154,7 +143,7 @@ function World() {
       <ambientLight intensity={0.7} />
       <directionalLight position={[3, 6, 5]} intensity={1.6} />
       <directionalLight position={[-4, 3, -2]} intensity={0.45} color="#C9D2FF" />
-      <Avatar cache={avatarCache} />
+      <Avatar />
       <ContactShadow />
       {slotKind !== 'stage' && <FloatingCubes />}
       <CameraRig slugs={PROJECT_SLUGS} parallax={settings.pointerParallax} />

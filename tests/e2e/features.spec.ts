@@ -154,24 +154,35 @@ test.describe('desktop features', () => {
     await expect.poll(() => page.evaluate(() => (window as unknown as { __app: { getState(): { bootDone: boolean } } }).__app.getState().bootDone)).toBe(true);
     await expect(page.locator(mirror)).toHaveAttribute('data-avatar-state', 'idle', { timeout: 6_000 });
     const box = (await page.getByTestId('figure-hit').boundingBox())!;
-    const line = () =>
-      page.evaluate(() => {
-        const t = (window as unknown as { __three: { scene: { traverse(cb: (o: { material?: { uniforms?: { uLine?: { value: number } } } }) => void): void } } }).__three;
-        let v = -1;
-        t.scene.traverse((o) => {
-          if (o.material?.uniforms?.uLine) v = o.material.uniforms.uLine.value;
-        });
-        return v;
-      });
+    const line = () => page.evaluate(() => (window as unknown as { __avatarSeam: number }).__avatarSeam);
     await page.mouse.move(5, 5);
     await expect.poll(line).toBeLessThan(0.52);
     await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5);
-    await page.mouse.move(box.x + box.width * 0.88, box.y + box.height * 0.45, { steps: 4 });
+    await page.mouse.move(box.x + box.width * 0.62, box.y + box.height * 0.45, { steps: 4 });
     await expect.poll(line).toBeGreaterThan(0.6);
     await expect(page.locator('html')).toHaveAttribute('data-side', 'engine');
     await page.mouse.move(5, 5);
     await expect.poll(line).toBeLessThan(0.52);
     await expect(page.locator('html')).toHaveAttribute('data-side', 'toy');
+    expectClean(problems);
+  });
+
+  test('3D figure: drag turns it all the way round, it holds, then faces you again', async ({ page, problems }, testInfo) => {
+    await page.goto(url(testInfo, '/'));
+    await waitWebglReady(page);
+    const yaw = () => page.evaluate(() => (window as unknown as { __avatarYaw: number }).__avatarYaw);
+    await expect.poll(yaw).toBeDefined();
+    const box = (await page.getByTestId('figure-hit').boundingBox())!;
+    const y = box.y + box.height * 0.6;
+    await page.mouse.move(box.x + box.width * 0.2, y);
+    await page.mouse.down();
+    for (let i = 1; i <= 20; i++) await page.mouse.move(box.x + box.width * 0.2 + i * 26, y);
+    await expect.poll(yaw).toBeGreaterThan(1.8); // past a quarter turn: its side and back are real geometry now
+    await page.mouse.up();
+    await page.mouse.move(5, 5);
+    await page.waitForTimeout(700);
+    expect(await yaw()).toBeGreaterThan(1.2); // it stays turned for a moment
+    await expect.poll(yaw, { timeout: 9_000 }).toBeLessThan(0.2); // then faces the visitor again
     expectClean(problems);
   });
 
@@ -277,12 +288,12 @@ test('keyboard: skip link moves focus into main; content comes before the scene 
 
 test('big bang: scrolling takes a project apart, explains it, then rebuilds a laptop with a keyboard', async ({ page, problems }, testInfo) => {
   test.skip(testInfo.project.name === 'no-webgl', 'same CSS 3D path as desktop');
-  await page.goto(url(testInfo, '/work/mylawatan'));
+  await page.goto(url(testInfo, '/'));
   const track = page.getByTestId('bigbang-mylawatan');
   const pin = track.locator('.bb-pin');
   const { top, span } = await track.evaluate((el) => ({ top: el.getBoundingClientRect().top + scrollY, span: el.offsetHeight - innerHeight }));
   // Real text only: every principle card must quote the project's own points.
-  const story = (await track.locator('.sr-only').innerText()).replace(/\s+/g, ' ');
+  const story = (await track.locator('.bb-pin > .sr-only').innerText()).replace(/\s+/g, ' ');
   const seen: string[] = [];
   let hotLegend = false;
   const titles = new Set<string>();
@@ -308,6 +319,51 @@ test('big bang: scrolling takes a project apart, explains it, then rebuilds a la
   await expect.poll(() => base.evaluate((el) => Number(getComputedStyle(el).opacity))).toBeGreaterThan(0.9);
   expect(await base.locator('.bb-kbd i').count()).toBeGreaterThan(70);
   await expect(base.locator('.bb-trackpad')).toBeAttached();
+  expectClean(problems);
+});
+
+test('big bang: clicking a layer pulls it out and shows what it receives and hands on', async ({ page, problems }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'pointer interaction');
+  await page.goto(url(testInfo, '/'));
+  const track = page.getByTestId('bigbang-mylawatan');
+  const { top, span } = await track.evaluate((el) => ({ top: el.getBoundingClientRect().top + scrollY, span: el.offsetHeight - innerHeight }));
+  const pin = track.locator('.bb-pin');
+  for (let f = 0.3; f < 0.5; f += 0.02) {
+    await page.evaluate((y) => window.scrollTo(0, y), top + span * f);
+    await page.waitForTimeout(150);
+    if ((await pin.getAttribute('data-phase')) === 'flow') break;
+  }
+  await expect(pin).toHaveAttribute('data-phase', 'flow');
+  await page.waitForTimeout(600);
+  await track.locator('.bb-legend button').nth(2).click();
+  const card = track.locator('.bb-card--layer');
+  await expect(card).toContainText('Staff @zxing Scanner');
+  await expect(card).toContainText('Signed Stall QR Pass'); // receives from the real step before
+  await expect(card).toContainText('Supabase RLS Lock'); // hands to the real step after
+  await expect(track.locator('.bb-slab').nth(2)).toHaveClass(/is-picked/);
+  await track.locator('.bb-card__close').click(); // put it back
+  await expect(card).toHaveCount(0);
+  expectClean(problems);
+});
+
+test('case page: the device tilts, steps in on click, flips real screens, Esc steps back', async ({ page, problems }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'pointer interaction');
+  await page.goto(url(testInfo, '/work/mylawatan'));
+  const demo = page.getByTestId('device-mylawatan');
+  await expect(page.locator('[data-testid^="bigbang-"]')).toHaveCount(0); // the home effect stays on home
+  await demo.scrollIntoViewIfNeeded();
+  // the laptop is whole: keyboard + trackpad, screen shows the real demo video
+  expect(await demo.locator('.bb-kbd i').count()).toBeGreaterThan(70);
+  await expect(demo.locator('.dv-media video')).toHaveAttribute('src', '/demos/mylawatan.mp4');
+  await demo.locator('.dv-hit').click();
+  await expect(demo).toHaveAttribute('data-zoom', 'true');
+  const thumbs = demo.locator('.dv-thumb');
+  expect(await thumbs.count()).toBeGreaterThanOrEqual(3);
+  await thumbs.nth(2).click();
+  await expect(thumbs.nth(2)).toHaveAttribute('aria-pressed', 'true');
+  await expect(demo.locator('.dv-media img')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(demo).toHaveAttribute('data-zoom', 'false');
   expectClean(problems);
 });
 
@@ -349,7 +405,7 @@ test.describe('fallbacks', () => {
     // No 3D render-in to wait for: the name shows at full weight straight away.
     expect(await page.evaluate(() => getComputedStyle(document.querySelector('.mega-name__ch')!).fontWeight)).toBe('820');
     await page.goto(url(testInfo, '/work/tarumt-library'));
-    await expect(page.getByTestId('bigbang-tarumt-library').locator('.bb-media img')).toBeVisible();
+    await expect(page.getByTestId('device-tarumt-library').locator('.dv-media img')).toBeVisible();
     expectClean(problems);
   });
 
