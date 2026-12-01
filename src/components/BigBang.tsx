@@ -313,8 +313,8 @@ export function BigBang({ project: p, mode, skipTo }: Props) {
       const isoX = 56;
       const isoZ = -36;
       // finished device: a laptop seen from above-front; a phone stands face-on and turns a little
-      const macX = phone ? 2 : 64;
-      const macZ = phone ? 0 : -26;
+      const macX = phone ? 2 : 60;
+      const macZ = phone ? 0 : -20;
       const ry = phone ? m * (-22 + pointer.sx * 40) : 0;
       const rx = (isoX * tilt) * (1 - m) + macX * m - pointer.sy * 12 * orbit;
       const rz = (isoZ * tilt) * (1 - m) + macZ * m + pointer.sx * 20 * orbit;
@@ -346,7 +346,7 @@ export function BigBang({ project: p, mode, skipTo }: Props) {
         iv.lift[i] += ((iv.picked === i ? 1 : 0) - iv.lift[i]) * (1 - Math.exp(-dt * (reduced ? 60 : 9)));
         const up = iv.lift[i];
         el.style.transform = `translateZ(${-(i + 1) * gap * spread + up * gap * 0.62 * spread}px) rotateZ(${spread * (i % 2 ? 1.6 : -1.6) * (1 - up)}deg) scale(${1 + up * 0.05})`;
-        el.style.opacity = String(Math.min(1, spread * 3));
+        el.style.opacity = spread < 0.03 ? '0' : String(Math.min(1, spread * 3)); // no faint ghost once reassembled
       });
 
       // screen shards

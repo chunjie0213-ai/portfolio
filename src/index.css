@@ -1434,38 +1434,48 @@ a.tag:hover {
 .bb-lid {
   position: absolute;
   inset: 0;
-  transform-origin: 50% 100%;
+  /* the hinge is at the bottom of the chin, not the bottom of the screen */
+  transform-origin: 50% 107.5%;
 }
+/* Lid shell, drawn to a real 14-inch laptop: thin black glass bezel (1.8% sides, 2.4% top),
+   a deeper chin (7.5%), a fine aluminium rim and 6px of aluminium edge behind it. */
 .bb-bezel {
   position: absolute;
-  inset: -3.4% -2.4% -4.6%;
-  border-radius: 3.5% / 5.5%;
-  background: #0b0b0e;
-  box-shadow: 0 0 0 1.5px #3a3a44 inset;
+  inset: -2.4% -1.8% -7.5%;
+  border-radius: 2.4% / 3.6%;
+  background: #08080a;
+  box-shadow: 0 0 0 calc(var(--W) * 0.0028) #b7bbc3;
   transform: translateZ(-1px);
+  transform-style: preserve-3d;
   opacity: 0;
 }
 .bb--phone .bb-bezel {
   inset: -3% -6%;
   border-radius: 16% / 7.5%;
-}
-.bb-bezel {
-  transform-style: preserve-3d;
+  box-shadow: 0 0 0 calc(var(--W) * 0.012) #4a4d57;
 }
 .bb-edge {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: #2b2b33;
-}
-.bb-edge:nth-child(odd) {
-  background: #3a3a44;
+  background: #a9adb5;
 }
 .bb--phone .bb-edge {
-  background: #4a4d57;
+  background: #50535d;
 }
-.bb--phone .bb-edge:nth-child(odd) {
-  background: #5c606b;
+.bb-notch {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 10.5%;
+  height: 4.4%;
+  translate: -50% 0;
+  border-radius: 0 0 calc(var(--W) * 0.012) calc(var(--W) * 0.012);
+  background: #08080a;
+  transform: translateZ(2px);
+}
+.bb--phone .bb-notch {
+  display: none;
 }
 /* the phone's island appears once it is whole again */
 .bb--phone .bb-screen::after {
@@ -1552,73 +1562,123 @@ a.tag:hover {
   pointer-events: none;
 }
 
-/* The laptop base: lies flat in front of the hinge, with keyboard, trackpad and front lip. */
+/* The laptop base, same width as the lid and as deep as it is tall: an aluminium deck with the
+   keyboard in a black well between two speaker grilles, a large trackpad, a thumb notch on the
+   front edge, and 14px of solid aluminium edge underneath. */
 .bb-base {
   position: absolute;
-  left: -3%;
-  width: 106%;
-  top: 100%;
-  height: 98%;
-  padding: 4% 6% 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5%;
-  border-radius: 1.5% 1.5% 5% 5% / 2.5% 2.5% 8% 8%;
-  background: linear-gradient(170deg, #e4e7ec 0%, #c9cdd5 60%, #b4b8c1 100%);
+  left: -1.8%;
+  width: 103.6%;
+  top: 107.5%;
+  height: 107.7%;
   transform-style: preserve-3d;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08) inset;
+  border-radius: 1.4% 1.4% 3.2% 3.2% / 2% 2% 4.6% 4.6%;
   opacity: 0;
 }
-.bb-base::before {
-  /* hinge strip */
-  content: '';
+.bb-deck {
   position: absolute;
-  left: 7%;
-  right: 7%;
-  top: 0;
-  height: 2.2%;
-  background: linear-gradient(#6d717b, #a5a9b2);
+  inset: 0;
+  border-radius: inherit;
+  background:
+    linear-gradient(180deg, #2a2b30 0 1.6%, transparent 1.6%),
+    linear-gradient(162deg, #eceef1 0%, #d9dce0 45%, #c8cbd1 100%);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06) inset, 0 1px 0 rgba(255, 255, 255, 0.7) inset;
 }
 .bb-kbd {
-  width: 100%;
-  flex: 0 0 52%;
-  display: grid;
-  grid-template-rows: 0.6fr repeat(5, 1fr);
-  gap: 2.4%;
-  padding: 2.4%;
-  border-radius: 6px;
-  background: rgba(17, 17, 20, 0.16);
+  position: absolute;
+  left: 7%;
+  width: 86%;
+  top: 4.6%;
+  height: 46%;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--W) * 0.0055);
+  padding: calc(var(--W) * 0.007);
+  border-radius: calc(var(--W) * 0.012);
+  background: #0c0c0e;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
 }
 .bb-row {
+  flex: 1;
   display: flex;
-  gap: 1.1%;
+  gap: calc(var(--W) * 0.0055);
 }
-.bb-row i {
+.bb-row i,
+.bb-arrows i {
   flex-basis: 0;
-  border-radius: 3px;
-  background: linear-gradient(#26262c, #16161a);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12) inset, 0 1px 1px rgba(0, 0, 0, 0.35);
+  min-width: 0;
+  border-radius: calc(var(--W) * 0.004);
+  background: linear-gradient(#26262b, #18181c);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.09) inset;
+}
+.bb-arrows {
+  flex: 3 3 0;
+  display: flex;
+  gap: calc(var(--W) * 0.0055);
+}
+.bb-arrows > i {
+  flex: 1;
+  margin-top: 50%;
+}
+.bb-arrows > span {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--W) * 0.002);
+}
+.bb-arrows > span i {
+  flex: 1;
+}
+.bb-arrows > i {
+  margin-top: 0;
+  align-self: flex-end;
+  height: 50%;
+}
+.bb-grille {
+  position: absolute;
+  top: 4.6%;
+  height: 46%;
+  width: 4%;
+  background-image: radial-gradient(circle, #43454b 0.7px, transparent 1.1px);
+  background-size: calc(var(--W) * 0.0085) calc(var(--W) * 0.0085);
+  opacity: 0.85;
+}
+.bb-grille--l {
+  left: 1.6%;
+}
+.bb-grille--r {
+  right: 1.6%;
 }
 .bb-trackpad {
-  width: 42%;
-  flex: 0 0 30%;
-  border-radius: 7px;
-  background: linear-gradient(170deg, #d9dce2, #c2c6ce);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1) inset, 0 1px 0 rgba(255, 255, 255, 0.6) inset;
+  position: absolute;
+  left: 25.5%;
+  width: 49%;
+  top: 54.2%;
+  height: 41%;
+  border-radius: calc(var(--W) * 0.016);
+  background: linear-gradient(165deg, #d6d9de, #c6c9cf);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.09) inset, 0 1px 0 rgba(255, 255, 255, 0.55) inset;
+}
+.bb-thumb {
+  position: absolute;
+  left: 42%;
+  width: 16%;
+  bottom: 0;
+  height: 1.6%;
+  border-radius: 40% 40% 0 0 / 100% 100% 0 0;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.16));
 }
 .bb-base-edge {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: #9a9ea8;
+  background: #b9bdc4;
 }
-.bb-base-edge:nth-child(even) {
-  background: #8a8e98;
-}
-.bb-base-edge:last-child {
-  background: #6f737d;
-  box-shadow: 0 18px 40px -8px rgba(0, 0, 0, 0.35);
+.bb-base-shadow {
+  position: absolute;
+  inset: 2% 3%;
+  border-radius: inherit;
+  box-shadow: 0 calc(var(--H) * 0.05) calc(var(--H) * 0.14) rgba(0, 0, 0, 0.38);
 }
 
 /* Big Bang interactions: things you can click */
@@ -1894,11 +1954,11 @@ a.tag:hover {
   width: var(--W);
   height: var(--H);
   transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
-  transform: scale(1) translateX(calc(var(--W) * -0.05)) translateY(calc(var(--H) * -0.02)) translateZ(0px) rotateX(58deg) rotateZ(-18deg) rotateY(0deg);
+  transform: scale(1) translateX(calc(var(--W) * -0.04)) translateY(calc(var(--H) * -0.16)) translateZ(0px) rotateX(58deg) rotateZ(-18deg) rotateY(0deg);
 }
 .dv-stage.is-zoom .dv-world {
   /* lid face-on, centred, filling the stage (see DeviceDemo: lid hinge maths) */
-  transform: scale(var(--zs)) translateX(0px) translateY(calc(var(--H) * 0.346)) translateZ(calc(var(--H) * -0.475)) rotateX(72deg) rotateZ(0deg) rotateY(0deg);
+  transform: scale(var(--zs)) translateX(0px) translateY(calc(var(--H) * 0.397)) translateZ(calc(var(--H) * -0.547)) rotateX(72deg) rotateZ(0deg) rotateY(0deg);
 }
 .dv--phone .dv-world {
   transform: scale(1) translateX(0px) translateY(calc(var(--H) * -0.03)) translateZ(0px) rotateX(4deg) rotateZ(0deg) rotateY(-24deg);
