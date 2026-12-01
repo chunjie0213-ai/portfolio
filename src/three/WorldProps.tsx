@@ -110,7 +110,7 @@ export function FloatingCubes() {
       off: spec.map(() => new THREE.Vector3()),
       vel: spec.map(() => new THREE.Vector3()),
       spin: spec.map(() => 0),
-      lastPose: '',
+      lastEggs: 0,
     }),
     [spec]
   );
@@ -124,15 +124,15 @@ export function FloatingCubes() {
     if (!g) return;
     g.visible = figureVisible();
     const t = frame.clock.elapsedTime;
-    if (app.pose !== tmp.lastPose) {
-      if (app.pose === 'surprised' && !reduced) {
+    if (app.avatar.eggs !== tmp.lastEggs) {
+      if (!reduced) {
         spec.forEach(([x, y, z], i) => {
           const dir = new THREE.Vector3(x, y - 0.1, z + 0.6).normalize();
           tmp.vel[i].copy(dir.multiplyScalar(5.5 + (i % 3) * 1.4)).add(new THREE.Vector3(0, 1.6, 0));
           tmp.spin[i] = 14 + i * 2;
         });
       }
-      tmp.lastPose = app.pose;
+      tmp.lastEggs = app.avatar.eggs;
     }
     g.children.forEach((child, i) => {
       const [x, y, z, s] = spec[i];
@@ -177,7 +177,10 @@ export function PlinthRing({ slugs }: { slugs: readonly string[] }) {
   const group = useRef<THREE.Group>(null);
   useFrame(() => {
     // Only among the project scenes (hidden in the hero, the stack list and contact).
-    if (group.current) group.current.visible = world.f > 1.6 && world.f < world.entries.length - 2.45;
+    // The ring of plinths only shows while flying between stages (it is the sense of one world);
+    // once settled it would crowd the frame around the current stage.
+    const settle = Math.abs(world.f - Math.round(world.f));
+    if (group.current) group.current.visible = world.f > 1.6 && world.f < world.entries.length - 2.45 && settle > 0.14;
   });
   const plinths = useRef<THREE.InstancedMesh>(null);
   const rings = useRef<THREE.InstancedMesh>(null);

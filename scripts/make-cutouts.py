@@ -32,7 +32,7 @@ from scipy import ndimage
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "public" / "avatar"
 OUT = SRC / "cut"
-POSES = ["idle", "wireframe", "welcome", "thinking", "presenting", "celebrate", "headphones", "coffee", "surprised"]
+POSES = ["idle", "wireframe", "welcome", "thinking", "presenting", "celebrate", "headphones", "coffee"]
 MARGIN = 44
 
 

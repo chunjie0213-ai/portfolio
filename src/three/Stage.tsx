@@ -10,7 +10,6 @@ import { TextureCache } from './textureCache.ts';
 import { ACCENT, INK, MUTED, NODE, PLINTH } from './palette.ts';
 import { world } from '../state/world.ts';
 import { GuardProp } from './guards.tsx';
-import { ExplodedShots } from './ExplodedShots.tsx';
 import { onRail, RAIL_RADIUS, stationAngle } from './stations.ts';
 
 export const GUARD_SECONDS = 1.6;
@@ -176,7 +175,11 @@ export function Stage({ project, cache, slugs, play, worldIndex }: StageProps) {
     if (isBench) uniforms.uSweep.value = Math.min(1, Math.max(0, c.t / GUARD_SECONDS));
 
     // Home world: stages leave the shot once the scroll is past the project scenes.
-    if (group.current && worldIndex !== undefined) group.current.visible = world.f < world.entries.length - 2.45;
+    // Only the stage being looked at is shown once the camera settles; neighbours appear only
+    // during the flight between them (otherwise their props crowd the frame and the DOM card).
+    if (group.current && worldIndex !== undefined) {
+      group.current.visible = Math.abs(world.f - worldIndex) < 0.62 && world.f < world.entries.length - 2.45;
+    }
 
     // Drag-to-turn with a spring back to rest.
     if (spin.current) {
@@ -240,8 +243,6 @@ export function Stage({ project, cache, slugs, play, worldIndex }: StageProps) {
         <mesh ref={packet} geometry={GEO.packet} material={MAT.accent} />
 
         <GuardProp slug={project.slug} clock={clock} cache={cache} />
-        {/* Home world only: case pages frame the main screen and list every shot below. */}
-        {worldIndex !== undefined && <ExplodedShots project={project} cache={cache} clock={clock} screen={screen} />}
       </group>
       <pointLight position={[0.6, 2.4, 2.2]} color={ACCENT} intensity={5} distance={7} decay={1.6} />
     </group>

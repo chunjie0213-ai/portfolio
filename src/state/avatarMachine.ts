@@ -13,8 +13,7 @@ export type Pose =
   | 'presenting'
   | 'celebrate'
   | 'headphones'
-  | 'coffee'
-  | 'surprised';
+  | 'coffee';
 
 export type Section =
   | 'lobby'
@@ -46,11 +45,13 @@ export interface AvatarState {
   lastActivity: number;
   clicks: number[];
   lock: { pose: Pose; until: number } | null;
+  /** Easter-egg counter: bumps on every click streak (the 3D layer bursts the cubes). */
+  eggs: number;
 }
 
 export const TIMING = {
   welcomeHold: 2200,
-  surprisedHold: 1600,
+  eggHold: 1600,
   celebrateHold: 2400,
   idleToCoffee: 25_000,
   clickWindow: 1500,
@@ -65,7 +66,7 @@ const SECTION_BASE: Record<Section, Pose> = {
   projects: 'thinking',
   about: 'idle',
   case: 'presenting',
-  notfound: 'surprised',
+  notfound: 'thinking',
 };
 
 /** Sections where "sound on" swaps the resting pose to headphones. */
@@ -81,6 +82,7 @@ export function createAvatarState(now: number, section: Section = 'lobby'): Avat
     lastActivity: now,
     clicks: [],
     lock: null,
+    eggs: 0,
   };
 }
 
@@ -139,7 +141,8 @@ export function transition(s: AvatarState, e: AvatarEvent, now: number): AvatarS
         return {
           ...touch(s, now),
           clicks: [],
-          lock: { pose: 'surprised', until: now + TIMING.surprisedHold },
+          eggs: s.eggs + 1,
+          lock: { pose: 'celebrate', until: now + TIMING.eggHold },
         };
       }
       return { ...touch(s, now), clicks: recent };

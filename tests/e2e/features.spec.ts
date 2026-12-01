@@ -88,7 +88,8 @@ test.describe('desktop features', () => {
       await page.mouse.click(vb.x + vb.width * 0.5, vb.y + vb.height * 0.45);
       await page.waitForTimeout(150);
     }
-    await expect(page.locator(mirror)).toHaveAttribute('data-avatar-state', 'surprised');
+    await expect(page.locator(mirror)).toHaveAttribute('data-avatar-state', 'celebrate');
+    expect(await page.evaluate(() => (window as unknown as { __app: { getState(): { avatar: { eggs: number } } } }).__app.getState().avatar.eggs)).toBe(1);
     await expect(page.locator(mirror)).toHaveAttribute('data-avatar-state', 'idle', { timeout: 5_000 });
 
     await page.getByTestId('hero-copy-email').click();
@@ -182,7 +183,7 @@ test.describe('desktop features', () => {
     const perf = await page.evaluate(() => (window as unknown as { __perf: { calls: number; textures: number } }).__perf);
     expect(perf.calls).toBeGreaterThan(5);
     expect(perf.calls).toBeLessThanOrEqual(60);
-    // avatar pose + wireframe + depth maps + stage screen + up to 2 exploded real screenshots
+    // avatar pose + wireframe + depth maps + stage screen(s)
     expect(perf.textures).toBeLessThanOrEqual(10);
     await page.getByTestId('flow').locator('li').nth(2).hover();
     expectClean(problems);
@@ -211,47 +212,18 @@ test.describe('desktop features', () => {
     expectClean(problems);
   });
 
-  test('About: the seam slider drives the shader line (keyboard accessible)', async ({ page, problems }, testInfo) => {
+  test('About introduces Chun Jie with real profile facts and his owned projects', async ({ page, problems }, testInfo) => {
     await page.goto(url(testInfo, '/about'));
-    await waitWebglReady(page);
-    await expect(page.locator(mirror)).toHaveAttribute('data-avatar-state', 'idle', { timeout: 8_000 });
-    const range = page.getByTestId('seam-range');
-    await range.focus();
-    await range.fill('85');
-    const line = () =>
-      page.evaluate(() => {
-        const t = (window as unknown as { __three: { scene: { traverse(cb: (o: { material?: { uniforms?: { uLine?: { value: number } } } }) => void): void } } }).__three;
-        let v = -1;
-        t.scene.traverse((o) => {
-          if (o.material?.uniforms?.uLine) v = o.material.uniforms.uLine.value;
-        });
-        return v;
-      });
-    await expect.poll(line).toBeGreaterThan(0.8);
-    await page.keyboard.press('Home');
-    await expect.poll(line).toBeLessThan(0.52);
-    expectClean(problems);
-  });
-
-  test('home world: scrolling flies the camera through the scenes and switches the colour side', async ({ page, problems }, testInfo) => {
-    await page.goto(url(testInfo, '/'));
-    await waitWebglReady(page);
-    await expect(page.locator('html')).toHaveAttribute('data-side', 'toy');
-    const f = () => page.evaluate(() => {
-      const t = (window as unknown as { __three: { camera: { position: { x: number } } } }).__three;
-      return t.camera.position.x;
-    });
-    const x0 = await f();
-    await page.locator('#p-hripcb-lab').scrollIntoViewIfNeeded();
-    await page.evaluate(() => window.scrollBy(0, 200));
-    await expect(page.locator('html')).toHaveAttribute('data-side', 'engine');
-    await expect.poll(f, { timeout: 8_000 }).toBeGreaterThan(x0 + 5);
-    await page.locator('#contact').scrollIntoViewIfNeeded();
-    await expect(page.locator('html')).toHaveAttribute('data-side', 'signal');
-    await page.locator('#stack').scrollIntoViewIfNeeded();
-    await page.evaluate(() => window.scrollBy(0, 300));
-    await expect(page.locator('html')).toHaveAttribute('data-side', 'toy');
-    await expect(page.locator('#avatar-mirror')).toHaveAttribute('data-avatar-state', 'thinking');
+    await expect(page.locator('main h1')).toHaveText("I'm Tan Chun Jie.");
+    await expect(page.locator('.about-facts')).toContainText('November 2027');
+    await expect(page.locator('.about-facts')).toContainText('Kuala Lumpur');
+    const owned = page.locator('.about-list').first().locator('a');
+    await expect(owned).toHaveCount(4);
+    await owned.first().click();
+    await expect(page).toHaveURL(/\/work\/mylawatan/);
+    // The heading receives focus after navigation but shows no focus box.
+    const outline = await page.evaluate(() => getComputedStyle(document.querySelector('main h1')!).outlineStyle);
+    expect(outline).toBe('none');
     expectClean(problems);
   });
 

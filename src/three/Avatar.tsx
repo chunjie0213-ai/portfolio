@@ -79,7 +79,7 @@ export function Avatar({ cache }: { cache: TextureCache }) {
       raycaster: new THREE.Raycaster(),
       ndc: new THREE.Vector2(),
       accent: new THREE.Color(),
-      spring: { sway: 0, swayV: 0, squash: 0, squashV: 0, lastYaw: 0, pokes: slotPointer.pokes },
+      spring: { sway: 0, swayV: 0, squash: 0, squashV: 0, lastYaw: 0, pokes: slotPointer.pokes, eggs: 0 },
       glint: { near: false, cooldown: 0 },
     }),
     []
@@ -143,7 +143,7 @@ export function Avatar({ cache }: { cache: TextureCache }) {
       s.target = wanted;
       Promise.all([cache.load(poseUrl(wanted)), cache.load(depthUrl(wanted), { linear: true })]).then(([tex, depth]) => {
         if (s.target !== wanted) return;
-        if (reduced || wanted === 'surprised' || s.shown === 'surprised') {
+        if (reduced) {
           uniforms.uPoseA.value = tex;
           uniforms.uPoseB.value = tex;
           uniforms.uDepthA.value = depth;
@@ -151,10 +151,6 @@ export function Avatar({ cache }: { cache: TextureCache }) {
           uniforms.uMix.value = 0;
           s.shown = wanted;
           s.target = null;
-          if (wanted === 'surprised') {
-            uniforms.uFlash.value = 1;
-            tools.spring.squashV += 9;
-          }
           return;
         }
         uniforms.uPoseB.value = tex;
@@ -243,6 +239,13 @@ export function Avatar({ cache }: { cache: TextureCache }) {
     // --- Body: yaw toward the pointer, drag spin, bobble, squash ------------
     if (!m) return;
     const sp = tools.spring;
+    if (app.avatar.eggs !== sp.eggs) {
+      sp.eggs = app.avatar.eggs;
+      if (!reduced) {
+        uniforms.uFlash.value = 1;
+        sp.squashV += 9;
+      }
+    }
     if (slotPointer.pokes !== sp.pokes) {
       sp.pokes = slotPointer.pokes;
       sp.squashV += 7;

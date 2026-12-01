@@ -244,7 +244,7 @@ test('src/data/contributors.json covers all 9 projects with real verified contri
 });
 
 test('avatar poses used by the FSM exist; the garbled-hologram coding pose is not used', () => {
-  const poses = ['idle', 'welcome', 'thinking', 'presenting', 'celebrate', 'headphones', 'coffee', 'surprised', 'wireframe'];
+  const poses = ['idle', 'welcome', 'thinking', 'presenting', 'celebrate', 'headphones', 'coffee', 'wireframe'];
   for (const pose of poses) {
     const full = path.join(rootDir, 'public', 'avatar', `avatar-${pose}.jpeg`);
     assert.ok(fs.existsSync(full), `Missing avatar pose: ${pose}`);

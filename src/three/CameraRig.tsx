@@ -54,24 +54,21 @@ export function CameraRig({ slugs, parallax }: { slugs: readonly string[]; paral
       };
     }
     if (stop.kind === 'contact' || stop.kind === 'companion') {
-      // Seen a little from the side; the figure sits right, clear of the text (upper-right at contact).
-      const a = -0.42;
+      // Always face-on: the figure is a depth-displaced cutout, and an oblique view squashes it.
+      // To place it beside the text, the camera TRANSLATES sideways (eye and target together);
+      // it never turns.
       const d = fitDistance(1.0, stop.kind === 'contact' ? 1.75 : 1.45, fov, aspect);
-      const dir = new THREE.Vector3(Math.sin(a), 0, Math.cos(a));
-      tmp.side.set(Math.cos(a), 0, -Math.sin(a));
-      const target = new THREE.Vector3(0, 0.05, 0);
-      const eye = target.clone().addScaledVector(dir, d).add(new THREE.Vector3(0, 0.35, 0));
       const lift = stop.kind === 'companion' ? -0.05 : -0.2;
-      const look = target.clone().add(new THREE.Vector3(0, compact ? -0.2 : lift, 0));
-      // Desktop: upper-right of the email. Phone: peeking in from the right edge.
-      // Phones: at contact the figure peeks in from the right edge; over the stack list it
-      // steps out of frame entirely (the list needs the full width).
+      const y = compact ? -0.2 : lift;
+      const look = new THREE.Vector3(0, 0.05 + y, 0);
+      const eye = new THREE.Vector3(0, 0.05 + y + 0.12, d);
+      // Phones have no free column next to the stack list or the contact details: the figure
+      // steps out of frame there.
       const phone = aspect < 0.75 && window.innerWidth < 600;
-      // Phones have no free column next to the stack list or the contact details.
       const shift = phone ? -3.4 : stop.kind === 'companion' ? (compact ? -0.72 : -1.05) : compact ? -1.0 : -1.45;
-      look.addScaledVector(tmp.side, shift);
-      if (compact) eye.addScaledVector(dir, d * 0.25);
-      return { eye, look };
+      look.x += shift;
+      eye.x += shift;
+      return { eye: onRail(0, RAIL_RADIUS, 0).add(eye), look: onRail(0, RAIL_RADIUS, 0).add(look) };
     }
     const angle = stationAngle({ kind: 'project', slug: stop.slug }, slugs);
     const f = FRAME.stage;

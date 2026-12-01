@@ -20,7 +20,7 @@ for (const route of ROUTES) {
       await expect(page.getByTestId('repo-link')).toHaveAttribute('href', /^https:\/\/github\.com\/chunjie0213-ai\//);
     }
     if (route === '/this-page-does-not-exist') {
-      await expect(page.locator('#avatar-mirror')).toHaveAttribute('data-avatar-state', 'surprised');
+      await expect(page.locator('#avatar-mirror')).toHaveAttribute('data-avatar-state', 'thinking');
     }
     await page.waitForTimeout(400);
     expectClean(problems);

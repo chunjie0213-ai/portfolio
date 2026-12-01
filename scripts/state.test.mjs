@@ -28,7 +28,7 @@ test('FSM: section mapping drives the resting pose', () => {
     ['contact', 'idle'],
     ['projects', 'thinking'],
     ['case', 'presenting'],
-    ['notfound', 'surprised'],
+    ['notfound', 'thinking'],
   ];
   for (const [section, pose] of cases) {
     const s = transition(s0, { type: 'SECTION', section }, 10);
@@ -36,15 +36,16 @@ test('FSM: section mapping drives the resting pose', () => {
   }
 });
 
-test('FSM: 4 clicks inside 1.5 s → surprised; 3 clicks → no change', () => {
+test('FSM: 4 clicks inside 1.5 s → easter egg (celebrate + egg counter); 3 clicks → no change', () => {
   let s = createAvatarState(0);
   s = run(s, [{ type: 'AVATAR_CLICK' }], 100);
   s = run(s, [{ type: 'AVATAR_CLICK' }], 300);
   s = run(s, [{ type: 'AVATAR_CLICK' }], 500);
   assert.equal(poseOf(s, 500), 'idle');
   s = run(s, [{ type: 'AVATAR_CLICK' }], 700);
-  assert.equal(poseOf(s, 700), 'surprised');
-  assert.equal(poseOf(s, 700 + TIMING.surprisedHold + 1), 'idle');
+  assert.equal(poseOf(s, 700), 'celebrate');
+  assert.equal(s.eggs, 1);
+  assert.equal(poseOf(s, 700 + TIMING.eggHold + 1), 'idle');
 
   let slow = createAvatarState(0);
   for (const t of [0, 1000, 2000, 3000]) slow = transition(slow, { type: 'AVATAR_CLICK' }, t);

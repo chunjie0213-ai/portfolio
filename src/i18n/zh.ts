@@ -45,7 +45,6 @@ export const zh: Dict<typeof en> = {
       celebrate: '公仔开心地比耶',
       headphones: '公仔戴着耳机在听',
       coffee: '公仔捧着热咖啡，暂时离开键盘',
-      surprised: '公仔惊讶地跳起来',
     },
   },
   nav: {
@@ -151,10 +150,17 @@ export const zh: Dict<typeof en> = {
   },
   about: {
     eyebrow: '关于',
-    heading: '一半是玩具，一半是引擎。',
-    lede: '这个公仔就是我。线框那一半，是藏在底下的引擎：我做的那些系统。',
+    heading: '我是 Tan Chun Jie。',
+    now: '现在',
+    nowValue: 'TAR UMT 软件工程（荣誉）学士，最后一年',
+    graduating: '毕业时间',
+    graduatingValue: '2027 年 11 月',
+    lookingFor: '在找',
+    basedIn: '所在地',
+    owned: '我主导或负责的项目',
+    allProjects: '全部九个项目',
     recognition: '荣誉与教育',
-    seamLabel: '拖动渲染缝',
+    reach: '联系我',
   },
   notFound: {
     heading: '这个页面，从来没有被渲染过。',

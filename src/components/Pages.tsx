@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ArrowUpRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { useApp } from '../state/store.ts';
-import { slotPointer } from '../state/pointer.ts';
 import { useT } from '../i18n/index.ts';
 import { useLinkHandler } from '../hooks/useRouter.tsx';
 import { getProjects } from '../data/projects.ts';
@@ -101,45 +100,92 @@ export function ProjectsPage() {
 
 export function AboutPage() {
   const t = useT();
+  const lang = useApp((s) => s.lang);
   const dispatch = useApp((s) => s.dispatch);
   const setStation = useApp((s) => s.setStation);
-  const [line, setLine] = useState(0.5);
+  const onLink = useLinkHandler();
+  const owned = getProjects(lang).filter((p) => p.tier === 1);
 
   useEffect(() => {
     dispatch({ type: 'SECTION', section: 'about' });
     setStation({ kind: 'avatar' });
-    return () => {
-      slotPointer.manualLine = null;
-    };
   }, [dispatch, setStation]);
 
-  useEffect(() => {
-    slotPointer.manualLine = line > 0.501 ? line : null;
-  }, [line]);
+  const facts: [string, string][] = [
+    [t.about.now, t.about.nowValue],
+    [t.about.graduating, t.about.graduatingValue],
+    [t.about.lookingFor, `${t.profile.internshipDuration} · ${t.profile.targetRoles}`],
+    [t.about.basedIn, `${t.profile.location} · ${PROFILE_CONFIG.gmtLabel}`],
+  ];
 
   return (
     <div className="shell split" style={{ paddingBottom: 96 }}>
       <div style={{ paddingTop: 'calc(var(--topbar) + 48px)' }}>
         <p className="t-mono">{t.about.eyebrow}</p>
-        <h1 className="t-h1" style={{ marginTop: 8, maxWidth: '12ch' }}>
+        <h1 className="t-h1" style={{ marginTop: 8 }}>
           {t.about.heading}
         </h1>
-        <p className="t-serif" style={{ marginTop: 18, fontSize: 'clamp(1.3rem, 2vw, 1.75rem)', lineHeight: 1.3, maxWidth: '36ch' }}>
-          {t.about.lede}
+        <p className="t-lead" style={{ marginTop: 24, maxWidth: '50ch', fontWeight: 600 }}>
+          {t.profile.headline}
         </p>
-        <p className="t-lead" style={{ marginTop: 24, maxWidth: '52ch' }}>
+        <p className="t-body" style={{ marginTop: 10, maxWidth: '60ch' }}>
           {t.profile.aboutBio}
         </p>
-        <dl className="contact-grid" style={{ marginTop: 36 }}>
-          <div>
-            <dt className="t-mono">{t.contact.location}</dt>
-            <dd style={{ margin: 0 }}>{t.profile.location}</dd>
-          </div>
+
+        <dl className="about-facts">
+          {facts.map(([k, v]) => (
+            <div key={k}>
+              <dt className="t-mono">{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <h2 className="about-h2">{t.about.owned}</h2>
+        <ul className="about-list">
+          {owned.map((p) => (
+            <li key={p.slug}>
+              <a href={`/work/${p.slug}`} onClick={onLink}>
+                <span className="about-list__title">{p.title}</span>
+                <span className="t-mono">{p.role}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <a href="/projects" onClick={onLink} className="btn-secondary" style={{ marginTop: 20 }}>
+          {t.about.allProjects} <ArrowRight size={16} aria-hidden="true" />
+        </a>
+
+        <h2 className="about-h2">{t.about.recognition}</h2>
+        <ul className="about-list">
+          {RECOGNITION_ITEMS.map((r, i) => (
+            <li key={r.title} className="about-list__static">
+              <span className="t-mono t-num">{r.year}</span>
+              <span>
+                <span className="about-list__title">{t.recognition[i]?.title ?? r.title}</span>
+                <span className="t-body" style={{ display: 'block', fontSize: '0.95rem' }}>
+                  {t.recognition[i]?.organization ?? r.organization}
+                </span>
+              </span>
+            </li>
+          ))}
+        </ul>
+
+        <h2 className="about-h2">{t.about.reach}</h2>
+        <dl className="contact-grid" style={{ marginTop: 0 }}>
           <div>
             <dt className="t-mono">{t.contact.email}</dt>
             <dd style={{ margin: 0 }}>
               <a href={`mailto:${PROFILE_CONFIG.email}`} onClick={contactAction}>
                 {PROFILE_CONFIG.email}
+              </a>
+            </dd>
+          </div>
+          <div>
+            <dt className="t-mono">{t.contact.phone}</dt>
+            <dd style={{ margin: 0 }}>
+              <a href={PROFILE_CONFIG.phoneHref} onClick={contactAction}>
+                {PROFILE_CONFIG.phoneDisplay}
               </a>
             </dd>
           </div>
@@ -151,41 +197,18 @@ export function AboutPage() {
               </a>
             </dd>
           </div>
+          <div>
+            <dt className="t-mono">{t.contact.linkedin}</dt>
+            <dd style={{ margin: 0 }}>
+              <a href={PROFILE_CONFIG.linkedinUrl} target="_blank" rel="noopener noreferrer" onClick={contactAction}>
+                tanchunjie-profile <ArrowUpRight size={14} style={{ display: 'inline' }} aria-hidden="true" />
+              </a>
+            </dd>
+          </div>
         </dl>
-        <h2 className="t-h2" style={{ marginTop: 72, fontSize: 'clamp(1.5rem, 2.4vw, 2.1rem)' }}>
-          {t.about.recognition}
-        </h2>
-        <ul style={{ listStyle: 'none', padding: 0, margin: '20px 0 0' }}>
-          {RECOGNITION_ITEMS.map((r, i) => (
-            <li key={r.title} style={{ padding: '16px 0', borderTop: '1px solid var(--line)', display: 'grid', gridTemplateColumns: '7rem 1fr', gap: 12 }}>
-              <span className="t-mono t-num">{r.year}</span>
-              <span>
-                <span style={{ fontWeight: 600 }}>{t.recognition[i]?.title ?? r.title}</span>
-                <span className="t-body" style={{ display: 'block', fontSize: '0.95rem' }}>
-                  {t.recognition[i]?.organization ?? r.organization}
-                </span>
-              </span>
-            </li>
-          ))}
-        </ul>
       </div>
       <aside className="home-aside">
-        <div style={{ display: 'flex', flexDirection: 'column', height: '100%', gap: 14 }}>
-          <Vitrine wireLine={line} className="about-vitrine" />
-          <label className="t-mono" htmlFor="seam" style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-            {t.about.seamLabel}
-            <input
-              id="seam"
-              className="seam-range"
-              type="range"
-              min={50}
-              max={100}
-              value={Math.round(line * 100)}
-              onChange={(e) => setLine(Number(e.target.value) / 100)}
-              data-testid="seam-range"
-            />
-          </label>
-        </div>
+        <Vitrine />
       </aside>
     </div>
   );
