@@ -9,6 +9,7 @@ import {
   OTHER_PROJECTS,
   PROFILE_CONFIG,
   RECOGNITION_ITEMS,
+  SKILL_GROUPS,
   findFeatured,
   nextFeatured,
 } from '../src/data/portfolio.config.ts';
@@ -104,6 +105,27 @@ test('board faults are real boxes inside the photo and the chat replay has both 
   }
   assert.equal(CHAT_REPLAY.length, 2);
   assert.ok(CHAT_REPLAY.every((c) => c.question && c.answer && c.confidence > 0));
+});
+
+test('every skill is backed by at least one listed project and is shown on the site', () => {
+  const slugs = [...FEATURED_PROJECTS, ...OTHER_PROJECTS].map((p) => p.slug);
+  const skills = SKILL_GROUPS.flatMap((group) => group.skills);
+  assert.equal(new Set(skills.map((s) => s.name)).size, skills.length, 'A skill is listed twice');
+  for (const skill of skills) {
+    assert.ok(skill.projects.length > 0, `${skill.name} has no project`);
+    for (const slug of skill.projects) assert.ok(slugs.includes(slug), `${skill.name}: unknown project ${slug}`);
+  }
+  assert.ok(tsxFiles.some((f) => fs.readFileSync(f, 'utf8').includes('SKILL_GROUPS')), 'Skills are not rendered');
+});
+
+test('mock data is labelled and real brands stay out of the copy', () => {
+  assert.match(PROFILE_CONFIG.demoNote, /mock data/i);
+  const shown = tsxFiles.filter((f) => fs.readFileSync(f, 'utf8').includes('demoNote')).map((f) => path.basename(f));
+  for (const file of ['ContactSection.tsx', 'WorkPage.tsx']) assert.ok(shown.includes(file), `Note missing in ${file}`);
+  for (const slug of ['mysumber', 'ecosec-constructguard']) {
+    for (const image of findFeatured(slug).images) assert.match(image.caption, /mock data/i, image.src);
+  }
+  assert.equal(/ghee hiang|1 utama|aeon|toshiba|philips/i.test(configSource), false);
 });
 
 test('my part is stated truthfully', () => {
