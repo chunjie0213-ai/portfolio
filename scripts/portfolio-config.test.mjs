@@ -209,3 +209,13 @@ test('deployment files, share image and favicon are in place', () => {
   assert.ok(html.includes('/favicon.svg'));
   assert.equal(/campus champion|9 (full-stack|engineering)/i.test(html), false, 'Old headline in index.html');
 });
+
+test('work page facts can appear, and the top picture is not repeated', () => {
+  const page = read('src', 'components', 'WorkPage.tsx');
+  for (const [item] of page.matchAll(/<motion\.li[\s\S]*?>\s*<span/g)) {
+    assert.doesNotMatch(item, /whileInView/, 'a clipped item never counts as in view: observe the list');
+  }
+  assert.match(page, /<motion\.ul[\s\S]*?whileInView="shown"/);
+  assert.match(page, /image\.src !== heroImage/);
+  assert.match(page, /\{gallery\.map\(/);
+});
