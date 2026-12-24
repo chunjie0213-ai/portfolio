@@ -28,8 +28,8 @@ const shouldEnableAnalytics =
   !['localhost', '127.0.0.1', ''].includes(window.location.hostname);
 
 const LIGHT_TONE: TopBarTone = {
-  ink: '#161513',
-  field: '#F5F5F3',
+  ink: '#1D1D1F',
+  field: '#F5F5F7',
   isDark: false,
   transparent: true,
 };
@@ -117,7 +117,7 @@ function PortfolioApp() {
       setTopBarTone({
         ink: featuredWork.color.ink,
         field: featuredWork.color.field,
-        isDark: featuredWork.slug !== 'tarumt-chatbot',
+        isDark: !featuredWork.color.light,
       });
       return;
     }
@@ -145,8 +145,8 @@ function PortfolioApp() {
         setTopBarTone(LIGHT_TONE);
         return;
       }
-      const field = active.dataset.topbarField || '#F5F5F3';
-      const ink = active.dataset.topbarInk || '#161513';
+      const field = active.dataset.topbarField || '#F5F5F7';
+      const ink = active.dataset.topbarInk || '#1D1D1F';
       const isDark = active.dataset.topbarTheme === 'dark';
       const transparent = active.dataset.topbarTransparent === 'true';
       setTopBarTone((prev) =>
@@ -174,7 +174,7 @@ function PortfolioApp() {
   }, [featuredWork, isHome, pathname]);
 
   return (
-    <div className="relative min-h-[100svh] bg-[#F5F5F3] text-[#161513]">
+    <div className="relative min-h-[100svh] bg-[#F5F5F7] text-[#1D1D1F]">
       <TopBar tone={topBarTone} />
 
       {featuredWork ? (
@@ -188,8 +188,9 @@ function PortfolioApp() {
             <div className="relative">
               {FEATURED_PROJECTS.map((project, index) => renderScene(project, index))}
             </div>
-            <SkillsSection />
             <AlsoBuilt />
+            {/* Skills sums up all nine projects, so it comes after them */}
+            <SkillsSection />
           </main>
           <ContactSection />
         </>

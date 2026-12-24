@@ -35,107 +35,120 @@ function MaskedWords({ text, delay, settled }: { text: string; delay: number; se
 interface View {
   src: string;
   note: string;
+  bg?: string;
 }
 
-/** Two real pictures per project. The button swaps between them. */
-const VIEWS: Record<string, { color: string; action: string; first: View; second: View }> = {
+/** First view is what visitors see; the button reveals what sits behind it. */
+const VIEWS: Record<string, { color: string; action: string; short: string; first: View; second: View }> = {
   mylawatan: {
     color: '#A8480B',
     action: 'See the vendor side',
-    first: { src: '/projects/mylawatan-home.webp', note: 'What visitors see' },
-    second: { src: '/projects/mylawatan-vendor-portal.webp', note: 'The vendor portal I built (mock data)' },
+    short: 'Vendor side',
+    first: { src: '/projects/mylawatan-home.webp', note: 'What visitors see', bg: '#000000' },
+    second: {
+      src: '/projects/mylawatan-vendor-portal.webp',
+      note: 'The vendor portal I built (mock data)',
+      bg: '#F6F8FA',
+    },
   },
   mysumber: {
     color: '#0F766E',
     action: 'See the monthly view',
+    short: 'Monthly',
     first: { src: '/projects/mysumber-home.webp', note: 'Customer home (mock data)' },
     second: { src: '/projects/mysumber-water-usage.webp', note: 'Monthly water use (mock data)' },
-  },
-  'hripcb-lab': {
-    color: '#0B7A41',
-    action: 'Scan the board',
-    first: { src: '/projects/hripcb-pcb-raw.webp', note: 'Five faults are hiding here' },
-    second: { src: '/projects/hripcb-pcb-yolo-real.webp', note: 'Found by a real YOLOv8 run' },
   },
   'ecosec-constructguard': {
     color: '#1F4FA3',
     action: 'See the risk page',
-    first: { src: '/projects/constructguard-energy.webp', note: 'Where the energy goes (mock data)' },
-    second: { src: '/projects/constructguard-security.webp', note: 'What needs fixing first (mock data)' },
+    short: 'Risk page',
+    first: {
+      src: '/projects/constructguard-energy.webp',
+      note: 'Where the energy goes (mock data)',
+      bg: '#1D1D1F',
+    },
+    second: {
+      src: '/projects/constructguard-security.webp',
+      note: 'What needs fixing first (mock data)',
+      bg: '#1D1D1F',
+    },
+  },
+  'hripcb-lab': {
+    color: '#0B7A41',
+    action: 'Scan the board',
+    short: 'Scan it',
+    first: { src: '/projects/hripcb-pcb-raw.webp', note: 'Five faults are hiding here', bg: '#000000' },
+    second: {
+      src: '/projects/hripcb-pcb-yolo-real.webp',
+      note: 'Found by a real YOLOv8 run',
+      bg: '#000000',
+    },
   },
 };
 
 const CHAT = {
   color: '#2A7049',
   action: 'Talk to it',
-  first: { src: '/projects/chatbot-desktop-ui.webp', note: 'The real model runs on this page' },
+  first: {
+    src: '/projects/chatbot-desktop-ui.webp',
+    note: 'The real model runs on this page',
+    bg: '#E9E9EB',
+  },
 };
 
+/** Whole, uncropped real screenshot on the project's own tile, with room below for the glass dock */
 function Panel({ project, swapped }: { project: FeaturedProject; swapped: boolean }) {
   const views = VIEWS[project.slug];
-  const picture = (i: number) => (views ? (i ? views.second : views.first) : CHAT.first).src;
-
-  if (project.scene === 'board') {
-    return (
-      <Curtain
-        active={swapped ? 1 : 0}
-        axis="x"
-        className="h-full w-full"
-        render={(i) => (
-          <img
-            src={picture(i)}
-            alt=""
-            width={1440}
-            height={900}
-            decoding="sync"
-            className="h-full w-full object-cover object-[64%_50%]"
-          />
-        )}
-      />
-    );
-  }
-
+  const pickView = (i: number) => (views ? (i ? views.second : views.first) : CHAT.first);
   const phone = project.scene === 'phone';
+
   return (
     <div
-      className={`absolute inset-0 flex items-center px-5 pt-10 pb-24 sm:px-8 lg:pt-20 lg:pb-32 ${
-        phone ? 'justify-center' : 'justify-center lg:justify-start lg:pr-0 lg:pl-[8%]'
-      }`}
-      style={{ backgroundColor: project.color.field }}
+      className="relative flex h-full w-full items-center justify-center overflow-hidden px-3 pt-3 pb-[92px] sm:px-5 sm:pt-5 sm:pb-[104px]"
+      style={{ backgroundColor: project.color.tile }}
     >
+
       {phone ? (
-        <div className="aspect-[900/1948] h-full max-h-[620px] rounded-[30px] bg-[#0A1817] p-[7px] shadow-[0_38px_80px_-24px_rgba(0,18,16,0.72)] lg:rounded-[40px] lg:p-[10px]">
+        <div className="relative z-10 aspect-[900/1948] h-full rounded-[26px] bg-[#0A1817] p-[6px] shadow-[0_32px_70px_-22px_rgba(0,18,16,0.72)] lg:rounded-[34px] lg:p-[8px]">
           <Curtain
             active={swapped ? 1 : 0}
-            className="h-full w-full rounded-[23px] lg:rounded-[30px]"
+            className="h-full w-full rounded-[20px] lg:rounded-[26px]"
             render={(i) => (
               <img
-                src={picture(i)}
+                src={pickView(i).src}
                 alt=""
                 width={900}
                 height={1948}
                 decoding="sync"
-                className="block h-full w-full object-cover object-top"
+                className="block h-full w-full object-contain object-top"
               />
             )}
           />
         </div>
       ) : (
-        <div className="aspect-[16/10] w-full max-w-[740px] overflow-hidden rounded-xl shadow-[0_40px_90px_-30px_rgba(0,0,0,0.55)] lg:w-[116%] lg:max-w-none lg:shrink-0 lg:rounded-r-none lg:rounded-l-2xl">
+        <div className="relative z-10 aspect-[16/10] w-full max-h-full overflow-hidden rounded-[16px] shadow-[0_30px_70px_-24px_rgba(0,0,0,0.52)]">
           <Curtain
             active={swapped ? 1 : 0}
             axis="x"
             className="h-full w-full"
-            render={(i) => (
-              <img
-                src={picture(i)}
-                alt=""
-                width={2000}
-                height={1250}
-                decoding="sync"
-                className="block h-full w-full object-cover object-left-top"
-              />
-            )}
+            render={(i) => {
+              const v = pickView(i);
+              return (
+                <div
+                  className="flex h-full w-full items-center justify-center"
+                  style={{ backgroundColor: v.bg ?? project.color.field }}
+                >
+                  <img
+                    src={v.src}
+                    alt=""
+                    width={2000}
+                    height={1250}
+                    decoding="sync"
+                    className="block h-full w-full object-contain object-center"
+                  />
+                </div>
+              );
+            }}
           />
         </div>
       )}
@@ -165,9 +178,12 @@ export function OpeningHero() {
     return () => window.clearTimeout(id);
   }, [reducedMotion]);
 
-  // Load the pictures early, so a curtain never opens on an empty frame
+  // Preload project covers so curtains never reveal unpainted frames
   useEffect(() => {
-    [...Object.values(VIEWS).flatMap((v) => [v.first, v.second]), CHAT.first].forEach(({ src }) => {
+    [
+      ...Object.values(VIEWS).flatMap((v) => [v.first.src, v.second.src]),
+      CHAT.first.src,
+    ].forEach((src) => {
       new Image().src = src;
     });
   }, []);
@@ -202,10 +218,12 @@ export function OpeningHero() {
       aria-label="Introduction"
       data-topbar-theme="light"
       data-topbar-transparent="true"
-      className="snap-scene-anchor relative flex min-h-[100svh] flex-col bg-[#F5F5F3] text-[#151412] lg:grid lg:h-[100svh] lg:grid-cols-[minmax(0,54fr)_minmax(0,46fr)]"
+      className="snap-scene-anchor page-edge-left page-edge-right relative flex min-h-[100svh] flex-col justify-between gap-8 overflow-x-clip bg-[#F5F5F7] pt-24 pb-8 text-[#1D1D1F] lg:grid lg:h-[100svh] lg:grid-cols-[minmax(0,45fr)_minmax(0,55fr)] lg:content-center lg:items-stretch lg:gap-12 lg:pt-22 lg:pb-8"
     >
-      <div className="page-edge-left flex flex-1 flex-col justify-between gap-8 pt-24 pr-5 pb-7 sm:pr-8 lg:pt-28 lg:pr-12 lg:pb-9">
-        <h1 className="font-display max-w-[17ch] text-[clamp(2.2rem,min(4.5vw,7.8svh),5.6rem)] leading-[1.16] font-light">
+
+      {/* Left column: Who -> What I built -> When free -> Actions ("See the work" first, "Email me" second) */}
+      <div className="relative z-10 flex flex-1 flex-col justify-between gap-8">
+        <h1 className="font-display max-w-[16.5ch] text-[clamp(2.15rem,min(3.85vw,7svh),5.15rem)] leading-[1.15] lg:-mt-[0.16em] font-light">
           <MaskedWords text="I'm Chun Jie. I built " delay={0.08} settled={introDone} />
           {FEATURED_PROJECTS.map((item, idx) => {
             const last = FEATURED_PROJECTS.length - 1;
@@ -248,42 +266,47 @@ export function OpeningHero() {
           })}
         </h1>
 
-        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2">
-          <p className="max-w-[34ch] text-[15px] leading-snug text-[#524E48] sm:text-[16px]">
-            {PROFILE_CONFIG.internshipLine}
+        <div className="flex flex-col gap-4">
+          <p className="text-[15px] leading-snug text-balance text-[#515154] sm:text-[16px]">
+            {PROFILE_CONFIG.internshipLine.replace('Jun to Nov 2027.', 'Jun\u00A0to\u00A0Nov\u00A02027.')}
           </p>
-          <div className="flex items-center gap-6">
-            <a
-              href={`mailto:${PROFILE_CONFIG.email}`}
-              className="group press-tactile inline-flex min-h-[44px] items-center gap-2 text-[16px] font-medium"
-            >
-              <Mail className="h-4 w-4" aria-hidden="true" />
-              <span className="link-draw pb-0.5">Email me</span>
-            </a>
+          <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
-              onClick={() => glideToId('scene-mylawatan', reducedMotion)}
-              className="group press-tactile inline-flex min-h-[44px] cursor-pointer items-center gap-2 text-[16px] font-medium"
+              onClick={() => glideToId(`scene-${FEATURED_PROJECTS[0].slug}`, reducedMotion)}
+              className="glass-control press-tactile group inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full px-5 text-[15px] font-medium text-[#1D1D1F]"
             >
-              <span className="link-draw pb-0.5">See the work</span>
+              <span>See the work</span>
               <ArrowDown
                 className="h-4 w-4 transition-transform duration-300 ease-out group-hover:translate-y-0.5"
                 aria-hidden="true"
               />
             </button>
+            <a
+              href={`mailto:${PROFILE_CONFIG.email}`}
+              className="glass-control press-tactile group inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 text-[15px] font-medium text-[#1D1D1F]"
+            >
+              <Mail className="h-4 w-4" aria-hidden="true" />
+              <span>Email me</span>
+            </a>
           </div>
         </div>
       </div>
 
+      {/* Right column: the sentence on the left starts and ends level with this frame */}
       <motion.div
-        initial={reducedMotion ? false : { clipPath: 'inset(100% 0% 0% 0%)' }}
-        animate={{ clipPath: 'inset(0% 0% 0% 0%)' }}
-        transition={{ duration: 1.15, delay: 0.16, ease: EASE_CURTAIN }}
-        className="relative h-[54svh] min-h-[370px] sm:h-[58svh] lg:h-[100svh]"
+        initial={reducedMotion ? false : { clipPath: 'inset(100% 0% 0% 0% round 26px)' }}
+        animate={{ clipPath: 'inset(0% 0% 0% 0% round 26px)' }}
+        transition={{ duration: 1.1, delay: 0.16, ease: EASE_CURTAIN }}
+        className="relative z-10 w-full overflow-hidden rounded-[26px] lg:max-w-[calc((100svh-244px)*1.6+40px)] lg:self-center lg:justify-self-end"
       >
+        {/* Gives the frame its height: one whole 16:10 screen plus the dock */}
+        <div aria-hidden="true" className="px-3 pt-3 pb-[92px] sm:px-5 sm:pt-5 sm:pb-[104px]">
+          <div className="aspect-[16/10] w-full" />
+        </div>
         <Curtain
           active={active}
-          className="h-full w-full"
+          className="!absolute inset-0"
           render={(index) => (
             <Panel
               project={FEATURED_PROJECTS[index]}
@@ -292,29 +315,44 @@ export function OpeningHero() {
           )}
         />
 
+        {/* Glass dock below the picture, in the tone of the project's tile */}
         <div
-          className="absolute inset-x-4 bottom-4 z-20 flex items-center gap-3 rounded-2xl bg-[#151412] py-2.5 pr-2.5 pl-4 text-[#F5F5F3] sm:inset-x-6 sm:bottom-6 sm:pl-5 lg:inset-x-8 lg:bottom-8"
+          className={`glass-bar absolute inset-x-3 bottom-3 z-20 flex items-center gap-2.5 rounded-[20px] p-2 pl-4 transition-colors duration-500 sm:inset-x-5 sm:bottom-5 sm:gap-3 sm:pl-5 ${
+            project.color.light ? 'text-[#1D1D1F]' : 'glass-dark text-[#F5F5F7]'
+          }`}
           onPointerEnter={(e) => e.pointerType === 'mouse' && setHeld(true)}
           onPointerLeave={() => setHeld(false)}
         >
           <div className="min-w-0 flex-1">
-            <p className="text-[15px] leading-tight font-medium">{project.title}</p>
-            <p className="mt-0.5 text-[13px] leading-snug text-[#F5F5F3]/78">{note}</p>
+            <p className="truncate text-[15px] leading-tight font-medium">{project.title}</p>
+            <p className="mt-0.5 text-[12px] leading-[1.3] opacity-85 sm:truncate sm:text-[13px]">
+              {note}
+            </p>
           </div>
           <button
             type="button"
             onClick={runAction}
             {...(views ? { 'aria-pressed': isSwapped } : {})}
-            className="press-tactile inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-[#F5F5F3] px-4 text-[14px] font-medium text-[#151412] hover:bg-white"
+            className="press-tactile inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 rounded-[14px] px-4 text-[14px] font-medium"
+            style={!project.color.light ? { backgroundColor: '#F5F5F7', color: '#1D1D1F' } : { backgroundColor: '#1D1D1F', color: '#F5F5F7' }}
           >
-            {views ? (isSwapped ? 'Go back' : views.action) : CHAT.action}
+            {views && !isSwapped ? (
+              <>
+                <span className="hidden sm:inline">{views.action}</span>
+                <span className="sm:hidden">{views.short}</span>
+              </>
+            ) : views ? (
+              'Go back'
+            ) : (
+              CHAT.action
+            )}
             {!views && <ArrowUpRight className="h-4 w-4" aria-hidden="true" />}
           </button>
           <button
             type="button"
             onClick={() => setPaused((p) => !p)}
             aria-label={paused ? 'Play project previews' : 'Pause project previews'}
-            className="press-tactile inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#F5F5F3] hover:bg-white/12"
+            className="glass-inset press-tactile inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-[14px]"
           >
             {paused ? (
               <Play className="h-4 w-4 translate-x-[1px]" aria-hidden="true" />

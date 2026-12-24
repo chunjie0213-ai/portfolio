@@ -24,8 +24,11 @@ export interface FeaturedProject {
   /** Three things worth knowing (<= 16 words each) */
   facts: [string, string, string];
   stack: string[];
-  /** Colours taken from the product itself */
-  color: { field: string; ink: string; accent: string };
+  /**
+   * Flat page colour, as on apple.com: black for photos that glow, white for everyday apps.
+   * Colour itself comes from the product picture; `tile` is the small card behind it.
+   */
+  color: { field: string; ink: string; accent: string; tile: string; light?: boolean };
   cover: string;
   video?: { src: string; poster: string; alt: string };
   images: ProjectImage[];
@@ -65,6 +68,7 @@ const shot = (
   height = 1250
 ): ProjectImage => ({ src: `/projects/${file}.webp`, alt, caption, width, height });
 
+/** Things people use first (a site, a phone app, a dashboard), then the AI work */
 export const FEATURED_PROJECTS: FeaturedProject[] = [
   {
     slug: 'mylawatan',
@@ -81,7 +85,7 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
       'The server blocks a pass from being used twice.',
     ],
     stack: ['Next.js', 'Supabase', 'Stripe'],
-    color: { field: '#2B170C', ink: '#FFF4E3', accent: '#FFC629' },
+    color: { field: '#000000', ink: '#F5F5F7', accent: '#FFC629', tile: '#000000' },
     cover: '/projects/mylawatan-home.webp',
     video: {
       src: '/demos/mylawatan.mp4',
@@ -89,11 +93,12 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
       alt: 'The Explore page: the Penang postcard opens from the map and flips over',
     },
     images: [
-      shot('mylawatan-vendor-portal', 'Vendor portal dashboard with orders to fulfil, revenue and a sales chart', 'The vendor portal I built (mock data)', 1900, 938),
+      // In the order a visitor meets them. The vendor side, which they never see, comes last.
       shot('mylawatan-home', 'MYLawatan home page with a night market photo', 'Home, with today’s event up front'),
-      shot('mylawatan-outlet', 'Forest Canopy KL outlet page with its location, contact and booking buttons', 'An outlet page, run by its vendor (mock data)'),
       shot('mylawatan-map', 'Map of Malaysia with a postcard for every state', 'Every state has a postcard'),
       shot('mylawatan-event', 'Pop-up Fiesta event page with its tour stops and dates', 'One event, five stops (mock data)'),
+      shot('mylawatan-outlet', 'Forest Canopy KL outlet page with its location, contact and booking buttons', 'An outlet page, run by its vendor (mock data)'),
+      shot('mylawatan-vendor-portal', 'Vendor portal dashboard with orders to fulfil, revenue and a sales chart', 'The vendor portal I built (mock data)', 1900, 1188),
     ],
     link: { url: 'https://mylawatan.my', label: 'Visit mylawatan.my' },
   },
@@ -112,7 +117,7 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
       'The AI key stays on the server, never in the app.',
     ],
     stack: ['Flutter', 'Supabase', 'Groq'],
-    color: { field: '#0F766E', ink: '#F1FFFC', accent: '#CFFBF2' },
+    color: { field: '#FFFFFF', ink: '#1D1D1F', accent: '#0F766E', tile: '#D7EFEB', light: true },
     cover: '/projects/mysumber-home.webp',
     images: [
       shot('mysumber-home', 'mySumber customer home with a water trend chart', 'Customer home (mock data)', 900, 1948),
@@ -120,29 +125,6 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
       shot('mysumber-admin-home', 'mySumber admin dashboard', 'Admin dashboard (mock data)', 900, 1948),
     ],
     link: { url: 'https://github.com/chunjie0213-ai/mySumber', label: 'See the code' },
-  },
-  {
-    slug: 'hripcb-lab',
-    title: 'HRIPCB Vision Lab',
-    line: 'Finds faults on circuit boards that are easy to miss.',
-    heroPhrase: 'a circuit board inspector',
-    scene: 'board',
-    year: '2026',
-    team: 'Team of 4',
-    myPart: 'I ran the Gaussian and BBHE filter tests and built the Streamlit app.',
-    facts: [
-      'It found five copper faults on this test board.',
-      'A light blur raised F1 from 95.77% to 96.66% in validation.',
-      'Extra contrast made my results worse, so I reported that too.',
-    ],
-    stack: ['Python', 'YOLOv8', 'OpenCV'],
-    color: { field: '#04230F', ink: '#E9FFF0', accent: '#19F59B' },
-    cover: '/projects/hripcb-pcb-yolo-real.webp',
-    images: [
-      shot('hripcb-detection', 'Detection results in the HRIPCB Lab app', 'A real run: five faults in four seconds'),
-      shot('hripcb-dashboard', 'HRIPCB Lab dashboard', 'All 179 team results in one place'),
-    ],
-    link: { url: 'https://github.com/chunjie0213-ai/HRIPCB-Preprocessing-Lab', label: 'See the code' },
   },
   {
     slug: 'ecosec-constructguard',
@@ -159,7 +141,7 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
       'A hackathon prototype. All the data is simulated.',
     ],
     stack: ['React', 'FastAPI', 'Python'],
-    color: { field: '#0B1B36', ink: '#EEF4FF', accent: '#FF8A4C' },
+    color: { field: '#1D1D1F', ink: '#F5F5F7', accent: '#FF8A4C', tile: '#1D1D1F' },
     cover: '/projects/constructguard-energy.webp',
     video: {
       src: '/demos/ecosec-constructguard.mp4',
@@ -171,6 +153,29 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
       shot('constructguard-security', 'ConstructGuard security page with simulated incidents', 'What needs fixing first (mock data)'),
     ],
     link: { url: 'https://github.com/chunjie0213-ai/EcoSec-ConstructGuard', label: 'See the code' },
+  },
+  {
+    slug: 'hripcb-lab',
+    title: 'HRIPCB Vision Lab',
+    line: 'Finds faults on circuit boards that are easy to miss.',
+    heroPhrase: 'a circuit board inspector',
+    scene: 'board',
+    year: '2026',
+    team: 'Team of 4',
+    myPart: 'I ran the Gaussian and BBHE filter tests and built the Streamlit app.',
+    facts: [
+      'It found five copper faults on this test board.',
+      'A light blur raised F1 from 95.77% to 96.66% in validation.',
+      'Extra contrast made my results worse, so I reported that too.',
+    ],
+    stack: ['Python', 'YOLOv8', 'OpenCV'],
+    color: { field: '#000000', ink: '#F5F5F7', accent: '#19F59B', tile: '#000000' },
+    cover: '/projects/hripcb-pcb-yolo-real.webp',
+    images: [
+      shot('hripcb-detection', 'Detection results in the HRIPCB Lab app', 'A real run: five faults in four seconds'),
+      shot('hripcb-dashboard', 'HRIPCB Lab dashboard', 'All 179 team results in one place'),
+    ],
+    link: { url: 'https://github.com/chunjie0213-ai/HRIPCB-Preprocessing-Lab', label: 'See the code' },
   },
   {
     slug: 'tarumt-chatbot',
@@ -187,7 +192,7 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
       'When it is unsure, it asks you to rephrase.',
     ],
     stack: ['Python', 'TensorFlow', 'Tkinter'],
-    color: { field: '#ECEAE4', ink: '#17171A', accent: '#2F7D55' },
+    color: { field: '#F5F5F7', ink: '#1D1D1F', accent: '#2F7D55', tile: '#E8E8ED', light: true },
     cover: '/projects/chatbot-desktop-ui.webp',
     images: [
       shot('chatbot-desktop-ui', 'The chatbot window answering two campus questions', 'The desktop app', 1324, 900),
@@ -232,6 +237,7 @@ export const BOARD_FAULTS = [
   { cx: 91.15, cy: 63.71, w: 3.29, h: 3.98, score: 0.82 },
 ] as const;
 
+/** Same rule: web, then AI, then a console program */
 export const OTHER_PROJECTS: OtherProject[] = [
   {
     slug: 'truebites',
@@ -240,6 +246,14 @@ export const OTHER_PROJECTS: OtherProject[] = [
     stack: 'React, Whisper',
     image: '/projects/truebites-discovery.webp',
     url: 'https://github.com/chunjie0213-ai/TrueBites',
+  },
+  {
+    slug: 'homez-ecommerce',
+    title: 'HomeZ',
+    line: 'An appliance shop. I built accounts and login.',
+    stack: 'PHP, MySQL',
+    image: '/projects/homez-storefront.webp',
+    url: 'https://github.com/chunjie0213-ai/homez-ecommerce',
   },
   {
     slug: 'obesity-prediction',
@@ -257,14 +271,6 @@ export const OTHER_PROJECTS: OtherProject[] = [
     image: '/projects/library-cli-real.webp',
     url: 'https://github.com/chunjie0213-ai/TARUMT-Library-System',
   },
-  {
-    slug: 'homez-ecommerce',
-    title: 'HomeZ',
-    line: 'An appliance shop. I built accounts and login.',
-    stack: 'PHP, MySQL',
-    image: '/projects/homez-storefront.webp',
-    url: 'https://github.com/chunjie0213-ai/homez-ecommerce',
-  },
 ];
 
 export interface SkillGroup {
@@ -273,31 +279,32 @@ export interface SkillGroup {
   skills: { name: string; projects: string[] }[];
 }
 
+/** In the order a product is built. Inside a group, the most used skill comes first. */
 export const SKILL_GROUPS: SkillGroup[] = [
   {
     title: 'Web',
     skills: [
       { name: 'React', projects: ['mylawatan', 'ecosec-constructguard', 'truebites'] },
+      { name: 'Tailwind CSS', projects: ['mylawatan', 'ecosec-constructguard', 'truebites'] },
       { name: 'Next.js', projects: ['mylawatan'] },
       { name: 'TypeScript', projects: ['mylawatan'] },
-      { name: 'Tailwind CSS', projects: ['mylawatan', 'ecosec-constructguard', 'truebites'] },
     ],
+  },
+  {
+    title: 'Mobile',
+    skills: [{ name: 'Flutter', projects: ['mysumber'] }],
   },
   {
     title: 'Backend',
     skills: [
       { name: 'Supabase', projects: ['mylawatan', 'mysumber', 'truebites'] },
       { name: 'PostgreSQL', projects: ['mylawatan', 'mysumber', 'truebites'] },
-      { name: 'FastAPI', projects: ['ecosec-constructguard'] },
-      { name: 'Node.js', projects: ['truebites'] },
       { name: 'Stripe', projects: ['mylawatan', 'homez-ecommerce'] },
+      { name: 'Node.js', projects: ['truebites'] },
+      { name: 'FastAPI', projects: ['ecosec-constructguard'] },
       { name: 'PHP', projects: ['homez-ecommerce'] },
       { name: 'Java', projects: ['tarumt-library'] },
     ],
-  },
-  {
-    title: 'Mobile',
-    skills: [{ name: 'Flutter', projects: ['mysumber'] }],
   },
   {
     title: 'AI',

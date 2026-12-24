@@ -54,42 +54,46 @@ export function ContactSection() {
   return (
     <footer
       id="contact"
-      data-topbar-field="#151412"
-      data-topbar-ink="#F5F5F3"
+      data-topbar-field="#000000"
+      data-topbar-ink="#F5F5F7"
       data-topbar-theme="dark"
-      className="snap-section-start pb-safe page-edge-left page-edge-right relative z-20 bg-[#151412] flex flex-col pt-24 text-[#F5F5F3] lg:min-h-[100svh] lg:pt-28"
+      data-glass="dark"
+      className="snap-section-start pb-safe page-edge-left page-edge-right relative z-20 flex flex-col overflow-x-clip bg-black pt-24 text-[#F5F5F7] lg:min-h-[100svh] lg:pt-28"
     >
-      <div className="flex w-full flex-1 flex-col">
-        {/* Top architectural availability & local time strip */}
+
+      <div className="relative z-10 flex w-full flex-1 flex-col">
+        {/* 1. When I am free + local time */}
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
             <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#34D399]" />
-            <span className="text-[16px]">{PROFILE_CONFIG.internshipLine}</span>
+            <span className="text-[16px]">
+              {PROFILE_CONFIG.internshipLine.replace('Jun to Nov 2027.', 'Jun\u00A0to\u00A0Nov\u00A02027.')}
+            </span>
           </div>
-          <span className="text-[16px] text-[#C6C0B6] tabular-nums">
+          <span className="text-[16px] text-[#A1A1A6] tabular-nums">
             {klTime} in Kuala Lumpur
           </span>
         </div>
 
-        {/* Center hero email bookend */}
-        <div className="my-auto py-20">
-          <button
-            type="button"
-            onClick={handleCopy}
-            aria-label={copied ? 'Email address copied' : `Copy ${PROFILE_CONFIG.email}`}
-            className="group press-tactile flex max-w-full cursor-pointer flex-col items-start gap-4 text-left"
-          >
-            <span className="font-display link-draw-always break-all pb-1 text-[clamp(1.65rem,5.7vw,5.75rem)] leading-[1.06] font-light text-[#F5F5F3] sm:break-normal">
+        {/* 2. How to reach me: clickable email address + glass Copy button */}
+        <div className="my-auto py-16 lg:py-20">
+          <div className="flex flex-col items-start gap-5">
+            <a
+              href={`mailto:${PROFILE_CONFIG.email}`}
+              className="font-display link-draw-always press-tactile break-all pt-2.5 pb-2 lg:pt-0 lg:pb-1 text-[clamp(1.65rem,5.4vw,5.4rem)] leading-[1.06] font-light text-[#F5F5F7] sm:break-normal"
+            >
               {PROFILE_CONFIG.email}
-            </span>
+            </a>
 
-            <span
+            <button
+              type="button"
+              onClick={handleCopy}
+              aria-label={copied ? 'Email address copied' : `Copy ${PROFILE_CONFIG.email}`}
               aria-live="polite"
-              className="inline-flex min-h-[36px] items-center gap-2 rounded-full border px-4 py-1.5 text-[14px] font-medium transition-colors duration-200"
+              className="glass-control glass-dark press-tactile inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full px-5 text-[14px] font-medium transition-colors duration-200"
               style={{
-                borderColor: copied ? '#34D399' : 'rgba(245,241,234,0.22)',
-                backgroundColor: copied ? 'rgba(52,211,153,0.14)' : 'transparent',
-                color: copied ? '#6EE7B7' : '#F5F5F3',
+                borderColor: copied ? '#34D399' : undefined,
+                color: copied ? '#6EE7B7' : '#F5F5F7',
               }}
             >
               {copied ? (
@@ -109,53 +113,43 @@ export function ContactSection() {
                   <span>Copy email</span>
                 </span>
               )}
-            </span>
-          </button>
+            </button>
+          </div>
         </div>
 
-        {/* Links + back-to-top bar */}
-        <div className="flex flex-wrap items-center justify-between gap-6 border-t border-[#F5F5F3]/14 pt-6">
-          <nav aria-label="Contact links" className="flex flex-wrap items-center gap-x-7 gap-y-2">
-              <a
-                href={`mailto:${PROFILE_CONFIG.email}`}
-                className="group press-tactile inline-flex min-h-[44px] items-center gap-1.5 text-[16px] font-medium text-[#F5F5F3]"
-              >
-                <span className="link-draw pb-0.5">Email</span>
-                <ArrowUpRight
-                  className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                  aria-hidden="true"
-                />
-              </a>
-              <a
-                href={PROFILE_CONFIG.linkedinUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group press-tactile inline-flex min-h-[44px] items-center gap-1.5 text-[16px] font-medium text-[#F5F5F3]"
-              >
-                <span className="link-draw pb-0.5">LinkedIn</span>
-                <ArrowUpRight
-                  className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                  aria-hidden="true"
-                />
-              </a>
-              <a
-                href={PROFILE_CONFIG.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group press-tactile inline-flex min-h-[44px] items-center gap-1.5 text-[16px] font-medium text-[#F5F5F3]"
-              >
-                <span className="link-draw pb-0.5">GitHub</span>
-                <ArrowUpRight
-                  className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                  aria-hidden="true"
-                />
-              </a>
+        {/* 3. Where to read more: LinkedIn (HR), GitHub (engineers) + Back to top */}
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#F5F5F7]/14 pt-6">
+          <nav aria-label="Contact links" className="flex flex-wrap items-center gap-3">
+            <a
+              href={PROFILE_CONFIG.linkedinUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="glass-control glass-dark press-tactile group inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-5 text-[15px] font-medium text-[#F5F5F7]"
+            >
+              <span>LinkedIn</span>
+              <ArrowUpRight
+                className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                aria-hidden="true"
+              />
+            </a>
+            <a
+              href={PROFILE_CONFIG.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="glass-control glass-dark press-tactile group inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-5 text-[15px] font-medium text-[#F5F5F7]"
+            >
+              <span>GitHub</span>
+              <ArrowUpRight
+                className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                aria-hidden="true"
+              />
+            </a>
           </nav>
 
           <button
             type="button"
             onClick={() => glideTo(0, reducedMotion)}
-            className="group press-tactile inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-[#F5F5F3]/20 px-4 text-[14px] font-medium text-[#F5F5F3] transition-colors hover:border-[#F5F5F3] hover:bg-[#F5F5F3] hover:text-[#151412]"
+            className="glass-control glass-dark press-tactile group inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full px-5 text-[14px] font-medium text-[#F5F5F7]"
           >
             <span>Back to top</span>
             <ArrowUp
@@ -166,7 +160,7 @@ export function ContactSection() {
         </div>
 
         {/* Truthful mock-data disclosure */}
-        <p className="mt-8 text-[13px] leading-relaxed text-[#C6C0B6]">
+        <p className="mt-8 text-[13px] leading-relaxed text-[#A1A1A6]">
           {PROFILE_CONFIG.demoNote}
         </p>
       </div>

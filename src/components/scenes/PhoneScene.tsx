@@ -10,9 +10,14 @@ import type { FeaturedProject } from '../../data/portfolio.config';
 import { useMotionPreference } from '../../hooks/useReducedMotionPreference';
 import { SPRING_HEAVY, useTabVisible } from '../../lib/motion';
 import { Curtain } from '../Curtain';
+import { GlassSegmented } from '../GlassSegmented';
 import { SceneStage } from '../SceneStage';
 
-const SCREEN_LABELS = ['Home', 'Monthly use', 'Admin'];
+const SCREEN_SPEC = [
+  { file: 'mysumber-home.webp', label: 'Home' },
+  { file: 'mysumber-water-usage.webp', label: 'Monthly use' },
+  { file: 'mysumber-admin-home.webp', label: 'Admin' },
+];
 
 function restingAngleFor(index: number, total: number): number {
   if (total <= 1) return 0;
@@ -59,7 +64,13 @@ function PhoneInner({
   viewTransitionName,
   copyColumn,
 }: PhoneInnerProps) {
-  const screens = project.images;
+  const screens = SCREEN_SPEC.map((spec) => ({
+    ...spec,
+    image: project.images.find((img) => img.src.endsWith(spec.file)) ?? project.images[0],
+  }));
+  const homeIndex = 0;
+  const adminIndex = 2;
+
   const [activeIndex, setActiveIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
@@ -130,6 +141,15 @@ function PhoneInner({
     return () => window.clearInterval(id);
   }, [reducedMotion, paused, isInView, tabVisible, isHovered, isFocused, isDragging, screens.length, turnYaw]);
 
+  // Cause -> Effect: normal reading shows Home ("My Usage vs Selangor"); crossing into odd flips to Admin (anomaly queue)
+  const handleUsageStateChange = useCallback(
+    (isOdd: boolean) => {
+      setPaused(true);
+      turnToIndex(isOdd ? adminIndex : homeIndex);
+    },
+    [turnToIndex]
+  );
+
   const handlePhonePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     startRef.current = { x: e.clientX, y: e.clientY, locked: 'none', pointerId: e.pointerId };
   };
@@ -186,38 +206,31 @@ function PhoneInner({
   const currentScreen = screens[activeIndex] ?? screens[0];
 
   return (
-    <div
-      className="page-edge-left page-edge-right relative flex min-h-[100svh] w-full items-center pt-24 pb-10 lg:h-[100svh] lg:pt-20 lg:pb-8"
-    >
-      <div className="grid w-full grid-cols-1 items-center gap-6 sm:gap-10 lg:grid-cols-12 lg:gap-10">
-        {/* Left Editorial Copy + Signature Moment: Me vs State Comparator & Server AI Boundary */}
+    <div className="page-edge-left page-edge-right relative flex min-h-[100svh] w-full items-center pt-24 pb-10 lg:h-[100svh] lg:pt-22 lg:pb-8">
+      <div className="grid w-full grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
+        {/* Left column on shared baseline grid */}
         <div className="flex flex-col gap-7 lg:col-span-6 lg:gap-8">
           {copyColumn}
 
-          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="mySumber screens">
-            {screens.map((img, i) => (
-              <button
-                key={img.src}
-                type="button"
-                onClick={() => {
-                  setPaused(true);
-                  turnToIndex(i);
-                }}
-                aria-pressed={i === activeIndex}
-                className={`press-tactile min-h-[44px] cursor-pointer rounded-full border px-4 text-[15px] ${
-                  i === activeIndex
-                    ? 'border-[#CFFBF2] bg-[#CFFBF2] text-[#083B37]'
-                    : 'border-[#F1FFFC]/35 text-[#F1FFFC] hover:border-[#CFFBF2]'
-                }`}
-              >
-                {SCREEN_LABELS[i] ?? img.caption}
-              </button>
-            ))}
+          <div className="flex flex-wrap items-center gap-2.5">
+            <GlassSegmented
+              id="mysumber-screens"
+              label="mySumber screens"
+              options={screens.map((s) => s.label)}
+              activeIndex={activeIndex}
+              onChange={(i) => {
+                setPaused(true);
+                turnToIndex(i);
+              }}
+              dark={false}
+              activeTextColor="#1D1D1F"
+              inactiveTextColor="#1D1D1F"
+            />
             <button
               type="button"
               onClick={() => setPaused((p) => !p)}
               aria-label={paused ? 'Play phone screens' : 'Pause phone screens'}
-              className="press-tactile inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-[#F1FFFC] hover:bg-[#F1FFFC]/12"
+              className="glass-control press-tactile inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-[#1D1D1F]"
             >
               {paused ? (
                 <Play className="h-4 w-4 translate-x-[1px]" aria-hidden="true" />
@@ -227,7 +240,7 @@ function PhoneInner({
             </button>
           </div>
 
-          <UsageCheck />
+          <UsageCheck onStateChange={handleUsageStateChange} />
         </div>
 
         {/* Right 3D Sculpted Phone Stage */}
@@ -250,20 +263,20 @@ function PhoneInner({
               touchAction: 'pan-y',
               viewTransitionName,
             }}
-            className={`relative flex flex-col items-center justify-center rounded-3xl py-3 select-none focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-[#CFFBF2] ${
+            className={`relative flex flex-col items-center justify-center rounded-3xl py-3 select-none focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-[#0F766E] ${
               isDragging ? 'cursor-grabbing' : 'cursor-grab'
             }`}
           >
             <motion.div
-              initial={reducedMotion ? false : { opacity: 0, x: 40 }}
-              animate={hasArrived ? { opacity: 1, x: 0 } : { opacity: 0, x: 40 }}
+              initial={reducedMotion ? false : { x: 32 }}
+              animate={hasArrived ? { x: 0 } : { x: 32 }}
               transition={reducedMotion ? { duration: 0.14 } : SPRING_HEAVY}
               style={{
                 transformStyle: 'preserve-3d',
                 rotateY: totalYaw,
                 rotateX: totalTiltX,
               }}
-              className="relative w-[min(230px,32svh)] will-change-transform sm:w-[min(254px,30svh)] lg:w-[min(400px,35svh)]"
+              className="relative w-[min(230px,31svh)] will-change-transform sm:w-[min(254px,30svh)] lg:w-[min(360px,34svh)]"
             >
               {!reducedMotion &&
                 [1, 2, 3, 4, 5, 6].map((layer) => (
@@ -272,9 +285,9 @@ function PhoneInner({
                     aria-hidden="true"
                     style={{
                       transform: `translateZ(${-layer * 2.5}px)`,
-                      backgroundColor: layer === 6 ? '#051817' : layer === 1 ? '#1E4643' : '#12312F',
+                      backgroundColor: layer === 6 ? '#000000' : layer === 1 ? '#48484A' : '#2C2C2E',
                       borderColor:
-                        layer === 1 ? 'rgba(207,251,242,0.34)' : 'rgba(6,27,26,0.9)',
+                        layer === 1 ? 'rgba(255,255,255,0.38)' : 'rgba(0,0,0,0.9)',
                     }}
                     className="pointer-events-none absolute inset-0 rounded-[44px] border"
                   />
@@ -283,24 +296,24 @@ function PhoneInner({
               <div
                 aria-hidden="true"
                 style={{ transform: 'translateZ(-6px)' }}
-                className="pointer-events-none absolute top-28 -right-[3px] h-14 w-[3px] rounded-r bg-[#2B5E5A]"
+                className="pointer-events-none absolute top-28 -right-[3px] h-14 w-[3px] rounded-r bg-[#48484A]"
               />
               <div
                 aria-hidden="true"
                 style={{ transform: 'translateZ(-6px)' }}
-                className="pointer-events-none absolute top-24 -left-[3px] h-9 w-[3px] rounded-l bg-[#2B5E5A]"
+                className="pointer-events-none absolute top-24 -left-[3px] h-9 w-[3px] rounded-l bg-[#48484A]"
               />
               <div
                 aria-hidden="true"
                 style={{ transform: 'translateZ(-6px)' }}
-                className="pointer-events-none absolute top-36 -left-[3px] h-9 w-[3px] rounded-l bg-[#2B5E5A]"
+                className="pointer-events-none absolute top-36 -left-[3px] h-9 w-[3px] rounded-l bg-[#48484A]"
               />
 
-              <div className="relative overflow-hidden rounded-[44px] border-[2px] border-[#CFFBF2]/32 bg-[#0C1918] p-[11px]">
-                <div className="relative aspect-[900/1948] w-full overflow-hidden rounded-[34px] bg-[#0B2D2A]">
+              <div className="relative overflow-hidden rounded-[44px] border-[2px] border-white/25 bg-[#000000] p-[11px]">
+                <div className="relative aspect-[900/1948] w-full overflow-hidden rounded-[34px] bg-[#F2F2F7]">
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute top-2.5 left-1/2 z-20 h-[20px] w-[76px] -translate-x-1/2 rounded-full bg-[#091312]"
+                    className="pointer-events-none absolute top-2.5 left-1/2 z-20 h-[20px] w-[76px] -translate-x-1/2 rounded-full bg-[#000000]"
                   />
 
                   <Curtain
@@ -308,10 +321,10 @@ function PhoneInner({
                     className="h-full w-full"
                     render={(i) => (
                       <img
-                        src={screens[i].src}
-                        alt={screens[i].alt}
-                        width={screens[i].width}
-                        height={screens[i].height}
+                        src={screens[i].image.src}
+                        alt={screens[i].image.alt}
+                        width={screens[i].image.width}
+                        height={screens[i].image.height}
                         decoding="sync"
                         draggable={false}
                         className="pointer-events-none block h-full w-full object-cover"
@@ -327,14 +340,14 @@ function PhoneInner({
               style={{
                 x: reducedMotion ? 0 : shadowX,
                 background:
-                  'radial-gradient(ellipse at center, rgba(3, 27, 25, 0.56) 0%, rgba(3, 27, 25, 0.16) 52%, transparent 74%)',
+                  'radial-gradient(ellipse at center, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0.08) 52%, transparent 74%)',
               }}
               className="pointer-events-none mt-2.5 h-6 w-[min(196px,26svh)] sm:mt-3.5 sm:h-7 sm:w-[min(244px,28svh)]"
             />
           </div>
 
-          <p className="mt-2 text-[15px] text-[#F1FFFC]/92" aria-live="polite">
-            {currentScreen.caption}
+          <p className="mt-2 text-[15px] text-[#1D1D1F]/92" aria-live="polite">
+            {currentScreen.image.caption}
           </p>
         </div>
       </div>
@@ -343,28 +356,40 @@ function PhoneInner({
 }
 
 const STATE_LEVEL = 58;
+const ODD_THRESHOLD = 80;
 
-/** Drag your own usage past the state line and see it flagged. Made-up scale, no real numbers. */
-function UsageCheck() {
+/** Drag water use past the state line -> Home chart; past odd threshold -> Admin anomaly queue. */
+function UsageCheck({ onStateChange }: { onStateChange: (isOdd: boolean) => void }) {
   const [use, setUse] = useState(46);
-  const odd = use > 80;
+  const lastOddRef = useRef<boolean | null>(null);
+  const odd = use > ODD_THRESHOLD;
   const above = use > STATE_LEVEL;
+
+  const handleChange = (nextVal: number) => {
+    setUse(nextVal);
+    const nextOdd = nextVal > ODD_THRESHOLD;
+    if (lastOddRef.current === null || lastOddRef.current !== nextOdd) {
+      lastOddRef.current = nextOdd;
+      onStateChange(nextOdd);
+    }
+  };
+
   return (
-    <div className="mt-2 max-w-[440px]">
-      <label htmlFor="usage" className="text-[17px]">
+    <div className="glass-panel max-w-[460px] rounded-[22px] p-5">
+      <label htmlFor="usage" className="text-[16px] font-medium text-[#1D1D1F]">
         Drag your water use
       </label>
       <div className="relative mt-7">
         <span
           aria-hidden="true"
-          className="absolute -top-6 -translate-x-1/2 text-[14px] whitespace-nowrap text-[#F1FFFC]/85"
+          className="absolute -top-6 -translate-x-1/2 text-[13px] whitespace-nowrap text-[#1D1D1F]"
           style={{ left: `${STATE_LEVEL}%` }}
         >
           Your state
         </span>
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 z-10 h-11 w-[2px] -translate-x-1/2 bg-[#F1FFFC]"
+          className="pointer-events-none absolute top-0 z-10 h-11 w-[2px] -translate-x-1/2 bg-[#1D1D1F]"
           style={{ left: `${STATE_LEVEL}%` }}
         />
         <input
@@ -374,12 +399,12 @@ function UsageCheck() {
           max={100}
           value={use}
           aria-valuetext={odd ? 'Odd reading' : above ? 'Above your state' : 'Below your state'}
-          onChange={(e) => setUse(Number(e.target.value))}
+          onChange={(e) => handleChange(Number(e.target.value))}
           className="usage-slider"
-          style={{ '--fill': `${use}%`, '--tone': odd ? '#FFC629' : '#CFFBF2' } as React.CSSProperties}
+          style={{ '--fill': `${use}%`, '--tone': odd ? '#D9480F' : '#0F766E' } as React.CSSProperties}
         />
       </div>
-      <p className="mt-3 text-[16px] text-[#F1FFFC]" aria-live="polite">
+      <p className="mt-2.5 text-[15px] text-[#1D1D1F]" aria-live="polite">
         {odd
           ? 'Odd reading. The app flags this one.'
           : above

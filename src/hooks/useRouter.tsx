@@ -86,6 +86,29 @@ export function RouterProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('scroll', saveCurrentScroll);
   }, []);
 
+  // The address says #skills only while Skills is on screen, so a refresh or a shared link never lies
+  const dropHash = useCallback(() => {
+    if (!window.location.hash) return;
+    window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+    setHash('');
+  }, []);
+
+  useEffect(() => {
+    let timer = 0;
+    const onScroll = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        const target = document.getElementById(normalizeHash(window.location.hash));
+        if (target && Math.abs(target.getBoundingClientRect().top) > window.innerHeight / 2) dropHash();
+      }, 250);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, [dropHash]);
+
   // Warm image cache gently after initial paint
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -180,6 +203,7 @@ export function RouterProvider({ children }: { children: ReactNode }) {
           }
           scrollToHash(targetHash);
         } else {
+          dropHash();
           glideTo(0, reducedMotion);
         }
         return;
@@ -232,7 +256,7 @@ export function RouterProvider({ children }: { children: ReactNode }) {
         }
       }
     },
-    [pathname, reducedMotion, scrollToHash]
+    [pathname, reducedMotion, scrollToHash, dropHash]
   );
 
   return (

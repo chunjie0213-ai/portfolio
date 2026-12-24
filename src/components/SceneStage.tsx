@@ -9,7 +9,6 @@ import { MaskReveal } from './MotionPrimitives';
 interface SceneStageProps {
   project: FeaturedProject;
   index: number;
-  isLightField?: boolean;
   children: (args: {
     enterProgress: MotionValue<number>;
     isInView: boolean;
@@ -24,12 +23,12 @@ interface SceneStageProps {
 
 /**
  * Full-screen sticky stacking handover stage for each of the five featured scenes.
+ * - The flat page colour sits inside innerRef so frosted glass
+ *   surfaces always sit in the same backdrop root even while clip-path enters.
  * - Uses MotionValue + direct compositor DOM updates in rAF (zero React setState per frame).
- * - Plain non-sticky snap anchor sits before the sticky sheet so CSS scroll-snap settles accurately.
- * - Next scene arrives as a subtle architectural sheet (clip-path inset + radius) that opens
- *   smoothly to full bleed while the previous scene recedes calmly.
  */
-export function SceneStage({ project, index, isLightField = false, children }: SceneStageProps) {
+export function SceneStage({ project, index, children }: SceneStageProps) {
+  const isLightField = Boolean(project.color.light);
   const { reducedMotion } = useMotionPreference();
   const { navigate, activeTransitionSlug } = useRouter();
 
@@ -160,7 +159,9 @@ export function SceneStage({ project, index, isLightField = false, children }: S
   const titleElement = (
     <MaskReveal active={hasArrived} delay={0.05}>
       <h2
-        className="font-display w-fit text-[clamp(2.6rem,min(4.35vw,8.6svh),5.4rem)] leading-[1.08] font-light "
+        className={`font-display w-fit text-[clamp(2.35rem,min(3.8vw,7.6svh),4.9rem)] leading-[1.08] font-light ${
+          project.slug === 'tarumt-chatbot' ? 'min-[1280px]:whitespace-nowrap' : ''
+        }`}
         style={{
           color: project.color.ink,
           viewTransitionName: titleTransitionName,
@@ -173,19 +174,18 @@ export function SceneStage({ project, index, isLightField = false, children }: S
 
   const lookCloserLink = (
     <MaskReveal active={hasArrived} delay={0.2}>
-        <a
-          href={`/work/${project.slug}`}
-          onClick={handleLookCloser}
-          className="group press-tactile inline-flex min-h-[44px] w-fit items-center gap-2 text-[16px] font-medium sm:text-[17px]"
-          style={{ color: isLightField ? project.color.ink : project.color.accent }}
-        >
-          <span className="link-draw-always pb-0.5">Look closer</span>
-          <ArrowUpRight
-            className="h-4 w-4 transition-transform duration-250 ease-out group-hover:translate-x-1 group-hover:-translate-y-1"
-            aria-hidden="true"
-          />
-        </a>
-
+      <a
+        href={`/work/${project.slug}`}
+        onClick={handleLookCloser}
+        className="group press-tactile inline-flex min-h-[44px] w-fit items-center gap-2 text-[16px] font-medium sm:text-[17px]"
+        style={{ color: project.color.accent }}
+      >
+        <span className="link-draw-always pb-0.5">Look closer</span>
+        <ArrowUpRight
+          className="h-4 w-4 transition-transform duration-250 ease-out group-hover:translate-x-1 group-hover:-translate-y-1"
+          aria-hidden="true"
+        />
+      </a>
     </MaskReveal>
   );
 
@@ -194,13 +194,13 @@ export function SceneStage({ project, index, isLightField = false, children }: S
       {titleElement}
       <MaskReveal active={hasArrived} delay={0.13}>
         <p
-          className="max-w-[34ch] text-[17px] leading-[1.48] sm:text-[20px] xl:text-[22px]"
+          className="max-w-[34ch] text-[17px] leading-[1.48] sm:text-[19px] xl:text-[21px]"
           style={{ color: project.color.ink }}
         >
           {project.line}
         </p>
       </MaskReveal>
-      <div className="pt-1">{lookCloserLink}</div>
+      <div className="pt-0.5">{lookCloserLink}</div>
     </div>
   );
 
@@ -219,6 +219,8 @@ export function SceneStage({ project, index, isLightField = false, children }: S
         data-topbar-field={project.color.field}
         data-topbar-ink={project.color.ink}
         data-topbar-theme={isLightField ? 'light' : 'dark'}
+        data-field={project.color.field}
+        data-glass={isLightField ? 'light' : 'dark'}
         aria-label={project.title}
         className={reducedMotion ? 'relative w-full' : 'relative w-full lg:sticky lg:top-0'}
         style={{
@@ -235,16 +237,19 @@ export function SceneStage({ project, index, isLightField = false, children }: S
             contain: 'layout paint',
           }}
         >
-          {children({
-            enterProgress,
-            isInView: isInView && !isCovered,
-            hasArrived,
-            viewTransitionName: visualTransitionName,
-            onLookCloser: handleLookCloser,
-            copyColumn,
-            lookCloserLink,
-            titleElement,
-          })}
+
+          <div className="relative z-10">
+            {children({
+              enterProgress,
+              isInView: isInView && !isCovered,
+              hasArrived,
+              viewTransitionName: visualTransitionName,
+              onLookCloser: handleLookCloser,
+              copyColumn,
+              lookCloserLink,
+              titleElement,
+            })}
+          </div>
 
           <div
             ref={scrimRef}

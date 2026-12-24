@@ -12,6 +12,11 @@ interface TopBarProps {
   tone: TopBarTone;
 }
 
+/**
+ * Constant floating Apple-glass navigation on every screen:
+ * same height, padding, radius, and horizontal position everywhere, never flipping
+ * between bare text and a pill. Left & right pill edges sit cleanly on the page margin.
+ */
 export function TopBar({ tone }: TopBarProps) {
   const { pathname, navigate } = useRouter();
 
@@ -35,64 +40,55 @@ export function TopBar({ tone }: TopBarProps) {
     navigate('/', { hash: 'contact' });
   };
 
-  const useSplitPill = Boolean(tone.transparent);
+  const glassToneClass = tone.isDark ? 'glass-dark text-[#F5F5F7]' : 'text-[#1D1D1F]';
 
   return (
-    <header
-      className="pointer-events-none fixed inset-x-0 top-0 z-50 transition-colors duration-300 ease-out"
-      style={{
-        color: tone.ink,
-        background: tone.transparent
-          ? 'transparent'
-          : `linear-gradient(to bottom, ${tone.field} 0%, ${tone.field}E8 58%, ${tone.field}00 100%)`,
-      }}
-    >
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-50">
       <nav
         aria-label="Primary"
-        className="page-edge-left page-edge-right flex h-16 w-full items-center justify-between lg:h-[72px]"
+        className="page-edge-left page-edge-right flex h-16 w-full items-center justify-between lg:h-[76px]"
       >
-          <a
-            href="/"
-            onClick={handleHome}
-            className="font-display pointer-events-auto press-tactile link-draw inline-flex min-h-[44px] items-center whitespace-nowrap text-[14px] font-semibold tracking-[-0.02em] sm:text-[15px]"
-          >
-            {PROFILE_CONFIG.name}
-          </a>
+        <a
+          href="/"
+          onClick={handleHome}
+          className={`glass-bar press-tactile pointer-events-auto inline-flex h-[52px] items-center rounded-full px-4 max-[359px]:px-3 font-display whitespace-nowrap text-[14px] font-semibold tracking-[-0.02em] transition-colors duration-300 sm:px-5 sm:text-[15px] lg:h-11 ${glassToneClass}`}
+        >
+          {PROFILE_CONFIG.name}
+        </a>
 
         <div
-          className={`pointer-events-auto flex items-center gap-1 sm:gap-2 ${
-            useSplitPill
-              ? 'rounded-full border border-[#151412]/10 bg-[#F5F5F3]/92 px-2 py-0.5 text-[#151412] shadow-[0_8px_24px_-16px_rgba(21,20,18,0.35)] backdrop-blur-md sm:px-3'
-              : 'gap-2 sm:gap-6'
-          }`}
+          className={`glass-bar pointer-events-auto flex h-[52px] items-center gap-0.5 rounded-full p-1 max-[359px]:gap-0 transition-colors duration-300 sm:gap-1 sm:px-1.5 lg:h-11 ${glassToneClass}`}
         >
-            <a
-              href="/#skills"
-              onClick={handleSkills}
-              className="press-tactile link-draw inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2 text-[14px] font-medium lg:min-h-[38px] sm:px-2.5 sm:text-[14px]"
-            >
-              Skills
-            </a>
-            <a
-              href="/about"
-              onClick={handleAbout}
-              aria-current={pathname === '/about' ? 'page' : undefined}
-              className="press-tactile link-draw inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2 text-[14px] font-medium lg:min-h-[38px] sm:px-2.5 sm:text-[14px]"
-              style={{
-                textDecorationLine: pathname === '/about' ? 'underline' : 'none',
-                textUnderlineOffset: '6px',
-                textDecorationThickness: '1.5px',
-              }}
-            >
-              About
-            </a>
-            <a
-              href="/#contact"
-              onClick={handleContact}
-              className="press-tactile link-draw inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2 text-[14px] font-medium lg:min-h-[38px] sm:px-2.5 sm:text-[14px]"
-            >
-              Contact
-            </a>
+          <a
+            href="/#skills"
+            onClick={handleSkills}
+            className="press-tactile inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full px-2.5 max-[359px]:px-1 text-[14px] font-medium transition-colors duration-200 hover:bg-current/8 lg:min-h-[34px] sm:px-3.5"
+          >
+            Skills
+          </a>
+          <a
+            href="/about"
+            onClick={handleAbout}
+            aria-current={pathname === '/about' ? 'page' : undefined}
+            className="press-tactile inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full px-2.5 max-[359px]:px-1 text-[14px] font-medium transition-colors duration-200 hover:bg-current/8 lg:min-h-[34px] sm:px-3.5"
+            style={{
+              backgroundColor:
+                pathname === '/about'
+                  ? tone.isDark
+                    ? 'rgba(255,255,255,0.16)'
+                    : 'rgba(29,29,31,0.08)'
+                  : undefined,
+            }}
+          >
+            About
+          </a>
+          <a
+            href="/#contact"
+            onClick={handleContact}
+            className="press-tactile inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full px-2.5 max-[359px]:px-1 text-[14px] font-medium transition-colors duration-200 hover:bg-current/8 lg:min-h-[34px] sm:px-3.5"
+          >
+            Contact
+          </a>
         </div>
       </nav>
     </header>

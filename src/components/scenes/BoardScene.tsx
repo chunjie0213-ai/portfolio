@@ -59,7 +59,7 @@ export function BoardInspector({
 }: BoardInspectorProps) {
   const { reducedMotion } = useMotionPreference();
 
-  const rawScan = useMotionValue<number>(reducedMotion ? 100 : initialScan);
+  const rawScan = useMotionValue<number>(reducedMotion && !huntMode ? 100 : initialScan);
   const smoothScan = useSpring(rawScan, SPRING_FOLLOW);
 
   const inspectedClip = useTransform(
@@ -74,7 +74,7 @@ export function BoardInspector({
 
   const [coverBox, setCoverBox] = useState<CoverBox | null>(null);
   const [revealedFlags, setRevealedFlags] = useState<boolean[]>(() =>
-    BOARD_FAULTS.map((f) => (reducedMotion ? true : f.cx <= initialScan))
+    BOARD_FAULTS.map((f) => (reducedMotion && !huntMode ? true : f.cx <= initialScan))
   );
   const [pulseCount, setPulseCount] = useState<number[]>(() => BOARD_FAULTS.map(() => 0));
   const [missPings, setMissPings] = useState<MissPing[]>([]);
@@ -84,7 +84,7 @@ export function BoardInspector({
   const sweepAnimRef = useRef<{ stop: () => void } | null>(null);
   const hasSweptRef = useRef(false);
   const prevFlagsRef = useRef<boolean[]>(
-    BOARD_FAULTS.map((f) => (reducedMotion ? true : f.cx <= initialScan))
+    BOARD_FAULTS.map((f) => (reducedMotion && !huntMode ? true : f.cx <= initialScan))
   );
   const pointerTouchRef = useRef<{ x: number; y: number; moved: boolean } | null>(null);
   const missIdRef = useRef(1);
@@ -93,6 +93,7 @@ export function BoardInspector({
     if (reducedMotion) {
       rawScan.jump(100);
       smoothScan.jump(100);
+      prevFlagsRef.current = BOARD_FAULTS.map(() => true);
       setRevealedFlags(BOARD_FAULTS.map(() => true));
       return;
     }
@@ -110,7 +111,7 @@ export function BoardInspector({
 
   // Enter hunt mode: park beam at 0 and clear scan boxes so visitor hunts on the raw board
   useEffect(() => {
-    if (huntMode && !reducedMotion) {
+    if (huntMode) {
       sweepAnimRef.current?.stop();
       rawScan.jump(0);
       smoothScan.jump(0);
@@ -118,17 +119,18 @@ export function BoardInspector({
       setRevealedFlags(BOARD_FAULTS.map(() => false));
       setMissPings([]);
     }
-  }, [huntMode, reducedMotion, rawScan, smoothScan]);
+  }, [huntMode, rawScan, smoothScan]);
 
-  // Triggered when user clicks "Show me"
+  // Triggered when user clicks "Show me" or 6s idle timer fires
   useEffect(() => {
     if (revealSignal > 0) {
       runFullSweep();
     }
   }, [revealSignal, runFullSweep]);
 
-  // Automatic 2.3s sweep once when scene arrives in view (unless in hunt mode)
+  // On WorkPage (where huntMode is false and autoSweepActive is true), sweep automatically once
   useEffect(() => {
+    if (huntMode) return;
     if (reducedMotion) {
       sweepAnimRef.current?.stop();
       rawScan.jump(100);
@@ -137,7 +139,7 @@ export function BoardInspector({
       return;
     }
 
-    if (autoSweepActive && !huntMode && !hasSweptRef.current) {
+    if (autoSweepActive && !hasSweptRef.current) {
       hasSweptRef.current = true;
       const timer = window.setTimeout(() => {
         runFullSweep();
@@ -361,7 +363,7 @@ export function BoardInspector({
         pointerTouchRef.current = null;
       }}
       style={{ touchAction: 'pan-y' }}
-      className={`relative select-none overflow-hidden bg-[#04230F] ${
+      className={`relative select-none overflow-hidden bg-[#000000] ${
         huntMode ? 'cursor-crosshair' : 'cursor-ew-resize'
       } ${className}`}
     >
@@ -451,12 +453,12 @@ export function BoardInspector({
                       : { opacity: 0, scale: reducedMotion ? 1 : 1.32 }
                   }
                   transition={reducedMotion ? { duration: 0.12 } : SPRING_TACTILE}
-                  className="relative h-full w-full border-2 border-[#19F59B] bg-[#19F59B]/18 shadow-[0_0_0_1px_rgba(4,35,15,0.85)]"
+                  className="relative h-full w-full border-2 border-[#19F59B] bg-[#19F59B]/18 shadow-[0_0_0_1px_rgba(0,0,0,0.85)]"
                 >
-                  <span className="absolute -top-[3px] -left-[3px] h-2 w-2 border-t-2 border-l-2 border-[#E9FFF0]" />
-                  <span className="absolute -top-[3px] -right-[3px] h-2 w-2 border-t-2 border-r-2 border-[#E9FFF0]" />
-                  <span className="absolute -bottom-[3px] -left-[3px] h-2 w-2 border-b-2 border-l-2 border-[#E9FFF0]" />
-                  <span className="absolute -bottom-[3px] -right-[3px] h-2 w-2 border-b-2 border-r-2 border-[#E9FFF0]" />
+                  <span className="absolute -top-[3px] -left-[3px] h-2 w-2 border-t-2 border-l-2 border-[#F5F5F7]" />
+                  <span className="absolute -top-[3px] -right-[3px] h-2 w-2 border-t-2 border-r-2 border-[#F5F5F7]" />
+                  <span className="absolute -bottom-[3px] -left-[3px] h-2 w-2 border-b-2 border-l-2 border-[#F5F5F7]" />
+                  <span className="absolute -bottom-[3px] -right-[3px] h-2 w-2 border-b-2 border-r-2 border-[#F5F5F7]" />
 
                   {pulseCount[i] > 0 && !reducedMotion && (
                     <span
@@ -466,7 +468,7 @@ export function BoardInspector({
                   )}
 
                   <span
-                    className={`tabular-nums absolute left-1/2 -translate-x-1/2 whitespace-nowrap bg-[#19F59B] px-1.5 py-0.5 text-[11px] leading-none font-bold text-[#04230F] shadow-[0_4px_12px_rgba(4,35,15,0.6)] sm:text-[12px] ${
+                    className={`tabular-nums absolute left-1/2 -translate-x-1/2 whitespace-nowrap bg-[#19F59B] px-1.5 py-0.5 text-[11px] leading-none font-bold text-[#000000] shadow-[0_4px_12px_rgba(0,0,0,0.6)] sm:text-[12px] ${
                       placeBelow ? 'top-[calc(100%+6px)]' : 'bottom-[calc(100%+6px)]'
                     }`}
                   >
@@ -478,7 +480,7 @@ export function BoardInspector({
           })}
         </div>
 
-        {/* Optical Divider Beam (hidden cleanly while visitor is hunting faults) */}
+        {/* Optical Divider Beam (shown after scan runs) */}
         {!huntMode && (
           <motion.div
             style={{ left: beamLeft }}
@@ -496,7 +498,7 @@ export function BoardInspector({
               />
             )}
 
-            <div className="pointer-events-none relative mx-auto h-full w-[2px] bg-[#19F59B] shadow-[0_0_0_1px_rgba(4,35,15,0.55)]" />
+            <div className="pointer-events-none relative mx-auto h-full w-[2px] bg-[#19F59B] shadow-[0_0_0_1px_rgba(0,0,0,0.55)]" />
 
             <div
               ref={sliderRef}
@@ -509,7 +511,8 @@ export function BoardInspector({
               aria-valuenow={reducedMotion ? 100 : initialScan}
               aria-valuetext={`${revealedFlags.filter(Boolean).length} of ${BOARD_FAULTS.length} faults revealed`}
               onKeyDown={handleSliderKeyDown}
-              className="press-tactile absolute top-[79%] left-1/2 flex h-[52px] w-[52px] -translate-x-1/2 -translate-y-1/2 cursor-ew-resize items-center justify-center rounded-full border-2 border-[#19F59B] bg-[#04230F]/94 text-[#E9FFF0] shadow-[0_12px_28px_rgba(0,0,0,0.55)] transition-transform duration-150 ease-out hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E9FFF0]"
+              style={{ border: '2px solid #19F59B', backgroundColor: 'rgba(0,0,0,0.62)' }}
+              className="glass-control glass-dark press-tactile absolute top-[79%] left-1/2 flex h-[52px] w-[52px] -translate-x-1/2 -translate-y-1/2 cursor-ew-resize items-center justify-center rounded-full text-[#F5F5F7] transition-transform duration-150 ease-out hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F5F5F7]"
             >
               <MoveHorizontal className="h-5 w-5 text-[#19F59B]" aria-hidden="true" />
             </div>
@@ -520,25 +523,75 @@ export function BoardInspector({
   );
 }
 
+/**
+ * Question before answer:
+ * - Starts raw with no boxes, clickable immediately so the visitor can try finding the 5 faults.
+ * - "Show me" runs the YOLOv8 scan immediately.
+ * - If untouched for ~6 seconds while in view (and reduced motion is off), the scan runs by itself.
+ * - After scanning, "Let me try" resets back to raw for another go.
+ */
 export function BoardScene({ project, index }: { project: FeaturedProject; index: number }) {
   const { reducedMotion } = useMotionPreference();
-  const [huntMode, setHuntMode] = useState(false);
+
+  return (
+    <SceneStage project={project} index={index}>
+      {({ isInView, viewTransitionName, copyColumn }) => (
+        <BoardInner
+          isInView={isInView}
+          reducedMotion={reducedMotion}
+          viewTransitionName={viewTransitionName}
+          copyColumn={copyColumn}
+        />
+      )}
+    </SceneStage>
+  );
+}
+
+function BoardInner({
+  isInView,
+  reducedMotion,
+  viewTransitionName,
+  copyColumn,
+}: {
+  isInView: boolean;
+  reducedMotion: boolean;
+  viewTransitionName?: string;
+  copyColumn: React.ReactNode;
+}) {
+  // Question before answer: starts raw (huntMode = true)
+  const [huntMode, setHuntMode] = useState(true);
+  const [touched, setTouched] = useState(false);
   const [foundFlags, setFoundFlags] = useState<boolean[]>(() => BOARD_FAULTS.map(() => false));
-  const [huntFeedback, setHuntFeedback] = useState<string>('Click where the copper looks wrong.');
+  const [huntFeedback, setHuntFeedback] = useState<string>(
+    'Five faults on this board. Can you find them without the AI?'
+  );
   const [revealSignal, setRevealSignal] = useState(0);
 
+  // If nobody touches it for ~6 seconds while in view, run the scan automatically (not under reduced motion)
+  useEffect(() => {
+    if (reducedMotion || !isInView || !huntMode || touched) return;
+    const id = window.setTimeout(() => {
+      setHuntMode(false);
+      setRevealSignal((n) => n + 1);
+    }, 6000);
+    return () => window.clearTimeout(id);
+  }, [reducedMotion, isInView, huntMode, touched]);
+
   const startHunt = () => {
+    setTouched(true);
     setHuntMode(true);
     setFoundFlags(BOARD_FAULTS.map(() => false));
     setHuntFeedback('Click where the copper looks wrong.');
   };
 
   const revealAll = () => {
+    setTouched(true);
     setHuntMode(false);
     setRevealSignal((n) => n + 1);
   };
 
   const handleSpotFault = (idx: number) => {
+    setTouched(true);
     setFoundFlags((prev) => {
       if (prev[idx]) return prev;
       const next = prev.map((v, i) => (i === idx ? true : v));
@@ -553,92 +606,84 @@ export function BoardScene({ project, index }: { project: FeaturedProject; index
   };
 
   const handleMiss = () => {
+    setTouched(true);
     setHuntFeedback('Not there. Look for extra or broken copper.');
   };
 
   return (
-    <SceneStage project={project} index={index}>
-      {({ hasArrived, viewTransitionName, copyColumn }) => (
-        <div className="relative flex min-h-[100svh] w-full flex-col justify-between overflow-x-clip bg-[#04230F]">
-          {/* Desktop full-bleed optical PCB inspector */}
-          <div
-            className="hidden lg:block lg:absolute lg:inset-0"
-            style={{ viewTransitionName }}
-          >
-            <BoardInspector
-              mode="cover"
-              autoSweepActive={hasArrived}
-              huntMode={huntMode}
-              foundFlags={foundFlags}
-              onSpotFault={handleSpotFault}
-              onMissSpot={handleMiss}
-              revealSignal={revealSignal}
-              className="h-full w-full"
-            />
-          </div>
+    <div className="relative flex min-h-[100svh] w-full flex-col justify-between overflow-x-clip bg-[#000000]">
+      {/* Desktop full-bleed optical PCB inspector */}
+      <div className="hidden lg:block lg:absolute lg:inset-0" style={{ viewTransitionName }}>
+        <BoardInspector
+          mode="cover"
+          autoSweepActive={false}
+          huntMode={huntMode}
+          foundFlags={foundFlags}
+          onSpotFault={handleSpotFault}
+          onMissSpot={handleMiss}
+          revealSignal={revealSignal}
+          className="h-full w-full"
+        />
+      </div>
 
-          {/* Top scrim on desktop so headline + HUD sit cleanly above fault band */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none hidden lg:block lg:absolute lg:inset-x-0 lg:top-0 lg:z-10 lg:h-[52%]"
-            style={{
-              background:
-                'linear-gradient(180deg, #04230F 0%, rgba(4,35,15,0.96) 60%, rgba(4,35,15,0) 100%)',
-            }}
-          />
+      {/* Top scrim on desktop so headline + floating glass card read cleanly above the fault band */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none hidden lg:block lg:absolute lg:inset-x-0 lg:top-0 lg:z-10 lg:h-[50%]"
+        style={{
+          background:
+            'linear-gradient(180deg, rgba(0,0,0,0.96) 0%, rgba(0,0,0,0.88) 58%, rgba(0,0,0,0) 100%)',
+        }}
+      />
 
-          {/* Editorial Copy + Signature Moment HUD ("Spot faults yourself" challenge) */}
-          <div className="page-edge-left page-edge-right pointer-events-none relative z-20 flex w-full flex-col justify-between gap-5 pt-22 pb-5 lg:flex-row lg:items-start lg:pt-24">
-            <div className="pointer-events-auto max-w-[760px]">{copyColumn}</div>
+      {/* Top row: Copy aligned to left page margin, floating glass challenge HUD aligned to right page margin */}
+      <div className="page-edge-left page-edge-right pointer-events-none relative z-20 flex w-full flex-col justify-between gap-6 pt-24 pb-5 lg:flex-row lg:items-start lg:pt-24">
+        <div className="pointer-events-auto max-w-[680px]">{copyColumn}</div>
 
-            {!reducedMotion && (
-              <div className="pointer-events-auto flex w-full max-w-[390px] flex-col gap-2.5 rounded-2xl border border-[#19F59B]/28 bg-[#031B0C]/92 p-3.5 text-[#E9FFF0] shadow-[0_24px_50px_-24px_rgba(0,0,0,0.75)] backdrop-blur-md">
-                                <p className="text-[17px] leading-snug text-[#E9FFF0]" aria-live="polite">
-                  {huntMode
-                    ? huntFeedback
-                    : 'Five faults on this board. Can you find them without the AI?'}
-                </p>
+        <div className="glass-panel glass-dark pointer-events-auto flex w-full max-w-[390px] flex-col gap-3 rounded-[22px] p-4 text-[#F5F5F7]">
+          <p className="text-[16px] leading-snug text-[#F5F5F7]" aria-live="polite">
+            {huntMode
+              ? huntFeedback
+              : 'Five faults found. Drag the bar or try spotting them yourself.'}
+          </p>
 
-                <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                  {!huntMode ? (
-                    <button
-                      type="button"
-                      onClick={startHunt}
-                      className="press-tactile inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full bg-[#19F59B] px-4 py-1.5 text-[13px] font-semibold text-[#04230F] transition-colors hover:bg-[#52FBB4] lg:min-h-[34px]"
-                    >
-                      <Crosshair className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Let me try</span>
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={revealAll}
-                      className="press-tactile inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full bg-[#19F59B] px-4 py-1.5 text-[13px] font-semibold text-[#04230F] transition-colors hover:bg-[#52FBB4] lg:min-h-[34px]"
-                    >
-                      <ScanLine className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Show me</span>
-                    </button>
-                  )}
-                </div>
-              </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {huntMode ? (
+              <button
+                type="button"
+                onClick={revealAll}
+                className="press-tactile inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full bg-[#19F59B] px-4 py-1.5 text-[14px] font-semibold text-[#000000] transition-colors hover:bg-[#52FBB4] lg:min-h-[38px]"
+              >
+                <ScanLine className="h-4 w-4" aria-hidden="true" />
+                <span>Show me</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={startHunt}
+                className="press-tactile inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full bg-[#19F59B] px-4 py-1.5 text-[14px] font-semibold text-[#000000] transition-colors hover:bg-[#52FBB4] lg:min-h-[38px]"
+              >
+                <Crosshair className="h-4 w-4" aria-hidden="true" />
+                <span>Let me try</span>
+              </button>
             )}
           </div>
-
-          {/* Mobile & Tablet (<1024px): full-width 16:10 board */}
-          <div className="relative z-10 my-auto w-full px-0 pb-12 lg:hidden">
-            <BoardInspector
-              mode="contain-band"
-              autoSweepActive={hasArrived}
-              huntMode={huntMode}
-              foundFlags={foundFlags}
-              onSpotFault={handleSpotFault}
-              onMissSpot={handleMiss}
-              revealSignal={revealSignal}
-              className="aspect-[16/10] w-full"
-            />
-          </div>
         </div>
-      )}
-    </SceneStage>
+      </div>
+
+      {/* Mobile & Tablet (<1024px): full-width 16:10 board */}
+      <div className="relative z-10 my-auto w-full px-0 pb-12 lg:hidden">
+        <BoardInspector
+          mode="contain-band"
+          autoSweepActive={false}
+          huntMode={huntMode}
+          foundFlags={foundFlags}
+          onSpotFault={handleSpotFault}
+          onMissSpot={handleMiss}
+          revealSignal={revealSignal}
+          className="aspect-[16/10] w-full"
+        />
+      </div>
+    </div>
   );
 }
