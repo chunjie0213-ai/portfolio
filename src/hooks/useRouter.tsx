@@ -3,19 +3,30 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
+import { flushSync } from 'react-dom';
+import { FEATURED_PROJECTS, OTHER_PROJECTS } from '../data/portfolio.config';
+import { useMotionPreference } from './useReducedMotionPreference';
+
+interface NavigateOptions {
+  hash?: string;
+  viewTransitionSlug?: string;
+}
 
 interface RouterContextValue {
   pathname: string;
-  isTransitioning: boolean;
-  navigate: (to: string, options?: { hash?: string }) => void;
+  hash: string;
+  activeTransitionSlug: string | null;
+  navigate: (to: string, options?: NavigateOptions) => void;
 }
 
 const RouterContext = createContext<RouterContextValue>({
   pathname: '/',
-  isTransitioning: false,
+  hash: '',
+  activeTransitionSlug: null,
   navigate: () => {},
 });
 
@@ -25,89 +36,202 @@ function normalizePath(path: string): string {
   return clean;
 }
 
-const PREFETCH_IMAGES = [
-  '/projects/mylawatan-landing.webp',
-  '/projects/mylawatan-events-live.webp',
-  '/projects/mylawatan-vendor-overview.webp',
-  '/projects/mylawatan-vendor-scanner.webp',
-  '/projects/hripcb-pcb-raw.webp',
-  '/projects/hripcb-streamlit.webp',
-  '/projects/mysumber-customer.webp',
-  '/projects/mysumber-usage.webp',
-  '/projects/mysumber-admin.webp',
-  '/projects/mysumber-inventory.webp',
-  '/projects/constructguard-dashboard.webp',
-  '/projects/constructguard-view2.webp',
-  '/projects/truebites-discovery.webp',
-  '/projects/truebites-map.webp',
-  '/projects/truebites-admin.webp',
-  '/projects/chatbot-desktop-ui.webp',
-  '/projects/obesity-lumina-ui.webp',
-  '/projects/obesity-results-live.webp',
-  '/projects/library-cli-real.webp',
-  '/projects/library-borrows-real.webp',
-  '/projects/homez-storefront.webp',
-  '/projects/homez-home.webp',
-];
+function normalizeHash(rawHash: string): string {
+  return rawHash.replace(/^#/, '');
+}
 
-/**
- * Clean client-side router synchronized with AnimatePresence exit-before-scroll-reset:
- * - Never calls synchronous `window.scrollTo(0, 0)` before exiting transitions settle
- * - Prefetches active real project screenshots on idle mount for zero-flicker navigation
- */
-export function RouterProvider({
-  children,
-  onAfterRouteChange,
-}: {
-  children: ReactNode;
-  onAfterRouteChange?: (hash?: string) => void;
-}) {
+let keyCounter = 1;
+function makeScrollKey(): string {
+  return `k_${Date.now()}_${keyCounter++}`;
+}
+
+export function RouterProvider({ children }: { children: ReactNode }) {
+  const { reducedMotion } = useMotionPreference();
+
   const [pathname, setPathname] = useState<string>(() =>
     typeof window !== 'undefined' ? normalizePath(window.location.pathname) : '/'
   );
+  const [hash, setHash] = useState<string>(() =>
+    typeof window !== 'undefined' ? normalizeHash(window.location.hash) : ''
+  );
+  const [activeTransitionSlug, setActiveTransitionSlug] = useState<string | null>(null);
 
+  const scrollPositionsRef = useRef<Map<string, number>>(new Map());
+  const currentKeyRef = useRef<string>('');
+
+  // Initialize manual scroll restoration and initial history state key
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+    const existingKey = window.history.state?.scrollKey as string | undefined;
+    const key = existingKey || makeScrollKey();
+    currentKeyRef.current = key;
+    if (!existingKey) {
+      window.history.replaceState({ ...(window.history.state || {}), scrollKey: key }, '', window.location.href);
+    }
+
+    const saveCurrentScroll = () => {
+      if (currentKeyRef.current) {
+        scrollPositionsRef.current.set(currentKeyRef.current, window.scrollY);
+      }
+    };
+
+    window.addEventListener('scroll', saveCurrentScroll, { passive: true });
+    return () => window.removeEventListener('scroll', saveCurrentScroll);
+  }, []);
+
+  // Warm image cache gently after initial paint
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      PREFETCH_IMAGES.forEach((src) => {
+      const urls = new Set<string>(['/projects/hripcb-pcb-raw.webp']);
+      FEATURED_PROJECTS.forEach((p) => {
+        urls.add(p.cover);
+        p.images.forEach((img) => urls.add(img.src));
+      });
+      OTHER_PROJECTS.forEach((p) => urls.add(p.image));
+      urls.forEach((src) => {
         const img = new window.Image();
         img.decoding = 'async';
         img.src = src;
       });
-    }, 300);
+    }, 500);
     return () => window.clearTimeout(timer);
   }, []);
 
+  const restoreScrollTo = useCallback((y: number) => {
+    window.requestAnimationFrame(() => {
+      window.scrollTo({ top: y, left: 0, behavior: 'auto' });
+      window.requestAnimationFrame(() => {
+        window.scrollTo({ top: y, left: 0, behavior: 'auto' });
+      });
+    });
+  }, []);
+
+  const scrollToHash = useCallback(
+    (targetHash: string, instant = false) => {
+      window.requestAnimationFrame(() => {
+        const el = document.getElementById(targetHash);
+        if (el) {
+          el.scrollIntoView({
+            behavior: instant || reducedMotion ? 'auto' : 'smooth',
+            block: 'start',
+          });
+        }
+      });
+    },
+    [reducedMotion]
+  );
+
+  // Browser back / forward handler with exact scroll restoration
   useEffect(() => {
-    const onPopState = () => {
-      setPathname(normalizePath(window.location.pathname));
-      onAfterRouteChange?.(window.location.hash.replace(/^#/, '') || undefined);
+    const onPopState = (event: PopStateEvent) => {
+      // Save scroll of the page we're leaving before updating key
+      if (currentKeyRef.current) {
+        scrollPositionsRef.current.set(currentKeyRef.current, window.scrollY);
+      }
+
+      const nextPath = normalizePath(window.location.pathname);
+      const nextHash = normalizeHash(window.location.hash);
+      const nextKey = (event.state?.scrollKey as string | undefined) || makeScrollKey();
+      currentKeyRef.current = nextKey;
+
+      const savedY = scrollPositionsRef.current.get(nextKey);
+
+      setPathname(nextPath);
+      setHash(nextHash);
+
+      if (savedY !== undefined) {
+        restoreScrollTo(savedY);
+      } else if (nextHash) {
+        scrollToHash(nextHash, true);
+      } else {
+        restoreScrollTo(0);
+      }
     };
+
     window.addEventListener('popstate', onPopState);
-    return () => {
-      window.removeEventListener('popstate', onPopState);
-    };
-  }, [onAfterRouteChange]);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [restoreScrollTo, scrollToHash]);
 
   const navigate = useCallback(
-    (to: string, options?: { hash?: string }) => {
+    (to: string, options?: NavigateOptions) => {
       const targetPath = normalizePath(to);
-      const targetHash = options?.hash;
+      const targetHash = options?.hash ? normalizeHash(options.hash) : '';
 
+      // Same-route navigation
       if (targetPath === pathname) {
-        onAfterRouteChange?.(targetHash);
+        if (targetHash) {
+          const nextUrl = `${targetPath}#${targetHash}`;
+          if (window.location.hash !== `#${targetHash}`) {
+            if (currentKeyRef.current) {
+              scrollPositionsRef.current.set(currentKeyRef.current, window.scrollY);
+            }
+            const nextKey = makeScrollKey();
+            currentKeyRef.current = nextKey;
+            window.history.pushState({ scrollKey: nextKey }, '', nextUrl);
+            setHash(targetHash);
+          }
+          scrollToHash(targetHash);
+        } else {
+          window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+        }
         return;
       }
 
+      // Save leaving page's scroll position
+      if (currentKeyRef.current) {
+        scrollPositionsRef.current.set(currentKeyRef.current, window.scrollY);
+      }
+
+      const nextKey = makeScrollKey();
       const fullUrl = targetHash ? `${targetPath}#${targetHash}` : targetPath;
-      window.history.pushState({}, '', fullUrl);
-      setPathname(targetPath);
-      window.requestAnimationFrame(() => onAfterRouteChange?.(targetHash));
+      window.history.pushState({ scrollKey: nextKey }, '', fullUrl);
+      currentKeyRef.current = nextKey;
+
+      const commitUpdate = () => {
+        setPathname(targetPath);
+        setHash(targetHash);
+        if (!targetHash) {
+          window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+        }
+      };
+
+      const slug = options?.viewTransitionSlug ?? null;
+      const canUseViewTransition =
+        !reducedMotion &&
+        typeof document !== 'undefined' &&
+        typeof document.startViewTransition === 'function';
+
+      if (canUseViewTransition && slug) {
+        // Assign the dynamic view-transition-name on the source element BEFORE snapshot
+        flushSync(() => {
+          setActiveTransitionSlug(slug);
+        });
+        const transition = document.startViewTransition(() => {
+          flushSync(() => {
+            commitUpdate();
+          });
+        });
+        transition.finished.finally(() => {
+          setActiveTransitionSlug(null);
+          if (targetHash) {
+            scrollToHash(targetHash, true);
+          }
+        });
+      } else {
+        commitUpdate();
+        if (targetHash) {
+          scrollToHash(targetHash, true);
+        }
+      }
     },
-    [pathname, onAfterRouteChange]
+    [pathname, reducedMotion, scrollToHash]
   );
 
   return (
-    <RouterContext.Provider value={{ pathname, isTransitioning: false, navigate }}>
+    <RouterContext.Provider value={{ pathname, hash, activeTransitionSlug, navigate }}>
       {children}
     </RouterContext.Provider>
   );

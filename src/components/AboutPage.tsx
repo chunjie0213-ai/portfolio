@@ -1,112 +1,96 @@
-import {
-  PROFILE_CONFIG,
-  RECOGNITION_ITEMS,
-} from '../data/portfolio.config';
-import { ContactActionHub } from './ContactActionHub';
-import { SpotlightCapabilities } from './SpotlightCapabilities';
+import { useEffect, useRef } from 'react';
+import { ArrowUpRight } from 'lucide-react';
+import { PROFILE_CONFIG, RECOGNITION_ITEMS } from '../data/portfolio.config';
 
-/**
- * About, Recognition & Capabilities (/about):
- * - Above the fold: Personal Background + Contact Hub + Verified Recognition
- * - Below: Interactive 3D Engineering Stack Deck
- */
 export function AboutPage() {
+  const headingRef = useRef<HTMLHeadingElement | null>(null);
+
+  useEffect(() => {
+    const id = window.requestAnimationFrame(() => {
+      headingRef.current?.focus({ preventScroll: true });
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, []);
+
   return (
-    <div id="about-top" className="min-h-[88svh] bg-transparent pt-24 pb-20 md:pt-32 md:pb-32">
-      <div className="mx-auto w-full max-w-[1280px] px-5 md:px-10">
-        {/* Above-the-Fold 12-Column Split: Personal Background (Left 7 cols) + Recognition & Education (Right 5 cols) */}
-        <section
-          aria-label="Personal Background and Recognition"
-          className="grid grid-cols-1 items-start gap-10 pb-14 lg:grid-cols-12 md:pb-20"
-        >
-          {/* Left 7 Cols: Personal Background */}
-          <div className="lg:col-span-7">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-2xl border border-white/10 bg-white/[0.03] px-3.5 py-1.5 font-mono-meta text-[12px] text-[#D1D5DB] sm:rounded-full sm:py-1">
-              <span className="h-2 w-2 rounded-full bg-[#FF5500]" aria-hidden="true" />
-              <span>{PROFILE_CONFIG.locationLabel} · {PROFILE_CONFIG.internshipDuration}</span>
-            </div>
+    <main
+      data-topbar-field="#F6F3EE"
+      data-topbar-ink="#161513"
+      data-topbar-theme="light"
+      data-topbar-transparent="true"
+      className="flex min-h-[100svh] flex-col justify-between bg-[#F6F3EE] px-5 pt-20 pb-8 text-[#161513] sm:px-8 sm:pt-24 lg:px-12"
+      style={{ paddingBottom: 'max(2rem, env(safe-area-inset-bottom))' }}
+    >
+      <div className="mx-auto my-auto flex w-full max-w-[1120px] flex-col gap-9 py-2 lg:gap-11">
+        <div className="max-w-[820px]">
+          <h1
+            ref={headingRef}
+            tabIndex={-1}
+            className="font-display text-[clamp(1.75rem,3.6vw,3rem)] leading-[1.13] font-semibold tracking-[-0.03em] text-[#161513] focus:outline-none"
+          >
+            {PROFILE_CONFIG.bio}
+          </h1>
+          <p className="mt-4 text-[16px] text-[#57534E] sm:text-[17px]">
+            {PROFILE_CONFIG.internshipLine}
+          </p>
+        </div>
 
-            <h1 className="font-display text-[clamp(2.5rem,4.8vw,3.75rem)] font-semibold leading-[1.06] tracking-[-0.025em] text-[#F3F4F6]">
-              About &amp; Recognition
-            </h1>
+        <ul className="border-t border-[#161513]/14">
+          {RECOGNITION_ITEMS.map((item) => (
+            <li
+              key={item.title}
+              className="grid grid-cols-1 gap-1 border-b border-[#161513]/14 py-4 sm:grid-cols-12 sm:items-baseline sm:gap-6 sm:py-5"
+            >
+              <span className="tabular-nums text-[15px] text-[#57534E] sm:col-span-3">
+                {item.year}
+              </span>
+              <span className="font-display text-[18px] font-semibold tracking-[-0.015em] text-[#161513] sm:col-span-5 sm:text-[20px]">
+                {item.title}
+              </span>
+              <span className="text-[15px] text-[#57534E] sm:col-span-4 sm:text-right">
+                {item.note}
+              </span>
+            </li>
+          ))}
+        </ul>
 
-            <p className="mt-5 text-[17px] leading-[1.72] text-[#D1D5DB] md:text-[19px]">
-              {PROFILE_CONFIG.aboutBio}
-            </p>
-
-            <div className="mt-7 grid grid-cols-2 gap-3.5 sm:grid-cols-3">
-              <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
-                <div className="font-mono-meta text-[12px] text-[#9CA3AF]">
-                  COMPETITION
-                </div>
-                <div className="mt-1 font-display text-[17px] font-semibold tracking-[-0.005em] text-[#F3F4F6]">
-                  Campus Champion
-                </div>
-                <div className="mt-0.5 text-[13px] text-[#D1D5DB]">
-                  Top Coders Malaysia 2026
-                </div>
-              </div>
-
-              <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
-                <div className="font-mono-meta text-[12px] text-[#9CA3AF]">
-                  HACKATHON
-                </div>
-                <div className="mt-1 font-display text-[17px] font-semibold tracking-[-0.005em] text-[#F3F4F6]">
-                  HILTI Track
-                </div>
-                <div className="mt-0.5 text-[13px] text-[#D1D5DB]">
-                  ImagineHack 2026
-                </div>
-              </div>
-
-              <div className="col-span-2 rounded-xl border border-white/10 bg-white/[0.03] p-4 sm:col-span-1">
-                <div className="font-mono-meta text-[12px] text-[#9CA3AF]">
-                  AVAILABILITY
-                </div>
-                <div className="mt-1 font-display text-[17px] font-semibold tracking-[-0.005em] text-[#FF5500]">
-                  {PROFILE_CONFIG.internshipWindowShort}
-                </div>
-                <div className="mt-0.5 text-[13px] text-[#D1D5DB]">
-                  5-Month SWE / AI Intern
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-8 border-t border-white/10 pt-6">
-              <div className="mb-3 font-mono-meta text-[12px] font-semibold tracking-wider text-[#9CA3AF] uppercase">
-                Direct Contact &amp; Profiles
-              </div>
-              <ContactActionHub compact />
-            </div>
-          </div>
-
-          {/* Right 5 Cols: Verified Recognition & Education Ledger */}
-          <div className="rounded-2xl border border-white/12 bg-[#0E1118] p-6 lg:col-span-5">
-            <div className="font-mono-meta text-[12px] font-semibold tracking-wider text-[#FF5500] uppercase">
-              Honors &amp; Academic Foundation
-            </div>
-
-            <div className="mt-4 divide-y divide-white/10">
-              {RECOGNITION_ITEMS.map((item) => (
-                <div key={item.title} className="py-4 first:pt-1 last:pb-1">
-                  <div className="font-mono-meta text-[12px] font-semibold text-[#FF5500] tabular-nums">
-                    {item.year}
-                  </div>
-                  <h2 className="mt-1 font-display text-[17px] font-semibold leading-snug tracking-[-0.005em] text-[#F3F4F6]">
-                    {item.title}
-                  </h2>
-                  <p className="mt-1 text-[14px] leading-[1.55] text-[#D1D5DB]">
-                    {item.organization}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
+        <nav aria-label="Contact links" className="flex flex-wrap items-center gap-x-8 gap-y-2">
+          <a
+            href={`mailto:${PROFILE_CONFIG.email}`}
+            className="group inline-flex min-h-[44px] items-center gap-1.5 text-[16px] font-medium text-[#161513] transition-opacity duration-200 hover:opacity-65 sm:text-[17px]"
+          >
+            <span>{PROFILE_CONFIG.email}</span>
+            <ArrowUpRight
+              className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              aria-hidden="true"
+            />
+          </a>
+          <a
+            href={PROFILE_CONFIG.linkedinUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group inline-flex min-h-[44px] items-center gap-1.5 text-[16px] font-medium text-[#161513] transition-opacity duration-200 hover:opacity-65 sm:text-[17px]"
+          >
+            <span>LinkedIn</span>
+            <ArrowUpRight
+              className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              aria-hidden="true"
+            />
+          </a>
+          <a
+            href={PROFILE_CONFIG.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group inline-flex min-h-[44px] items-center gap-1.5 text-[16px] font-medium text-[#161513] transition-opacity duration-200 hover:opacity-65 sm:text-[17px]"
+          >
+            <span>GitHub</span>
+            <ArrowUpRight
+              className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              aria-hidden="true"
+            />
+          </a>
+        </nav>
       </div>
-
-      {/* 2. Interactive 3D Engineering Stack Deck */}
-      <SpotlightCapabilities showHeading />
-    </div>
+    </main>
   );
 }
