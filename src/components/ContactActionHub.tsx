@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, Copy, Mail, Phone } from 'lucide-react';
+import { Check, Copy, Mail } from 'lucide-react';
 import { PROFILE_CONFIG } from '../data/portfolio.config';
 import { useMotionPreference } from '../hooks/useReducedMotionPreference';
 import {
@@ -41,14 +41,13 @@ interface SplitActionPillProps {
   tooltip: string;
   copyValue: string;
   copyAriaLabel: string;
-  icon: 'mail' | 'phone';
   compact?: boolean;
   className?: string;
 }
 
 /**
  * Split Action Pill (Section 1):
- * - Left zone: direct action (`mailto:` or `tel:`) with frosted tooltip & animated icon
+ * - Left zone: direct action (`mailto:`) with frosted tooltip & animated icon
  * - Right standalone copy zone: copies to clipboard and spring-morphs Copy -> Check
  * - Obsidian frosted glass surface with 1px top highlight & cursor-tracking glare (mouse-only)
  */
@@ -58,7 +57,6 @@ function SplitActionPill({
   tooltip,
   copyValue,
   copyAriaLabel,
-  icon,
   compact = false,
   className = '',
 }: SplitActionPillProps) {
@@ -88,7 +86,6 @@ function SplitActionPill({
     window.setTimeout(() => setCopied(false), 2000);
   };
 
-  const IconComp = icon === 'mail' ? Mail : Phone;
   const heightCls = compact ? 'min-h-[46px]' : 'min-h-[48px]';
   const leftPadCls = compact
     ? 'min-h-[44px] px-3 sm:px-4 py-2 text-[13.5px]'
@@ -139,7 +136,7 @@ function SplitActionPill({
         onBlur={() => setPrimaryHovered(false)}
         className={`relative z-10 inline-flex min-w-0 flex-1 items-center gap-2 rounded-l-xl font-medium text-[#F3F4F6] transition-colors hover:text-white focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] sm:gap-2.5 ${leftPadCls}`}
       >
-        <IconComp
+        <Mail
           className={`h-4 w-4 shrink-0 stroke-[1.85] transition-transform duration-200 ${
             primaryHovered
               ? 'scale-110 -rotate-6 text-[#FF5500]'
@@ -221,7 +218,6 @@ interface ContactActionHubProps {
  * Unified Pro Contact Hub (Section 1):
  * Renders the unified Contact Hub across Footer & /about with:
  * - Email Split Action Pill (`mailto:` + standalone Copy)
- * - Phone Split Action Pill (`+60 14-388 2368` `tel:` + standalone Copy)
  * - LinkedIn & GitHub Tactile Buttons with brand marks & kinetic `↗`
  */
 export function ContactActionHub({
@@ -233,23 +229,11 @@ export function ContactActionHub({
   return (
     <div className={`grid grid-cols-1 gap-3 sm:flex sm:flex-wrap sm:items-center sm:gap-3.5 ${className}`}>
       <SplitActionPill
-        icon="mail"
         label={PROFILE_CONFIG.email}
         href={`mailto:${PROFILE_CONFIG.email}`}
         tooltip="Open in Mail"
         copyValue={PROFILE_CONFIG.email}
         copyAriaLabel="Copy email address"
-        compact={compact}
-        className="w-full sm:w-auto"
-      />
-
-      <SplitActionPill
-        icon="phone"
-        label={PROFILE_CONFIG.phoneDisplay}
-        href={PROFILE_CONFIG.phoneHref}
-        tooltip="Call Phone"
-        copyValue={PROFILE_CONFIG.phoneCopyValue}
-        copyAriaLabel="Copy phone number"
         compact={compact}
         className="w-full sm:w-auto"
       />

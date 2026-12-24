@@ -1,6 +1,6 @@
 {
   "mylawatan": {
-    "repo": "TanZhengYang0912/MyWisata-Malaysia-Tourism-Portal",
+    "repo": "private",
     "isSolo": false,
     "mode": "github-api",
     "contributors": [
@@ -163,7 +163,7 @@
     "contributors": [
       {
         "login": "chunjie0213-ai",
-        "role": "ML Modeling & Streamlit App",
+        "role": "Decision Tree Model",
         "isOwner": true,
         "avatarUrl": "https://avatars.githubusercontent.com/u/244511456?v=4",
         "htmlUrl": "https://github.com/chunjie0213-ai"

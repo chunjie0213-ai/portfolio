@@ -207,8 +207,7 @@ test('PROFILE_CONFIG removes Resume links and declares complete Contact Hub & Ju
   );
   assert.equal(/mid-may|may to nov|may - nov/i.test(configSource), false, 'Stale May internship dates found in portfolio.config.ts');
   assert.equal(/qa automation/i.test(configSource), false, 'QA Automation should be removed from targetRoles');
-  assert.ok(configSource.includes("phoneDisplay: '+60 14-388 2368'"), 'Missing formatted phoneDisplay');
-  assert.ok(configSource.includes("phoneHref: 'tel:+60143882368'"), 'Missing tel: phoneHref');
+  assert.equal(/phone(Display|Href)|tel:|\+60/.test(configSource), false, 'The phone number must not be published');
   assert.ok(
     configSource.includes("linkedinUrl: 'https://www.linkedin.com/in/tanchunjie-profile'"),
     'Missing LinkedIn URL'
@@ -278,7 +277,8 @@ test('claims with no support in the project code stay out of the portfolio', () 
     /zero double-redemption/i,
     /detects and throttles/i,
     /live cloud waste telemetry/i,
-    /github\.com\/chunjie0213-ai\/MyWisata/,
+    /MyWisata/,
+    /National Grand Finals/,
   ];
   for (const pattern of unsupported) {
     assert.equal(pattern.test(configSource), false, `Unsupported claim found: ${pattern}`);

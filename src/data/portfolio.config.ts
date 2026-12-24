@@ -91,7 +91,8 @@ export interface ProjectRecord {
   demoVideoPath?: string;
   /** Curated real media slides rendered in the unified Case Study <ProjectMediaSlider /> */
   slides: ProjectMediaSlide[];
-  repoUrl: string;
+  /** Omitted when the source is not public */
+  repoUrl?: string;
   liveUrl?: string;
   sandboxUrl?: string;
   caseStudy: ProjectCaseStudy;
@@ -161,9 +162,6 @@ export const PROFILE_CONFIG = {
   timezone: 'Asia/Kuala_Lumpur',
   gmtLabel: 'GMT+8',
   email: 'chunjie0213@gmail.com',
-  phoneDisplay: '+60 14-388 2368',
-  phoneHref: 'tel:+60143882368',
-  phoneCopyValue: '+60 14-388 2368',
   githubUrl: 'https://github.com/chunjie0213-ai',
   githubHandle: 'chunjie0213-ai',
   linkedinUrl: 'https://www.linkedin.com/in/tanchunjie-profile',
@@ -171,7 +169,7 @@ export const PROFILE_CONFIG = {
 
 export const PORTFOLIO_OVERRIDES: PortfolioOverrides = {
   pinnedOrder: [
-    'MyWisata-Malaysia-Tourism-Portal',
+    'MYLawatan',
     'HRIPCB-Preprocessing-Lab',
     'mySumber',
     'EcoSec-ConstructGuard',
@@ -225,9 +223,16 @@ export function getPrimaryExternalAction(project: ProjectRecord): ClassifiedActi
   };
 }
 
+/** Public source when there is one, otherwise the live site */
+export function getProjectLink(project: ProjectRecord): { url: string; isSource: boolean } {
+  return project.repoUrl
+    ? { url: project.repoUrl, isSource: true }
+    : { url: project.liveUrl ?? `/work/${project.slug}`, isSource: false };
+}
+
 const DISCOVERED_PROJECTS: ProjectRecord[] = [
   {
-    repoName: 'MyWisata-Malaysia-Tourism-Portal',
+    repoName: 'MYLawatan',
     slug: 'mylawatan',
     title: 'MYLawatan',
     shortLine: 'Malaysia tourism portal for places, vendor orders and pop-up events. Team final-year project, in development.',
@@ -265,7 +270,7 @@ const DISCOVERED_PROJECTS: ProjectRecord[] = [
         caption: 'Redemption Desk · QR & Code 128 Scanning with Demo Data',
       },
     ],
-    repoUrl: 'https://github.com/TanZhengYang0912/MyWisata-Malaysia-Tourism-Portal',
+    liveUrl: 'https://mylawatan.my',
     caseStudy: {
       overview:
         'Multi-role Malaysia tourism discovery, pre-order, and pop-up event platform built on Next.js App Router, Supabase (PostgreSQL + RLS), and Stripe.',
@@ -675,8 +680,8 @@ const DISCOVERED_PROJECTS: ProjectRecord[] = [
     tier: 2,
     year: '2026',
     domain: 'Applied Machine Learning',
-    role: 'ML Modeling & Streamlit App',
-    highlightMetric: '87.23% RF · 86.52% LightGBM',
+    role: 'Decision Tree Model',
+    highlightMetric: 'My Decision Tree: 73.52%',
     formFactor: 'ml-predictor',
     ambientGlow: 'rgba(109, 179, 63, 0.24)',
     primaryStack: ['Python', 'Random Forest', 'LightGBM', 'scikit-learn', 'Streamlit'],
@@ -704,10 +709,10 @@ const DISCOVERED_PROJECTS: ProjectRecord[] = [
       challenge:
         'Obesity level is normally calculated from height and weight, so keeping them as inputs would give the answer away.',
       metricAnchor: {
-        value: 87.23,
+        value: 73.52,
         decimals: 2,
-        suffix: '% RF',
-        label: 'Random Forest accuracy on 423 held-out records across 7 classes',
+        suffix: '%',
+        label: 'My Decision Tree on 423 held-out records. The team’s best model, Random Forest, reached 87.23%',
       },
       architecturePoints: [
         {
@@ -732,7 +737,7 @@ const DISCOVERED_PROJECTS: ProjectRecord[] = [
       ],
       tradeoffs:
         'Leaving out height and weight lowers accuracy but makes the task meaningful. All four models score much higher on training data, so they overfit to some degree.',
-      ownership: 'Feature leakage audit, model serialization, and Lumina Health Streamlit interface (4-member team).',
+      ownership: 'I built the Decision Tree model. Teammates built the other models and the rest of the project (4-member team).',
     },
   },
   {
@@ -939,7 +944,7 @@ export const RECOGNITION_ITEMS: RecognitionItem[] = [
   {
     year: '2026',
     title: 'Top Coders Malaysia 2026 · TAR UMT Campus Champion',
-    organization: '1st Place Campus Programming Champion · Advancing to National Grand Finals',
+    organization: 'First place on campus. Took part in the national finals.',
   },
   {
     year: '2026',

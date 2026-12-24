@@ -523,18 +523,20 @@ export function CaseStudyPage({ project, nextProject }: CaseStudyPageProps) {
               </div>
             )}
 
-            <TactileButton
-              href={project.repoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              variant="secondary"
-              size="lg"
-              className="w-full sm:w-auto"
-            >
-              <KineticCodeIcon className="h-4 w-4" />
-              <span>View Source on GitHub</span>
-              <KineticArrowUpRight className="h-4 w-4" />
-            </TactileButton>
+            {project.repoUrl && (
+              <TactileButton
+                href={project.repoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                variant="secondary"
+                size="lg"
+                className="w-full sm:w-auto"
+              >
+                <KineticCodeIcon className="h-4 w-4" />
+                <span>View Source on GitHub</span>
+                <KineticArrowUpRight className="h-4 w-4" />
+              </TactileButton>
+            )}
           </div>
         </header>
 

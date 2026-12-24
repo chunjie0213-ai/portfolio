@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import type { ProjectRecord } from '../data/portfolio.config';
+import { getProjectLink } from '../data/portfolio.config';
 import { useMotionPreference } from '../hooks/useReducedMotionPreference';
 import { useRouter } from '../hooks/useRouter';
 import { ProjectMediaFrame } from './ProjectMediaFrame';
@@ -118,16 +119,16 @@ export function SelectedWorks({ projects, totalCount }: SelectedWorksProps) {
 
                     <div className="grid w-full grid-cols-2 gap-2.5 sm:contents">
                       <TactileButton
-                        href={project.repoUrl}
+                        href={getProjectLink(project).url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        ariaLabel={`${project.title} GitHub repository`}
+                        ariaLabel={`${project.title} ${getProjectLink(project).isSource ? 'GitHub repository' : 'live site'}`}
                         variant="secondary"
                         size="sm"
                         className="w-full font-mono-meta sm:w-auto"
                       >
                         <KineticCodeIcon className="h-3.5 w-3.5" />
-                        <span>Source</span>
+                        <span>{getProjectLink(project).isSource ? 'Source' : 'Live Site'}</span>
                       </TactileButton>
 
                       <TactileButton
