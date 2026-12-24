@@ -114,6 +114,18 @@
   }
 }
 
+/* Phones and tablets: every control is at least 44px, including where sm:/md: utilities shrink it */
+@media (max-width: 1023px) {
+  button,
+  input,
+  [role='button'],
+  a[class*='flex'],
+  a[class*='block'] {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
 /* Global subtle film grain overlay (opacity: 0.025) */
 .film-grain {
   position: fixed;

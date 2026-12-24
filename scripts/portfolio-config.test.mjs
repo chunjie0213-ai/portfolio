@@ -255,15 +255,35 @@ test('all 4 local Lottie JSON domain animations exist and parse cleanly', () => 
   }
 });
 
-test('obesity-level-prediction metrics match verified source app.py values (RF 87.23%, LightGBM 86.52%, XGBoost 84.16%)', () => {
+test('obesity-level-prediction reports the source accuracy table and names the scikit-learn model correctly', () => {
   const obStart = configSource.indexOf("slug: 'obesity-prediction'");
   const libStart = configSource.indexOf("slug: 'tarumt-library'");
   const obBlock = configSource.slice(obStart, libStart);
-  assert.ok(obBlock.includes('XGBoost'), 'Expected XGBoost in obesity-prediction case study');
+  assert.ok(obBlock.includes('Gradient Boosting 84.16%'), 'Expected Gradient Boosting 84.16% in obesity-prediction');
   assert.ok(obBlock.includes('86.52%'), 'Expected verified LightGBM 86.52% in obesity-prediction');
-  assert.ok(obBlock.includes('84.16%'), 'Expected verified XGBoost 84.16% in obesity-prediction');
   assert.equal(obBlock.includes('85.34%'), false, 'Stale 85.34% figure still present in obesity-prediction');
-  assert.equal(obBlock.includes('Gradient Boosting'), false, 'Stale Gradient Boosting name still present in obesity-prediction');
+  assert.equal(
+    /primaryStack:[^\n]*XGBoost/.test(obBlock),
+    false,
+    'The project uses scikit-learn GradientBoostingClassifier, not the XGBoost library'
+  );
+});
+
+test('claims with no support in the project code stay out of the portfolio', () => {
+  const unsupported = [
+    /PostGIS/,
+    /Framer Motion/,
+    /sub-\d+ms|~\d+ms/,
+    /zero java\.util/i,
+    /zero double-redemption/i,
+    /detects and throttles/i,
+    /live cloud waste telemetry/i,
+    /github\.com\/chunjie0213-ai\/MyWisata/,
+  ];
+  for (const pattern of unsupported) {
+    assert.equal(pattern.test(configSource), false, `Unsupported claim found: ${pattern}`);
+  }
+  assert.ok(/simulated/i.test(configSource), 'ConstructGuard must be described as simulated');
 });
 
 test('mobile hardening: viewport-fit=cover, safe-area-inset-bottom, and webkit-playsinline are declared', () => {

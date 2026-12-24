@@ -184,7 +184,7 @@ function AnimatedBeamPipeline({
                 : 'border-white/[0.09] bg-[#0D1017] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] hover:border-white/20';
 
             const pillAppearance = isActive
-              ? 'bg-[#FF5500] text-white shadow-[0_0_14px_rgba(255,85,0,0.75)]'
+              ? 'bg-[#FF5500] text-[#090A0D] shadow-[0_0_14px_rgba(255,85,0,0.75)]'
               : isPassed
                 ? 'bg-[#FF5500]/15 text-[#FF8A4C]'
                 : 'bg-white/[0.06] text-[#9CA3AF]';
@@ -273,7 +273,7 @@ function AnimatedBeamPipeline({
                 <span
                   className={`relative z-10 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border font-mono-meta text-[12px] font-bold transition-colors duration-300 ${
                     isActive
-                      ? 'border-[#FF5500] bg-[#FF5500] text-white shadow-[0_0_16px_rgba(255,85,0,0.7)]'
+                      ? 'border-[#FF5500] bg-[#FF5500] text-[#090A0D] shadow-[0_0_16px_rgba(255,85,0,0.7)]'
                       : isPassed
                         ? 'border-[#FF5500]/45 bg-[#121620] text-[#FF8A4C]'
                         : 'border-white/14 bg-[#0D1017] text-[#9CA3AF]'
@@ -669,7 +669,7 @@ export function CaseStudyPage({ project, nextProject }: CaseStudyPageProps) {
                 02 · Execution Pipeline
               </div>
               <h2 className="mt-2 font-display text-[24px] font-semibold tracking-[-0.01em] text-[#F3F4F6]">
-                Live Data &amp; Control Flow
+                Data &amp; Control Flow
               </h2>
               <p className="mt-1.5 text-[15px] text-[#9CA3AF]">
                 {isTouchDevice
