@@ -37,6 +37,10 @@ export function WorkPage({ project }: WorkPageProps) {
 
   const isPortraitGallery = project.scene === 'phone';
 
+  // The picture at the top is not shown a second time below
+  const heroImage = project.video?.poster ?? project.cover;
+  const gallery = project.images.filter((image) => image.src !== heroImage);
+
   return (
     <main
       data-topbar-field={project.color.field}
@@ -192,17 +196,20 @@ export function WorkPage({ project }: WorkPageProps) {
             </div>
           </div>
 
-          <ul className="flex flex-col gap-5 lg:col-span-7">
+          {/* The list is observed, not the items: a fully clipped item never counts as in view */}
+          <motion.ul
+            initial={reducedMotion ? false : 'hidden'}
+            whileInView="shown"
+            viewport={{ once: true, amount: 0.2 }}
+            className="flex flex-col gap-5 lg:col-span-7"
+          >
             {project.facts.map((fact, idx) => (
               <motion.li
                 key={fact}
-                initial={
-                  reducedMotion
-                    ? false
-                    : { clipPath: 'inset(0% 100% 0% 0%)', opacity: 0.25 }
-                }
-                whileInView={{ clipPath: 'inset(0% 0% 0% 0%)', opacity: 1 }}
-                viewport={{ once: true, amount: 0.3 }}
+                variants={{
+                  hidden: { clipPath: 'inset(0% 100% 0% 0%)', opacity: 0.25 },
+                  shown: { clipPath: 'inset(0% 0% 0% 0%)', opacity: 1 },
+                }}
                 transition={{
                   duration: reducedMotion ? 0 : 0.62,
                   delay: reducedMotion ? 0 : idx * 0.08,
@@ -219,65 +226,67 @@ export function WorkPage({ project }: WorkPageProps) {
                 <span>{fact}</span>
               </motion.li>
             ))}
-          </ul>
+          </motion.ul>
         </section>
 
         {/* Big images revealing cleanly once with slight scale settle + pointer reaction */}
-        <section aria-label="Project screenshots" className="mt-16 lg:mt-24">
-          <div
-            className={
-              isPortraitGallery
-                ? 'grid grid-cols-1 gap-10 sm:grid-cols-2 lg:gap-12'
-                : 'flex flex-col gap-12 lg:gap-16'
-            }
-          >
-            {project.images.map((image) => (
-              <motion.figure
-                key={image.src}
-                initial={
-                  reducedMotion
-                    ? false
-                    : { scale: 0.96, opacity: 0.01 }
-                }
-                whileInView={{ scale: 1, opacity: 1 }}
-                viewport={{ once: true, amount: 0.16 }}
-                transition={{
-                  duration: reducedMotion ? 0 : 0.68,
-                  ease: EASE_OUT,
-                }}
-                className="flex flex-col gap-3.5"
-              >
-                <ReactiveFrame maxTilt={isPortraitGallery ? 3.5 : 2}>
-                  <div
-                    className={`overflow-hidden border ${
-                      isPortraitGallery
-                        ? 'mx-auto w-full max-w-[360px] rounded-[28px]'
-                        : 'rounded-2xl'
-                    }`}
-                    style={{ borderColor: subtleBorder }}
-                  >
-                    <img
-                      src={image.src}
-                      alt={image.alt}
-                      width={image.width}
-                      height={image.height}
-                      loading="lazy"
-                      className="block h-auto w-full object-cover"
-                    />
-                  </div>
-                </ReactiveFrame>
-                <figcaption
-                  className={`text-[15px] leading-snug sm:text-[16px] ${
-                    isPortraitGallery ? 'text-center' : ''
-                  }`}
-                  style={{ color: project.color.ink }}
+        {gallery.length > 0 && (
+          <section aria-label="Project screenshots" className="mt-16 lg:mt-24">
+            <div
+              className={
+                isPortraitGallery
+                  ? 'grid grid-cols-2 gap-4 sm:gap-8 lg:gap-12'
+                  : 'flex flex-col gap-12 lg:gap-16'
+              }
+            >
+              {gallery.map((image) => (
+                <motion.figure
+                  key={image.src}
+                  initial={
+                    reducedMotion
+                      ? false
+                      : { scale: 0.96, opacity: 0.01 }
+                  }
+                  whileInView={{ scale: 1, opacity: 1 }}
+                  viewport={{ once: true, amount: 0.16 }}
+                  transition={{
+                    duration: reducedMotion ? 0 : 0.68,
+                    ease: EASE_OUT,
+                  }}
+                  className="flex flex-col gap-3.5"
                 >
-                  {image.caption}
-                </figcaption>
-              </motion.figure>
-            ))}
-          </div>
-        </section>
+                  <ReactiveFrame maxTilt={isPortraitGallery ? 3.5 : 2}>
+                    <div
+                      className={`overflow-hidden border ${
+                        isPortraitGallery
+                          ? 'mx-auto w-full max-w-[360px] rounded-[28px]'
+                          : 'rounded-2xl'
+                      }`}
+                      style={{ borderColor: subtleBorder }}
+                    >
+                      <img
+                        src={image.src}
+                        alt={image.alt}
+                        width={image.width}
+                        height={image.height}
+                        loading="lazy"
+                        className="block h-auto w-full object-cover"
+                      />
+                    </div>
+                  </ReactiveFrame>
+                  <figcaption
+                    className={`text-[15px] leading-snug sm:text-[16px] ${
+                      isPortraitGallery ? 'text-center' : ''
+                    }`}
+                    style={{ color: project.color.ink }}
+                  >
+                    {image.caption}
+                  </figcaption>
+                </motion.figure>
+              ))}
+            </div>
+          </section>
+        )}
       </article>
 
       {/* Next project handover band + quiet readable demo note at the very end */}
