@@ -6,7 +6,6 @@ import {
   Code2,
   Copy,
   Mail,
-  Phone,
   Search,
   Sparkles,
   X,
@@ -17,6 +16,7 @@ import {
   type CapabilityStratumId,
   type ProjectRecord,
 } from '../data/portfolio.config';
+import { getProjectLink } from '../data/portfolio.config';
 import { useMotionPreference } from '../hooks/useReducedMotionPreference';
 import { useRouter } from '../hooks/useRouter';
 
@@ -41,7 +41,7 @@ const MYSUMBER_SCREENS = [
 
 /**
  * Evolved Cmd+K Command Palette:
- * - Direct Contact Hub actions: Open Mail, Copy email, Copy phone, LinkedIn, GitHub
+ * - Direct Contact Hub actions: Open Mail, Copy email, LinkedIn, GitHub
  * - Enter navigates to the active project ONLY when focus is in the search input
  *   or project listbox, so Tab-focused Quick Actions activate cleanly on Enter.
  */
@@ -51,7 +51,7 @@ export function CommandPalette({ open, onClose, projects }: CommandPaletteProps)
   const [query, setQuery] = useState('');
   const [stackFilter, setStackFilter] = useState<CapabilityStratumId | 'all'>('all');
   const [activeIndex, setActiveIndex] = useState(0);
-  const [copiedField, setCopiedField] = useState<'email' | 'phone' | null>(null);
+  const [copiedField, setCopiedField] = useState<'email' | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -128,7 +128,7 @@ export function CommandPalette({ open, onClose, projects }: CommandPaletteProps)
       ? (filteredProjects[activeIndex] ?? filteredProjects[0])
       : null;
 
-  const handleCopy = async (field: 'email' | 'phone', value: string) => {
+  const handleCopy = async (field: 'email', value: string) => {
     try {
       await navigator.clipboard.writeText(value);
       setCopiedField(field);
@@ -357,21 +357,6 @@ export function CommandPalette({ open, onClose, projects }: CommandPaletteProps)
                       </span>
                     </button>
 
-                    <button
-                      type="button"
-                      onClick={() => handleCopy('phone', PROFILE_CONFIG.phoneCopyValue)}
-                      className="flex min-h-[48px] items-center justify-between rounded-lg px-3 py-2 text-left text-[13px] text-[#D1D5DB] hover:bg-white/[0.05] hover:text-[#F3F4F6] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] sm:min-h-[40px]"
-                    >
-                      <span className="flex items-center gap-2">
-                        {copiedField === 'phone' ? (
-                          <Check className="h-4 w-4 text-[#FF5500]" aria-hidden="true" />
-                        ) : (
-                          <Phone className="h-4 w-4 text-[#9CA3AF]" aria-hidden="true" />
-                        )}
-                        {copiedField === 'phone' ? 'Copied phone' : 'Copy phone'}
-                      </span>
-                    </button>
-
                     <a
                       href={PROFILE_CONFIG.linkedinUrl}
                       target="_blank"
@@ -473,13 +458,13 @@ export function CommandPalette({ open, onClose, projects }: CommandPaletteProps)
 
                     <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3">
                       <a
-                        href={highlightedProject.repoUrl}
+                        href={getProjectLink(highlightedProject).url}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 font-mono-meta text-[12px] text-[#9CA3AF] hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500]"
                       >
                         <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>GitHub Repo</span>
+                        <span>{getProjectLink(highlightedProject).isSource ? 'GitHub Repo' : 'Live Site'}</span>
                       </a>
                       <button
                         type="button"

@@ -6,6 +6,7 @@ import {
   type CapabilityStratumId,
   type ProjectRecord,
 } from '../data/portfolio.config';
+import { getProjectLink } from '../data/portfolio.config';
 import { useRouter } from '../hooks/useRouter';
 import { useMotionPreference } from '../hooks/useReducedMotionPreference';
 import { ContributorsBadge } from './ContributorsBadge';
@@ -232,7 +233,7 @@ export function EngineeringArchive({ projects }: EngineeringArchiveProps) {
 
                 <div className="grid grid-cols-2 gap-2.5 border-t border-white/[0.08] pt-4">
                   <TactileButton
-                    href={project.repoUrl}
+                    href={getProjectLink(project).url}
                     target="_blank"
                     rel="noopener noreferrer"
                     variant="secondary"
@@ -240,7 +241,7 @@ export function EngineeringArchive({ projects }: EngineeringArchiveProps) {
                     className="w-full whitespace-nowrap px-3 font-mono-meta text-[12px]"
                   >
                     <KineticCodeIcon className="h-3.5 w-3.5" />
-                    <span>Source Code</span>
+                    <span>{getProjectLink(project).isSource ? 'Source Code' : 'Live Site'}</span>
                   </TactileButton>
 
                   <TactileButton
@@ -467,7 +468,7 @@ export function EngineeringArchive({ projects }: EngineeringArchiveProps) {
 
                   <div className="mt-4 flex items-center justify-between gap-3">
                     <TactileButton
-                      href={activeProject.repoUrl}
+                      href={getProjectLink(activeProject).url}
                       target="_blank"
                       rel="noopener noreferrer"
                       variant="secondary"
@@ -475,7 +476,7 @@ export function EngineeringArchive({ projects }: EngineeringArchiveProps) {
                       className="font-mono-meta text-[12px]"
                     >
                       <KineticCodeIcon className="h-3.5 w-3.5" />
-                      <span>Source Code</span>
+                      <span>{getProjectLink(activeProject).isSource ? 'Source Code' : 'Live Site'}</span>
                     </TactileButton>
 
                     <TactileButton

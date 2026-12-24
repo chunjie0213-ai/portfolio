@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUpRight, Command, Mail, Phone, Search } from 'lucide-react';
+import { ArrowUpRight, Command, Mail, Search } from 'lucide-react';
 import { PROFILE_CONFIG } from '../data/portfolio.config';
 import { useRouter } from '../hooks/useRouter';
 import { useMotionPreference } from '../hooks/useReducedMotionPreference';
@@ -332,18 +332,6 @@ export function TopBar({
                   <span className="flex min-w-0 items-center gap-2.5">
                     <Mail className="h-4 w-4 shrink-0 text-[#FF5500]" aria-hidden="true" />
                     <span className="truncate">{PROFILE_CONFIG.email}</span>
-                  </span>
-                  <ArrowUpRight className="h-4 w-4 shrink-0 text-[#9CA3AF]" aria-hidden="true" />
-                </a>
-
-                <a
-                  href={PROFILE_CONFIG.phoneHref}
-                  onClick={() => onMobileMenuChange(false)}
-                  className="flex min-h-[44px] items-center justify-between gap-3 rounded-xl border border-white/12 bg-white/[0.035] px-4 py-2.5 text-[14px] font-medium text-[#F3F4F6] shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]"
-                >
-                  <span className="flex items-center gap-2.5">
-                    <Phone className="h-4 w-4 shrink-0 text-[#FF5500]" aria-hidden="true" />
-                    <span className="tabular-nums">{PROFILE_CONFIG.phoneDisplay}</span>
                   </span>
                   <ArrowUpRight className="h-4 w-4 shrink-0 text-[#9CA3AF]" aria-hidden="true" />
                 </a>
