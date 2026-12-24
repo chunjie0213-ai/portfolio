@@ -6,9 +6,6 @@ export function NotFoundPage() {
 
   return (
     <main
-      data-topbar-field="#F5F5F7"
-      data-topbar-ink="#1D1D1F"
-      data-topbar-theme="light"
       className="pb-safe page-edge-left page-edge-right flex min-h-[100svh] flex-col items-start justify-center bg-[#F5F5F7] pt-24 text-[#1D1D1F]"
     >
       <div className="w-full max-w-[1120px]">

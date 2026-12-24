@@ -19,8 +19,7 @@ export function WorkPage({ project }: WorkPageProps) {
   const headingRef = useRef<HTMLHeadingElement | null>(null);
   const next = nextFeatured(project.slug);
 
-  const isLightField = Boolean(project.color.light);
-  const subtleBorder = isLightField ? 'rgba(29,29,31,0.14)' : 'rgba(255,255,255,0.16)';
+  const subtleBorder = 'rgba(29,29,31,0.08)';
   const ctaColor = project.color.accent;
 
   useEffect(() => {
@@ -44,15 +43,11 @@ export function WorkPage({ project }: WorkPageProps) {
 
   return (
     <main
-      data-topbar-field={project.color.field}
-      data-topbar-ink={project.color.ink}
-      data-topbar-theme={isLightField ? 'light' : 'dark'}
       data-field={project.color.field}
-      data-glass={isLightField ? 'light' : 'dark'}
       className="relative min-h-[100svh] w-full overflow-x-clip"
       style={{
         backgroundColor: project.color.field,
-        color: project.color.ink,
+        color: '#1D1D1F',
       }}
     >
 
@@ -65,10 +60,8 @@ export function WorkPage({ project }: WorkPageProps) {
               e.preventDefault();
               navigate('/', { hash: `scene-${project.slug}`, viewTransitionSlug: project.slug });
             }}
-            className={`glass-control press-tactile group inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 text-[15px] font-medium ${
-              isLightField ? '' : 'glass-dark'
-            }`}
-            style={{ color: project.color.ink }}
+            className="glass-control press-tactile group inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 text-[15px] font-medium"
+            style={{ color: '#1D1D1F' }}
           >
             <ArrowLeft
               className="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-1"
@@ -91,7 +84,7 @@ export function WorkPage({ project }: WorkPageProps) {
               tabIndex={-1}
               className="font-display w-fit text-[clamp(2.5rem,5.8vw,5.4rem)] leading-[1.06] font-light focus:outline-none"
               style={{
-                color: project.color.ink,
+                color: '#1D1D1F',
                 viewTransitionName: titleTransitionName,
               }}
             >
@@ -101,7 +94,7 @@ export function WorkPage({ project }: WorkPageProps) {
           <MaskReveal delay={0.14}>
             <p
               className="mt-5 max-w-[44ch] text-[20px] leading-[1.42] sm:text-[24px]"
-              style={{ color: project.color.ink }}
+              style={{ color: '#1D1D1F' }}
             >
               {project.line}
             </p>
@@ -123,7 +116,7 @@ export function WorkPage({ project }: WorkPageProps) {
             </div>
           ) : videoIsTop && project.video ? (
             <div
-              className="overflow-hidden rounded-[22px] border shadow-[0_32px_70px_-24px_rgba(0,0,0,0.45)]"
+              className="overflow-hidden rounded-[22px] border shadow-[0_16px_40px_-28px_rgba(0,0,0,0.22)]"
               style={{ borderColor: subtleBorder }}
             >
               <ProjectVideo
@@ -136,7 +129,7 @@ export function WorkPage({ project }: WorkPageProps) {
           ) : isPortraitGallery ? (
             <div className="flex justify-center py-4">
               <div
-                className="w-[260px] overflow-hidden rounded-[34px] border-2 shadow-[0_32px_70px_-24px_rgba(0,0,0,0.45)] sm:w-[300px]"
+                className="w-[260px] overflow-hidden rounded-[34px] border-2 shadow-[0_16px_40px_-28px_rgba(0,0,0,0.22)] sm:w-[300px]"
                 style={{ borderColor: subtleBorder }}
               >
                 <img
@@ -150,7 +143,7 @@ export function WorkPage({ project }: WorkPageProps) {
             </div>
           ) : (
             <div
-              className="overflow-hidden rounded-[22px] border shadow-[0_32px_70px_-24px_rgba(0,0,0,0.28)]"
+              className="overflow-hidden rounded-[22px] border shadow-[0_16px_40px_-28px_rgba(0,0,0,0.22)]"
               style={{ borderColor: subtleBorder }}
             >
               <img
@@ -167,9 +160,7 @@ export function WorkPage({ project }: WorkPageProps) {
         {/* 2. What I did + 3. Proof */}
         <section
           aria-label="Project details"
-          className={`glass-panel mt-12 grid grid-cols-1 gap-10 rounded-[26px] p-6 sm:p-8 lg:mt-16 lg:grid-cols-12 lg:gap-12 lg:p-10 ${
-            isLightField ? '' : 'glass-dark'
-          }`}
+          className="glass-panel mt-12 grid grid-cols-1 gap-10 rounded-[26px] p-6 sm:p-8 lg:mt-16 lg:grid-cols-12 lg:gap-12 lg:p-10"
         >
           <div className="flex flex-col gap-5 lg:col-span-5">
             <span className="text-[16px]">My contribution</span>
@@ -294,7 +285,7 @@ export function WorkPage({ project }: WorkPageProps) {
                       className={`text-[15px] leading-snug sm:text-[16px] ${
                         isPortraitGallery ? 'text-center' : ''
                       }`}
-                      style={{ color: project.color.ink }}
+                      style={{ color: '#1D1D1F' }}
                     >
                       {image.caption}
                     </figcaption>
@@ -311,7 +302,7 @@ export function WorkPage({ project }: WorkPageProps) {
         className="pb-safe relative z-10 w-full overflow-hidden"
         style={{
           backgroundColor: next.color.field,
-          color: next.color.ink,
+          color: '#1D1D1F',
         }}
       >
 
@@ -325,7 +316,7 @@ export function WorkPage({ project }: WorkPageProps) {
         >
           <div className="flex items-center justify-between gap-6">
             <div>
-              <p className="text-[16px]" style={{ color: next.color.ink }}>
+              <p className="text-[16px]" style={{ color: '#1D1D1F' }}>
                 Next project
               </p>
               <p className="font-display mt-2 text-[clamp(2rem,5vw,4.5rem)] leading-[1.02] font-light">
@@ -344,10 +335,8 @@ export function WorkPage({ project }: WorkPageProps) {
             className="border-t pt-6 text-[13px] leading-relaxed"
             style={{
               borderColor:
-                next.color.light
-                  ? 'rgba(29,29,31,0.16)'
-                  : 'rgba(255,255,255,0.18)',
-              color: next.color.ink,
+                'rgba(29,29,31,0.1)',
+              color: '#1D1D1F',
             }}
           >
             {PROFILE_CONFIG.demoNote}

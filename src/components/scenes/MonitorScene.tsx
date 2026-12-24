@@ -46,10 +46,10 @@ export function MonitorScene({ project, index }: { project: FeaturedProject; ind
           <div className="flex flex-col gap-7 lg:gap-8">
             {copyColumn}
 
-            <div className="glass-panel glass-dark max-w-[440px] rounded-[22px] p-5">
+            <div className="glass-panel max-w-[440px] rounded-[22px] p-5">
               {/* 1. Situation: duty switch */}
               <div className="flex items-center justify-between gap-4">
-                <p id="duty-label" className="text-[16px] font-medium text-[#F5F5F7]">
+                <p id="duty-label" className="text-[16px] font-medium">
                   Is anyone on duty?
                 </p>
                 <button
@@ -58,36 +58,38 @@ export function MonitorScene({ project, index }: { project: FeaturedProject; ind
                   aria-checked={!offDuty}
                   aria-labelledby="duty-label"
                   onClick={toggleDuty}
-                  className={`press-tactile relative h-11 w-[104px] shrink-0 cursor-pointer rounded-full border border-white/20 text-[15px] font-medium transition-colors duration-300 ${
-                    offDuty ? 'bg-[#FF8A4C] text-[#1D1D1F]' : 'bg-[#34D399] text-[#06241B]'
-                  }`}
+                  className="press-tactile inline-flex min-h-11 cursor-pointer items-center gap-2.5 text-[15px] text-[#515154]"
                 >
-                  <motion.span
+                  <span>{offDuty ? 'No' : 'Yes'}</span>
+                  <span
                     aria-hidden="true"
-                    className="absolute top-1 left-1 h-9 w-9 rounded-full bg-[#1D1D1F] shadow-[0_3px_10px_rgba(0,0,0,0.35)]"
-                    initial={false}
-                    animate={{ x: offDuty ? 58 : 0 }}
-                    transition={reducedMotion ? { duration: 0 } : SPRING_HEAVY}
-                  />
-                  <span className={`block ${offDuty ? 'pr-9' : 'pl-9'}`}>
-                    {offDuty ? 'No' : 'Yes'}
+                    className={`relative h-[31px] w-[51px] rounded-full transition-colors duration-300 ${
+                      offDuty ? 'bg-[#D8D8DD]' : 'bg-[#34B65A]'
+                    }`}
+                  >
+                    <motion.span
+                      className="absolute top-[2px] left-[2px] h-[27px] w-[27px] rounded-full bg-white shadow-[0_2px_6px_rgba(0,0,0,0.16)]"
+                      initial={false}
+                      animate={{ x: offDuty ? 0 : 20 }}
+                      transition={reducedMotion ? { duration: 0 } : SPRING_HEAVY}
+                    />
                   </span>
                 </button>
               </div>
 
               {/* 2. Result: risk bar & plain explanation */}
-              <div className="mt-4 h-3 overflow-hidden rounded-full bg-[#F5F5F7]/14" aria-hidden="true">
+              <div className="mt-4 h-2 overflow-hidden rounded-full bg-[#1D1D1F]/8" aria-hidden="true">
                 <motion.div
                   className="h-full w-full origin-left rounded-full"
                   initial={false}
                   animate={{
                     scaleX: offDuty ? 0.92 : 0.42,
-                    backgroundColor: offDuty ? '#FF8A4C' : '#34D399',
+                    backgroundColor: offDuty ? '#D9682B' : '#34B65A',
                   }}
                   transition={reducedMotion ? { duration: 0 } : SPRING_HEAVY}
                 />
               </div>
-              <p className="mt-3 min-h-[3em] text-[15px] leading-[1.48] text-[#F5F5F7]/90" aria-live="polite">
+              <p className="mt-3 min-h-[3em] text-[15px] leading-[1.48] text-[#515154]" aria-live="polite">
                 {offDuty
                   ? 'Same problem, higher risk. Nobody is there to stop it.'
                   : 'A problem now gets its normal score.'}
@@ -99,25 +101,25 @@ export function MonitorScene({ project, index }: { project: FeaturedProject; ind
                   <button
                     type="button"
                     onClick={startFix}
-                    className="glass-inset press-tactile min-h-[44px] cursor-pointer rounded-full px-4 text-[15px] font-medium text-[#F5F5F7] lg:min-h-[40px]"
+                    className="glass-inset press-tactile min-h-[44px] cursor-pointer rounded-full px-4 text-[15px] font-medium text-[#1D1D1F] lg:min-h-[40px]"
                   >
                     Run a risky fix
                   </button>
                 )}
                 {fix === 'waiting' && (
                   <>
-                    <span className="mr-1 text-[15px] text-[#FF8A4C]">It waits for you.</span>
+                    <span className="mr-1 text-[15px] text-[#B04A12]">It waits for you.</span>
                     <button
                       type="button"
                       onClick={() => setFix('approved')}
-                      className="press-tactile min-h-[44px] cursor-pointer rounded-full bg-[#F5F5F7] px-4 text-[15px] font-medium text-[#1D1D1F] lg:min-h-[40px]"
+                      className="press-tactile min-h-[44px] cursor-pointer rounded-full bg-[#1D1D1F] px-4 text-[15px] font-medium text-white lg:min-h-[40px]"
                     >
                       Approve
                     </button>
                     <button
                       type="button"
                       onClick={() => setFix('idle')}
-                      className="glass-inset press-tactile min-h-[44px] cursor-pointer rounded-full px-4 text-[15px] text-[#F5F5F7] lg:min-h-[40px]"
+                      className="glass-inset press-tactile min-h-[44px] cursor-pointer rounded-full px-4 text-[15px] text-[#1D1D1F] lg:min-h-[40px]"
                     >
                       Stop it
                     </button>
@@ -125,11 +127,11 @@ export function MonitorScene({ project, index }: { project: FeaturedProject; ind
                 )}
                 {fix === 'approved' && (
                   <>
-                    <span className="mr-1 text-[15px] text-[#6EE7B7]">Approved by a person.</span>
+                    <span className="mr-1 text-[15px] text-[#1E7A48]">Approved by a person.</span>
                     <button
                       type="button"
                       onClick={() => setFix('idle')}
-                      className="glass-inset press-tactile min-h-[44px] cursor-pointer rounded-full px-4 text-[15px] text-[#F5F5F7] lg:min-h-[40px]"
+                      className="glass-inset press-tactile min-h-[44px] cursor-pointer rounded-full px-4 text-[15px] text-[#1D1D1F] lg:min-h-[40px]"
                     >
                       Reset
                     </button>
@@ -137,7 +139,7 @@ export function MonitorScene({ project, index }: { project: FeaturedProject; ind
                 )}
               </div>
 
-              <p className="mt-3 text-[13px] text-[#F5F5F7]/78">
+              <p className="mt-3 text-[13px] text-[#515154]">
                 A small demo of the rules, not live data.
               </p>
             </div>
@@ -152,7 +154,7 @@ export function MonitorScene({ project, index }: { project: FeaturedProject; ind
           >
             <div
               style={{ viewTransitionName }}
-              className="relative aspect-[16/10] w-full max-w-[min(100%,calc(62svh*1.6))] overflow-hidden rounded-[20px] bg-[#1D1D1F] shadow-[0_38px_80px_-30px_rgba(0,0,0,0.78)]"
+              className="relative aspect-[16/10] w-full max-w-[min(100%,calc(62svh*1.6))] overflow-hidden rounded-[20px] bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.07),0_16px_40px_-28px_rgba(0,0,0,0.22)]"
             >
               <Curtain
                 active={view}
@@ -168,7 +170,7 @@ export function MonitorScene({ project, index }: { project: FeaturedProject; ind
                       height={s.image.height}
                       decoding="sync"
                       draggable={false}
-                      className="block h-full w-full object-contain object-center bg-[#1D1D1F]"
+                      className="block h-full w-full object-contain object-center"
                     />
                   );
                 }}
@@ -176,16 +178,13 @@ export function MonitorScene({ project, index }: { project: FeaturedProject; ind
             </div>
 
             <div className="mt-4 flex w-full max-w-[min(100%,calc(62svh*1.6))] flex-wrap items-center justify-between gap-x-6 gap-y-3">
-              <p className="text-[15px] text-[#F5F5F7]/88">{activeScreen.image.caption}</p>
+              <p className="text-[15px] text-[#515154]">{activeScreen.image.caption}</p>
               <GlassSegmented
                 id="constructguard-screens"
                 label="ConstructGuard screens"
                 options={screens.map((s) => s.label)}
                 activeIndex={view}
                 onChange={setView}
-                dark
-                activeTextColor="#1D1D1F"
-                inactiveTextColor="#F5F5F7"
               />
             </div>
           </motion.div>

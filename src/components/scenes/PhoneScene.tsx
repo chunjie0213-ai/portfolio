@@ -222,9 +222,6 @@ function PhoneInner({
                 setPaused(true);
                 turnToIndex(i);
               }}
-              dark={false}
-              activeTextColor="#1D1D1F"
-              inactiveTextColor="#1D1D1F"
             />
             <button
               type="button"
@@ -382,14 +379,14 @@ function UsageCheck({ onStateChange }: { onStateChange: (isOdd: boolean) => void
       <div className="relative mt-7">
         <span
           aria-hidden="true"
-          className="absolute -top-6 -translate-x-1/2 text-[13px] whitespace-nowrap text-[#1D1D1F]"
+          className="absolute -top-4 -translate-x-1/2 text-[13px] whitespace-nowrap text-[#515154]"
           style={{ left: `${STATE_LEVEL}%` }}
         >
           Your state
         </span>
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 z-10 h-11 w-[2px] -translate-x-1/2 bg-[#1D1D1F]"
+          className="pointer-events-none absolute top-[13px] z-10 h-[18px] w-[2px] -translate-x-1/2 rounded-full bg-[#1D1D1F]/45"
           style={{ left: `${STATE_LEVEL}%` }}
         />
         <input
@@ -401,7 +398,7 @@ function UsageCheck({ onStateChange }: { onStateChange: (isOdd: boolean) => void
           aria-valuetext={odd ? 'Odd reading' : above ? 'Above your state' : 'Below your state'}
           onChange={(e) => handleChange(Number(e.target.value))}
           className="usage-slider"
-          style={{ '--fill': `${use}%`, '--tone': odd ? '#D9480F' : '#0F766E' } as React.CSSProperties}
+          style={{ '--fill': `${use}%`, '--tone': odd ? '#D9682B' : '#0F766E' } as React.CSSProperties}
         />
       </div>
       <p className="mt-2.5 text-[15px] text-[#1D1D1F]" aria-live="polite">

@@ -26,7 +26,7 @@ const CONTACTS = [
 function Picture({ index }: { index: number }) {
   if (index === 0) {
     return (
-      <div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-[#F6B718] text-[#1D1D1F]">
+      <div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-[#F6E7BC] text-[#1D1D1F]">
         <p className="font-display relative z-10 flex text-[clamp(7.5rem,min(24vw,42svh),26rem)] leading-[0.82] font-medium">
           1<span className="mt-[0.06em] text-[0.34em] leading-none">st</span>
         </p>
@@ -40,8 +40,8 @@ function Picture({ index }: { index: number }) {
   if (index === 1) {
     const guard = findFeatured('ecosec-constructguard');
     return (
-      <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#1D1D1F] p-6 pb-20 text-[#F5F5F7] sm:p-8 sm:pb-20">
-        <div className="relative z-10 aspect-[16/10] w-full max-h-full overflow-hidden rounded-[16px] bg-[#1D1D1F] shadow-[0_32px_70px_-24px_rgba(0,0,0,0.65)]">
+      <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#E3E9F3] p-6 pb-20 text-[#1D1D1F] sm:p-8 sm:pb-20">
+        <div className="relative z-10 aspect-[16/10] w-full max-h-full overflow-hidden rounded-[16px] bg-white shadow-[0_12px_30px_-22px_rgba(0,0,0,0.22)]">
           <img
             src={guard?.cover}
             alt=""
@@ -59,11 +59,11 @@ function Picture({ index }: { index: number }) {
   }
 
   return (
-    <div className="relative flex h-full w-full items-end gap-1.5 overflow-hidden bg-[#0F766E] px-6 pt-16 pb-20 text-[#F1FFFC] sm:gap-2.5 sm:px-8 lg:pt-24 lg:pb-22">
+    <div className="relative flex h-full w-full items-end gap-1.5 overflow-hidden bg-[#DFEEEB] px-6 pt-16 pb-20 text-[#1D1D1F] sm:gap-2.5 sm:px-8 lg:pt-24 lg:pb-22">
       {MONTHS.map((month, i) => (
         <div key={i} className="relative z-10 flex h-full flex-1 flex-col justify-end gap-2.5 text-center">
           <div
-            className={isFree(i) ? 'rounded-t-md bg-[#CFFBF2]' : 'rounded-t-md bg-[#F1FFFC]/18'}
+            className={isFree(i) ? 'rounded-t-[10px] bg-[#2F8F85]' : 'rounded-t-[10px] bg-[#1D1D1F]/8'}
             style={{ height: isFree(i) ? '88%' : '15%' }}
           />
           <span className="text-[14px] font-medium sm:text-[15px]">{month}</span>
@@ -95,14 +95,8 @@ export function AboutPage() {
     return () => window.clearTimeout(id);
   }, [active, reducedMotion, held, paused, tabVisible]);
 
-  const panelIsLight = active === 0;
-
   return (
     <main
-      data-topbar-field="#F5F5F7"
-      data-topbar-ink="#1D1D1F"
-      data-topbar-theme="light"
-      data-topbar-transparent="true"
       className="page-edge-left page-edge-right relative flex min-h-[100svh] flex-col gap-7 overflow-x-clip bg-[#F5F5F7] pt-22 pb-8 text-[#1D1D1F] lg:grid lg:h-[100svh] lg:grid-cols-[minmax(0,50fr)_minmax(0,50fr)] lg:items-stretch lg:gap-12 lg:overflow-hidden lg:pt-24 lg:pb-10"
     >
 
@@ -136,7 +130,7 @@ export function AboutPage() {
           </MaskReveal>
         </div>
 
-        <ul className="flex flex-col gap-2.5">
+        <ul className="-ml-4 flex flex-col gap-2.5 sm:-ml-5">
           {ROWS.map((row, i) => {
             const isActive = i === active;
             return (
@@ -166,10 +160,10 @@ export function AboutPage() {
                     });
                   }}
                   onPointerLeave={() => whenSettled(() => setHeld(false))}
-                  className={`glass-panel press-tactile flex w-full cursor-pointer items-baseline justify-between gap-4 rounded-[18px] px-4 py-3 text-left transition-colors duration-200 sm:px-5 lg:py-[min(1rem,1.65svh)] ${
+                  className={`press-tactile flex w-full cursor-pointer items-baseline justify-between gap-4 rounded-[18px] px-4 py-3 text-left transition-colors duration-200 sm:px-5 lg:py-[min(1rem,1.65svh)] ${
                     isActive
-                      ? 'glass-on'
-                      : 'opacity-90 hover:opacity-100'
+                      ? 'bg-white'
+                      : 'hover:bg-white/50'
                   }`}
                 >
                   <span>
@@ -216,16 +210,14 @@ export function AboutPage() {
         initial={reducedMotion ? false : { clipPath: 'inset(100% 0% 0% 0%)' }}
         animate={{ clipPath: 'inset(0% 0% 0% 0%)' }}
         transition={{ duration: 1.1, delay: 0.14, ease: EASE_CURTAIN }}
-        className="relative z-10 h-[44svh] min-h-[290px] overflow-hidden rounded-[26px] shadow-[0_26px_60px_-28px_rgba(29,29,31,0.28)] lg:h-full"
+        className="relative z-10 h-[44svh] min-h-[290px] overflow-hidden rounded-[26px] lg:h-full"
       >
         <Curtain active={active} className="h-full w-full" render={(i) => <Picture index={i} />} />
         <button
           type="button"
           onClick={() => setPaused((p) => !p)}
           aria-label={paused ? 'Play highlight cycle' : 'Pause highlight cycle'}
-          className={`glass-control press-tactile absolute right-4 bottom-4 z-20 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full sm:right-5 sm:bottom-5 ${
-            panelIsLight ? 'text-[#1D1D1F]' : 'glass-dark text-[#F5F5F7]'
-          }`}
+          className={`glass-control press-tactile absolute right-4 bottom-4 z-20 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full sm:right-5 sm:bottom-5 text-[#1D1D1F]`}
         >
           {paused ? (
             <Play className="h-4 w-4 translate-x-[1px]" aria-hidden="true" />

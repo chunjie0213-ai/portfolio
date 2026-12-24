@@ -44,11 +44,11 @@ const VIEWS: Record<string, { color: string; action: string; short: string; firs
     color: '#A8480B',
     action: 'See the vendor side',
     short: 'Vendor side',
-    first: { src: '/projects/mylawatan-home.webp', note: 'What visitors see', bg: '#000000' },
+    first: { src: '/projects/mylawatan-home.webp', note: 'What visitors see', bg: '#FFFFFF' },
     second: {
       src: '/projects/mylawatan-vendor-portal.webp',
       note: 'The vendor portal I built (mock data)',
-      bg: '#F6F8FA',
+      bg: '#FFFFFF',
     },
   },
   mysumber: {
@@ -65,23 +65,23 @@ const VIEWS: Record<string, { color: string; action: string; short: string; firs
     first: {
       src: '/projects/constructguard-energy.webp',
       note: 'Where the energy goes (mock data)',
-      bg: '#1D1D1F',
+      bg: '#FFFFFF',
     },
     second: {
       src: '/projects/constructguard-security.webp',
       note: 'What needs fixing first (mock data)',
-      bg: '#1D1D1F',
+      bg: '#FFFFFF',
     },
   },
   'hripcb-lab': {
     color: '#0B7A41',
     action: 'Scan the board',
     short: 'Scan it',
-    first: { src: '/projects/hripcb-pcb-raw.webp', note: 'Five faults are hiding here', bg: '#000000' },
+    first: { src: '/projects/hripcb-pcb-raw.webp', note: 'Five faults are hiding here', bg: '#FFFFFF' },
     second: {
       src: '/projects/hripcb-pcb-yolo-real.webp',
       note: 'Found by a real YOLOv8 run',
-      bg: '#000000',
+      bg: '#FFFFFF',
     },
   },
 };
@@ -92,7 +92,7 @@ const CHAT = {
   first: {
     src: '/projects/chatbot-desktop-ui.webp',
     note: 'The real model runs on this page',
-    bg: '#E9E9EB',
+    bg: '#FFFFFF',
   },
 };
 
@@ -109,7 +109,7 @@ function Panel({ project, swapped }: { project: FeaturedProject; swapped: boolea
     >
 
       {phone ? (
-        <div className="relative z-10 aspect-[900/1948] h-full rounded-[26px] bg-[#0A1817] p-[6px] shadow-[0_32px_70px_-22px_rgba(0,18,16,0.72)] lg:rounded-[34px] lg:p-[8px]">
+        <div className="relative z-10 aspect-[900/1948] h-full rounded-[26px] bg-[#0A1817] p-[6px] shadow-[0_18px_40px_-20px_rgba(0,0,0,0.3)] lg:rounded-[34px] lg:p-[8px]">
           <Curtain
             active={swapped ? 1 : 0}
             className="h-full w-full rounded-[20px] lg:rounded-[26px]"
@@ -126,7 +126,7 @@ function Panel({ project, swapped }: { project: FeaturedProject; swapped: boolea
           />
         </div>
       ) : (
-        <div className="relative z-10 aspect-[16/10] w-full max-h-full overflow-hidden rounded-[16px] shadow-[0_30px_70px_-24px_rgba(0,0,0,0.52)]">
+        <div className="relative z-10 aspect-[16/10] w-full max-h-full overflow-hidden rounded-[16px] shadow-[0_12px_30px_-22px_rgba(0,0,0,0.22)]">
           <Curtain
             active={swapped ? 1 : 0}
             axis="x"
@@ -216,8 +216,6 @@ export function OpeningHero() {
       ref={sectionRef}
       id="hero"
       aria-label="Introduction"
-      data-topbar-theme="light"
-      data-topbar-transparent="true"
       className="snap-scene-anchor page-edge-left page-edge-right relative flex min-h-[100svh] flex-col justify-between gap-8 overflow-x-clip bg-[#F5F5F7] pt-24 pb-8 text-[#1D1D1F] lg:grid lg:h-[100svh] lg:grid-cols-[minmax(0,45fr)_minmax(0,55fr)] lg:content-center lg:items-stretch lg:gap-12 lg:pt-22 lg:pb-8"
     >
 
@@ -274,7 +272,7 @@ export function OpeningHero() {
             <button
               type="button"
               onClick={() => glideToId(`scene-${FEATURED_PROJECTS[0].slug}`, reducedMotion)}
-              className="glass-control press-tactile group inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full px-5 text-[15px] font-medium text-[#1D1D1F]"
+              className="press-tactile group inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full bg-[#1D1D1F] px-5 text-[15px] font-medium text-[#F5F5F7] hover:bg-[#3A3A3C]"
             >
               <span>See the work</span>
               <ArrowDown
@@ -317,14 +315,12 @@ export function OpeningHero() {
 
         {/* Glass dock below the picture, in the tone of the project's tile */}
         <div
-          className={`glass-bar absolute inset-x-3 bottom-3 z-20 flex items-center gap-2.5 rounded-[20px] p-2 pl-4 transition-colors duration-500 sm:inset-x-5 sm:bottom-5 sm:gap-3 sm:pl-5 ${
-            project.color.light ? 'text-[#1D1D1F]' : 'glass-dark text-[#F5F5F7]'
-          }`}
+          className="glass-bar glass-bar-on-tile absolute inset-x-3 bottom-3 z-20 flex items-center gap-2.5 max-[359px]:gap-1.5 rounded-full p-1.5 pl-4 text-[#1D1D1F] sm:inset-x-5 sm:bottom-5 sm:gap-3 sm:pl-6"
           onPointerEnter={(e) => e.pointerType === 'mouse' && setHeld(true)}
           onPointerLeave={() => setHeld(false)}
         >
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[15px] leading-tight font-medium">{project.title}</p>
+            <p className="truncate text-[15px] max-[359px]:text-[13px] leading-tight font-medium">{project.title}</p>
             <p className="mt-0.5 text-[12px] leading-[1.3] opacity-85 sm:truncate sm:text-[13px]">
               {note}
             </p>
@@ -333,8 +329,7 @@ export function OpeningHero() {
             type="button"
             onClick={runAction}
             {...(views ? { 'aria-pressed': isSwapped } : {})}
-            className="press-tactile inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 rounded-[14px] px-4 text-[14px] font-medium"
-            style={!project.color.light ? { backgroundColor: '#F5F5F7', color: '#1D1D1F' } : { backgroundColor: '#1D1D1F', color: '#F5F5F7' }}
+            className="press-tactile inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-[#1D1D1F]/7 px-4.5 max-[359px]:px-3 hover:bg-[#1D1D1F]/11 text-[14px] font-medium"
           >
             {views && !isSwapped ? (
               <>
@@ -352,7 +347,7 @@ export function OpeningHero() {
             type="button"
             onClick={() => setPaused((p) => !p)}
             aria-label={paused ? 'Play project previews' : 'Pause project previews'}
-            className="glass-inset press-tactile inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-[14px]"
+            className="press-tactile inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#1D1D1F]/7 hover:bg-[#1D1D1F]/11"
           >
             {paused ? (
               <Play className="h-4 w-4 translate-x-[1px]" aria-hidden="true" />
