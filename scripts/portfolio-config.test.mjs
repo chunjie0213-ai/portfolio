@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   BOARD_FAULTS,
+  CHAT_OPENING,
   CHAT_REPLAY,
   FEATURED_PROJECTS,
   OTHER_PROJECTS,
@@ -13,6 +14,7 @@ import {
   findFeatured,
   nextFeatured,
 } from '../src/data/portfolio.config.ts';
+import { createCampusModel } from '../src/lib/campusModel.ts';
 
 const rootDir = path.resolve(import.meta.dirname, '..');
 const read = (...parts) => fs.readFileSync(path.join(rootDir, ...parts), 'utf8');
@@ -129,7 +131,8 @@ test('mock data is labelled and real brands stay out of the copy', () => {
 });
 
 test('my part is stated truthfully', () => {
-  assert.match(findFeatured('tarumt-chatbot').team, /solo/i);
+  // The app itself lists three developers, so the site must not claim it was done alone
+  assert.doesNotMatch(Object.values(findFeatured('tarumt-chatbot')).join(' '), /solo|all of it|alone/i);
   for (const slug of ['mylawatan', 'mysumber', 'hripcb-lab']) {
     assert.match(findFeatured(slug).team, /team of 4/i, `${slug} must say it was team work`);
   }
@@ -218,4 +221,40 @@ test('work page facts can appear, and the top picture is not repeated', () => {
   assert.match(page, /<motion\.ul[\s\S]*?whileInView="shown"/);
   assert.match(page, /image\.src !== heroImage/);
   assert.match(page, /\{gallery\.map\(/);
+});
+
+test('hover effects stay calm when the pointer moves fast', () => {
+  const hero = read('src', 'components', 'OpeningHero.tsx');
+  const skills = read('src', 'components', 'SkillsSection.tsx');
+  for (const [name, source] of [['hero', hero], ['skills', skills], ['also built', read('src', 'components', 'AlsoBuilt.tsx')]]) {
+    assert.doesNotMatch(source, /onPointerMove|circle\(/, `${name}: nothing follows the pointer or floods the screen`);
+  }
+  for (const source of [hero, skills]) assert.match(source, /whenSettled\(/);
+  assert.match(hero, /<Curtain/, 'pictures change behind one curtain, never by fading through each other');
+});
+
+test('the chatbot in the browser gives the same answers as the original model', () => {
+  const file = fs.readFileSync(path.join(rootDir, 'public', 'model', 'campus-chatbot.bin'));
+  const text = JSON.parse(read('public', 'model', 'campus-chatbot.json'));
+  const answer = createCampusModel(file.buffer.slice(file.byteOffset, file.byteOffset + file.length), text);
+  const cases = JSON.parse(read('scripts', 'campus-model.fixture.json'));
+  assert.ok(cases.length > 200);
+  for (const [question, corrected, topic, confidence] of cases) {
+    const reply = answer(question, () => 0);
+    assert.equal(reply.read, corrected, question);
+    assert.equal(reply.topic, topic, question);
+    assert.ok(Math.abs(reply.confidence - confidence) < 0.01, question);
+    assert.equal(reply.sure, confidence > 0.55, question);
+  }
+  // The two answers shown in the desktop app screenshot
+  for (const { question, answer: shown, confidence } of CHAT_REPLAY) {
+    const reply = answer(question, () => 0);
+    assert.equal(reply.text, shown);
+    assert.equal(Math.round(reply.confidence * 100), confidence);
+  }
+  const opening = answer(CHAT_OPENING.question, () => 0);
+  assert.equal(opening.text, CHAT_OPENING.answer);
+  const [{ from, to }] = opening.fixes;
+  assert.equal(CHAT_OPENING.note, `Fixed "${from}" to "${to}". ${Math.round(opening.confidence * 100)}% sure.`);
+  assert.doesNotMatch(JSON.stringify(text.answers), /\+?\d[\d -]{8,}\d|@|https?:/, 'no phone numbers, emails or links');
 });

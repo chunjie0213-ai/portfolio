@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { glideTarget, glideTo } from '../lib/glide';
 
 const SNAP_IDS = [
   'hero',
@@ -21,8 +22,7 @@ const SNAP_IDS = [
  *   or Contact, and disables itself on mobile (<1024px) and under prefers-reduced-motion.
  */
 export function useDesktopSceneSnap(enabled: boolean) {
-  const lockedUntilRef = useRef(0);
-  const lastWheelTsRef = useRef(0);
+  const lastWheelRef = useRef({ time: 0, size: 0, dir: 0, stepped: 0 });
 
   useEffect(() => {
     if (!enabled) return;
@@ -50,7 +50,8 @@ export function useDesktopSceneSnap(enabled: boolean) {
     const glideStep = (dir: 1 | -1): boolean => {
       const targets = getTargets();
       if (targets.length === 0) return false;
-      const y = window.scrollY;
+      // Mid-glide, count from where the page is heading, so a second flick goes one further
+      const y = glideTarget() ?? window.scrollY;
 
       // Find nearest anchor index
       let nearestIdx = 0;
@@ -69,39 +70,35 @@ export function useDesktopSceneSnap(enabled: boolean) {
       }
 
       const targetY = targets[nextIdx];
-      window.scrollTo({ top: targetY, behavior: 'smooth' });
+      glideTo(targetY);
       return true;
     };
 
     const onWheel = (e: WheelEvent) => {
       if (window.innerWidth < 1024) return;
       if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-      if (Math.abs(e.deltaY) < 10) return;
-
-      const now = performance.now();
-      const gap = now - lastWheelTsRef.current;
-      lastWheelTsRef.current = now;
-
-      // If user is already at the bottom contact area and scrolling down, don't block
-      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-      if (e.deltaY > 0 && window.scrollY >= maxScroll - 6) return;
-      if (e.deltaY < 0 && window.scrollY <= 6) return;
-
-      // If inside momentum tail of the previous flick, swallow cleanly without double-jumping
-      if (now < lockedUntilRef.current) {
-        // A fresh deliberate wheel click after a brief pause (>180ms) unlocks early
-        if (gap < 180) {
-          e.preventDefault();
-          return;
-        }
-      }
-
+      const gliding = glideTarget() !== null;
+      const size = Math.abs(e.deltaY);
       const dir: 1 | -1 = e.deltaY > 0 ? 1 : -1;
-      const moved = glideStep(dir);
-      if (moved) {
-        e.preventDefault();
-        lockedUntilRef.current = now + 560;
-      }
+      const last = lastWheelRef.current;
+      const time = e.timeStamp;
+
+      // A trackpad flick keeps sending ever smaller events for a second. Only a pause, a change of
+      // direction, or steady full notches count as a new wish to move.
+      const paused = time - last.time > 160;
+      const turned = dir !== last.dir && size > 12;
+      const keepsPushing = time - last.stepped > 850 && size >= 40 && size >= last.size;
+      last.time = time;
+      last.size = size;
+
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      if (!gliding && (dir > 0 ? window.scrollY >= maxScroll - 6 : window.scrollY <= 6)) return;
+
+      e.preventDefault();
+      if (size < 4 || !(paused || turned || keepsPushing)) return;
+      last.dir = dir;
+      last.stepped = time;
+      glideStep(dir);
     };
 
     const onKeyDown = (e: KeyboardEvent) => {

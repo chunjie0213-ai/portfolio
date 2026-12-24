@@ -1,6 +1,5 @@
 import { PROFILE_CONFIG } from '../data/portfolio.config';
 import { useRouter } from '../hooks/useRouter';
-import { Magnetic } from './MotionPrimitives';
 
 export interface TopBarTone {
   ink: string;
@@ -36,46 +35,49 @@ export function TopBar({ tone }: TopBarProps) {
     navigate('/', { hash: 'contact' });
   };
 
+  const useSplitPill = Boolean(tone.transparent);
+
   return (
     <header
-      className="fixed inset-x-0 top-0 z-50 transition-colors duration-300 ease-out"
+      className="pointer-events-none fixed inset-x-0 top-0 z-50 transition-colors duration-300 ease-out"
       style={{
         color: tone.ink,
         background: tone.transparent
           ? 'transparent'
-          : `linear-gradient(to bottom, ${tone.field} 0%, ${tone.field}F2 62%, ${tone.field}00 100%)`,
+          : `linear-gradient(to bottom, ${tone.field} 0%, ${tone.field}E8 58%, ${tone.field}00 100%)`,
       }}
     >
       <nav
         aria-label="Primary"
-        className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-4 sm:px-8 lg:px-12"
+        className="page-edge-left page-edge-right flex h-16 w-full items-center justify-between lg:h-[72px]"
       >
-        <Magnetic strength={0.18}>
           <a
             href="/"
             onClick={handleHome}
-            className="font-display press-tactile link-draw inline-flex min-h-[44px] items-center whitespace-nowrap text-[14px] font-semibold tracking-[-0.015em] sm:text-base"
+            className="font-display pointer-events-auto press-tactile link-draw inline-flex min-h-[44px] items-center whitespace-nowrap text-[14px] font-semibold tracking-[-0.02em] sm:text-[15px]"
           >
             {PROFILE_CONFIG.name}
           </a>
-        </Magnetic>
 
-        <div className="flex items-center gap-3 sm:gap-7">
-          <Magnetic strength={0.2}>
+        <div
+          className={`pointer-events-auto flex items-center gap-1 sm:gap-2 ${
+            useSplitPill
+              ? 'rounded-full border border-[#151412]/10 bg-[#F5F5F3]/92 px-2 py-0.5 text-[#151412] shadow-[0_8px_24px_-16px_rgba(21,20,18,0.35)] backdrop-blur-md sm:px-3'
+              : 'gap-2 sm:gap-6'
+          }`}
+        >
             <a
               href="/#skills"
               onClick={handleSkills}
-              className="press-tactile link-draw inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-[14px] font-medium sm:text-[15px]"
+              className="press-tactile link-draw inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2 text-[14px] font-medium lg:min-h-[38px] sm:px-2.5 sm:text-[14px]"
             >
               Skills
             </a>
-          </Magnetic>
-          <Magnetic strength={0.2}>
             <a
               href="/about"
               onClick={handleAbout}
               aria-current={pathname === '/about' ? 'page' : undefined}
-              className="press-tactile link-draw inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-[14px] font-medium sm:text-[15px]"
+              className="press-tactile link-draw inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2 text-[14px] font-medium lg:min-h-[38px] sm:px-2.5 sm:text-[14px]"
               style={{
                 textDecorationLine: pathname === '/about' ? 'underline' : 'none',
                 textUnderlineOffset: '6px',
@@ -84,16 +86,13 @@ export function TopBar({ tone }: TopBarProps) {
             >
               About
             </a>
-          </Magnetic>
-          <Magnetic strength={0.2}>
             <a
               href="/#contact"
               onClick={handleContact}
-              className="press-tactile link-draw inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-[14px] font-medium sm:text-[15px]"
+              className="press-tactile link-draw inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2 text-[14px] font-medium lg:min-h-[38px] sm:px-2.5 sm:text-[14px]"
             >
               Contact
             </a>
-          </Magnetic>
         </div>
       </nav>
     </header>

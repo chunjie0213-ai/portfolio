@@ -5,7 +5,7 @@ import { nextFeatured, PROFILE_CONFIG, type FeaturedProject } from '../data/port
 import { useMotionPreference } from '../hooks/useReducedMotionPreference';
 import { useRouter } from '../hooks/useRouter';
 import { EASE_OUT } from '../lib/motion';
-import { Magnetic, MaskReveal, ReactiveFrame } from './MotionPrimitives';
+import { MaskReveal } from './MotionPrimitives';
 import { ProjectVideo } from './ProjectVideo';
 import { BoardInspector } from './scenes/BoardScene';
 
@@ -20,10 +20,9 @@ export function WorkPage({ project }: WorkPageProps) {
   const next = nextFeatured(project.slug);
 
   const isLightField = project.slug === 'tarumt-chatbot';
-  const subtleBorder = isLightField ? 'rgba(23,23,26,0.14)' : 'rgba(255,255,255,0.16)';
+  const subtleBorder = isLightField ? 'rgba(21,20,18,0.14)' : 'rgba(255,255,255,0.16)';
   const ctaColor = isLightField ? project.color.ink : project.color.accent;
 
-  // Programmatic focus routing after navigation / View Transition
   useEffect(() => {
     const id = window.requestAnimationFrame(() => {
       headingRef.current?.focus({ preventScroll: true });
@@ -52,10 +51,9 @@ export function WorkPage({ project }: WorkPageProps) {
         color: project.color.ink,
       }}
     >
-      <article className="mx-auto max-w-[1280px] px-5 pt-24 pb-20 sm:px-8 lg:px-12 lg:pt-28 lg:pb-28">
+      <article className="page-edge-left page-edge-right pt-24 pb-20 lg:pt-28 lg:pb-28">
         {/* Quiet back link */}
         <div className="mb-8">
-          <Magnetic strength={0.2}>
             <a
               href={`/#scene-${project.slug}`}
               onClick={(e) => {
@@ -71,16 +69,23 @@ export function WorkPage({ project }: WorkPageProps) {
               />
               <span className="link-draw pb-0.5">Back</span>
             </a>
-          </Magnetic>
         </div>
 
-        {/* Title and plain one-line summary rising cleanly out of a mask */}
-        <header className="max-w-[920px]">
-          <MaskReveal delay={0.04}>
+        {/* Title and summary */}
+        <header className="max-w-[980px]">
+          <MaskReveal delay={0.0}>
+            <p
+              className="mb-3 text-[16px]"
+              style={{ color: ctaColor }}
+            >
+              {project.team}, {project.year}
+            </p>
+          </MaskReveal>
+          <MaskReveal delay={0.05}>
             <h1
               ref={headingRef}
               tabIndex={-1}
-              className="font-display w-fit text-[clamp(2.6rem,6.6vw,5.75rem)] leading-[0.98] font-bold tracking-[-0.035em] focus:outline-none"
+              className="font-display w-fit text-[clamp(2.6rem,6.2vw,5.9rem)] leading-[1.06] font-light focus:outline-none"
               style={{
                 color: project.color.ink,
                 viewTransitionName: titleTransitionName,
@@ -91,7 +96,7 @@ export function WorkPage({ project }: WorkPageProps) {
           </MaskReveal>
           <MaskReveal delay={0.14}>
             <p
-              className="mt-5 max-w-[44ch] text-[20px] leading-[1.4] sm:text-[24px]"
+              className="mt-5 max-w-[44ch] text-[20px] leading-[1.42] sm:text-[24px]"
               style={{ color: project.color.ink }}
             >
               {project.line}
@@ -99,7 +104,7 @@ export function WorkPage({ project }: WorkPageProps) {
           </MaskReveal>
         </header>
 
-        {/* Hero object or cover that flies into place from the home scene */}
+        {/* Hero visual */}
         <div className="mt-10 lg:mt-14" style={{ viewTransitionName: visualTransitionName }}>
           {project.scene === 'board' ? (
             <div
@@ -113,7 +118,6 @@ export function WorkPage({ project }: WorkPageProps) {
               />
             </div>
           ) : project.video ? (
-            <ReactiveFrame maxTilt={1.8}>
               <div
                 className="overflow-hidden rounded-2xl border shadow-[0_32px_70px_-24px_rgba(0,0,0,0.45)]"
                 style={{ borderColor: subtleBorder }}
@@ -125,10 +129,8 @@ export function WorkPage({ project }: WorkPageProps) {
                   className="aspect-[16/10] w-full"
                 />
               </div>
-            </ReactiveFrame>
           ) : isPortraitGallery ? (
             <div className="flex justify-center py-4">
-              <ReactiveFrame maxTilt={4}>
                 <div
                   className="w-[260px] overflow-hidden rounded-[34px] border-2 shadow-[0_32px_70px_-24px_rgba(0,0,0,0.45)] sm:w-[300px]"
                   style={{ borderColor: subtleBorder }}
@@ -141,10 +143,8 @@ export function WorkPage({ project }: WorkPageProps) {
                     className="block h-auto w-full object-cover"
                   />
                 </div>
-              </ReactiveFrame>
             </div>
           ) : (
-            <ReactiveFrame maxTilt={2}>
               <div
                 className="overflow-hidden rounded-2xl border shadow-[0_32px_70px_-24px_rgba(0,0,0,0.2)]"
                 style={{ borderColor: subtleBorder }}
@@ -157,28 +157,32 @@ export function WorkPage({ project }: WorkPageProps) {
                   className="block h-auto w-full object-cover"
                 />
               </div>
-            </ReactiveFrame>
           )}
         </div>
 
-        {/* Team, myPart, three facts, stack as one plain line, and link */}
+        {/* Structured metadata, myPart, facts and link */}
         <section
           aria-label="Project details"
           className="mt-12 grid grid-cols-1 gap-10 border-t pt-10 lg:mt-16 lg:grid-cols-12 lg:gap-12 lg:pt-12"
           style={{ borderColor: subtleBorder }}
         >
           <div className="flex flex-col gap-5 lg:col-span-5">
-            <p className="text-[16px] leading-[1.5] opacity-90 sm:text-[17px]">
-              {project.team}, {project.year}
-            </p>
-            <p className="text-[19px] leading-[1.5] font-medium sm:text-[21px]">
+            <span className="text-[16px]">My contribution</span>
+            <p className="text-[19px] leading-[1.5] font-medium sm:text-[22px]">
               {project.myPart}
             </p>
-            <p className="text-[16px] leading-[1.5] opacity-90">
-              {project.stack.join(', ')}
-            </p>
+            <div className="flex flex-wrap gap-2 pt-1">
+              {project.stack.map((tech) => (
+                <span
+                  key={tech}
+                  className="rounded-full border px-3 py-1 text-[14px]"
+                  style={{ borderColor: subtleBorder }}
+                >
+                  {tech}
+                </span>
+              ))}
+            </div>
             <div className="pt-2">
-              <Magnetic strength={0.22}>
                 <a
                   href={project.link.url}
                   target="_blank"
@@ -192,7 +196,6 @@ export function WorkPage({ project }: WorkPageProps) {
                     aria-hidden="true"
                   />
                 </a>
-              </Magnetic>
             </div>
           </div>
 
@@ -215,21 +218,23 @@ export function WorkPage({ project }: WorkPageProps) {
                   delay: reducedMotion ? 0 : idx * 0.08,
                   ease: EASE_OUT,
                 }}
-                className="flex items-start gap-4 border-b pb-5 text-[18px] leading-[1.5] last:border-b-0 last:pb-0 sm:text-[19px]"
+                className="flex items-baseline gap-4 border-b pb-5 text-[18px] leading-[1.5] last:border-b-0 last:pb-0 sm:text-[19px]"
                 style={{ borderColor: subtleBorder }}
               >
                 <span
                   aria-hidden="true"
-                  className="mt-2.5 h-2 w-2 shrink-0 rounded-full"
-                  style={{ backgroundColor: ctaColor }}
-                />
+                  className="tabular-nums shrink-0 text-[13px]"
+                  style={{ color: ctaColor }}
+                >
+                  0{idx + 1}
+                </span>
                 <span>{fact}</span>
               </motion.li>
             ))}
           </motion.ul>
         </section>
 
-        {/* Big images revealing cleanly once with slight scale settle + pointer reaction */}
+        {/* Gallery */}
         {gallery.length > 0 && (
           <section aria-label="Project screenshots" className="mt-16 lg:mt-24">
             <div
@@ -242,11 +247,7 @@ export function WorkPage({ project }: WorkPageProps) {
               {gallery.map((image) => (
                 <motion.figure
                   key={image.src}
-                  initial={
-                    reducedMotion
-                      ? false
-                      : { scale: 0.96, opacity: 0.01 }
-                  }
+                  initial={reducedMotion ? false : { scale: 0.97, opacity: 0.01 }}
                   whileInView={{ scale: 1, opacity: 1 }}
                   viewport={{ once: true, amount: 0.16 }}
                   transition={{
@@ -255,7 +256,6 @@ export function WorkPage({ project }: WorkPageProps) {
                   }}
                   className="flex flex-col gap-3.5"
                 >
-                  <ReactiveFrame maxTilt={isPortraitGallery ? 3.5 : 2}>
                     <div
                       className={`overflow-hidden border ${
                         isPortraitGallery
@@ -273,7 +273,6 @@ export function WorkPage({ project }: WorkPageProps) {
                         className="block h-auto w-full object-cover"
                       />
                     </div>
-                  </ReactiveFrame>
                   <figcaption
                     className={`text-[15px] leading-snug sm:text-[16px] ${
                       isPortraitGallery ? 'text-center' : ''
@@ -289,7 +288,7 @@ export function WorkPage({ project }: WorkPageProps) {
         )}
       </article>
 
-      {/* Next project handover band + quiet readable demo note at the very end */}
+      {/* Next project handover band + quiet readable demo note */}
       <div
         className="pb-safe w-full"
         style={{
@@ -303,14 +302,14 @@ export function WorkPage({ project }: WorkPageProps) {
             e.preventDefault();
             navigate(`/work/${next.slug}`, { viewTransitionSlug: next.slug });
           }}
-          className="group press-tactile block w-full px-5 pt-16 pb-12 transition-opacity duration-200 hover:opacity-95 sm:px-8 lg:px-12 lg:pt-20 lg:pb-14"
+          className="group press-tactile page-edge-left page-edge-right block w-full pt-16 pb-12 transition-opacity duration-200 hover:opacity-95 lg:pt-20 lg:pb-14"
         >
-          <div className="mx-auto flex max-w-[1280px] items-center justify-between gap-6">
+          <div className="flex items-center justify-between gap-6">
             <div>
-              <p className="text-[15px]" style={{ color: next.color.ink }}>
+              <p className="text-[16px]" style={{ color: next.color.ink }}>
                 Next project
               </p>
-              <p className="font-display mt-2 text-[clamp(2rem,5vw,4.25rem)] leading-[1.02] font-bold tracking-[-0.03em]">
+              <p className="font-display mt-2 text-[clamp(2rem,5vw,4.5rem)] leading-[1.02] font-light ">
                 {next.title}
               </p>
             </div>
@@ -321,13 +320,13 @@ export function WorkPage({ project }: WorkPageProps) {
           </div>
         </a>
 
-        <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
+        <div className="page-edge-left page-edge-right">
           <p
             className="border-t pt-6 text-[13px] leading-relaxed"
             style={{
               borderColor:
                 next.slug === 'tarumt-chatbot'
-                  ? 'rgba(23,23,26,0.16)'
+                  ? 'rgba(21,20,18,0.16)'
                   : 'rgba(255,255,255,0.18)',
               color: next.color.ink,
             }}

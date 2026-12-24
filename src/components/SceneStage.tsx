@@ -4,7 +4,7 @@ import { ArrowUpRight } from 'lucide-react';
 import type { FeaturedProject } from '../data/portfolio.config';
 import { useMotionPreference } from '../hooks/useReducedMotionPreference';
 import { useRouter } from '../hooks/useRouter';
-import { Magnetic, MaskReveal } from './MotionPrimitives';
+import { MaskReveal } from './MotionPrimitives';
 
 interface SceneStageProps {
   project: FeaturedProject;
@@ -25,11 +25,9 @@ interface SceneStageProps {
 /**
  * Full-screen sticky stacking handover stage for each of the five featured scenes.
  * - Uses MotionValue + direct compositor DOM updates in rAF (zero React setState per frame).
- * - Plain non-sticky snap anchor sits cleanly before the sticky sheet so CSS scroll-snap
- *   glides and settles accurately without fighting sticky positioning.
- * - Next scene arrives as a rounded sheet (clip-path inset + round corners) that opens
- *   smoothly to full bleed while the previous scene sinks back and darkens.
- * - Title rises out of a mask, then the line, then the "Look closer" link.
+ * - Plain non-sticky snap anchor sits before the sticky sheet so CSS scroll-snap settles accurately.
+ * - Next scene arrives as a subtle architectural sheet (clip-path inset + radius) that opens
+ *   smoothly to full bleed while the previous scene recedes calmly.
  */
 export function SceneStage({ project, index, isLightField = false, children }: SceneStageProps) {
   const { reducedMotion } = useMotionPreference();
@@ -42,9 +40,9 @@ export function SceneStage({ project, index, isLightField = false, children }: S
 
   const enterProgress = useMotionValue(reducedMotion ? 1 : 0);
   const [isInView, setIsInView] = useState(false);
+  const [isCovered, setIsCovered] = useState(false);
   const [hasArrived, setHasArrived] = useState(reducedMotion);
 
-  // Track when this scene is actively on screen (for pausing timers + firing entrance choreography)
   useEffect(() => {
     const outer = outerRef.current;
     if (!outer) return;
@@ -74,7 +72,7 @@ export function SceneStage({ project, index, isLightField = false, children }: S
     return () => observer.disconnect();
   }, [reducedMotion]);
 
-  // Pure rAF compositor-only rounded-sheet entrance & sink-back recede (zero setState per frame!)
+  // Pure rAF compositor-only rounded-sheet entrance & sink-back recede
   useEffect(() => {
     if (reducedMotion) {
       enterProgress.set(1);
@@ -101,36 +99,35 @@ export function SceneStage({ project, index, isLightField = false, children }: S
       const vh = window.innerHeight || 900;
       const anchorTop = anchor.getBoundingClientRect().top;
 
-      // 0 when scene top is at bottom of viewport -> 1 when scene reaches top of viewport
       const enter = Math.max(0, Math.min(1, 1 - anchorTop / vh));
       enterProgress.set(enter);
 
       const isDesktop = window.innerWidth >= 1024;
 
-      // Incoming rounded sheet that opens to full bleed as it reaches top (desktop only, compositor clip-path)
       if (isDesktop && enter > 0.01 && enter < 0.992) {
-        const openT = Math.min(1, Math.max(0, (enter - 0.12) / 0.84));
+        const openT = Math.min(1, Math.max(0, (enter - 0.1) / 0.86));
         const easedOpen = 1 - Math.pow(1 - openT, 3);
-        const insetX = (1 - easedOpen) * 26;
-        const radius = (1 - easedOpen) * 32;
+        const insetX = (1 - easedOpen) * 18;
+        const radius = (1 - easedOpen) * 24;
         inner.style.clipPath = `inset(0px ${insetX.toFixed(1)}px 0px ${insetX.toFixed(1)}px round ${radius.toFixed(1)}px ${radius.toFixed(1)}px 0px 0px)`;
       } else {
         inner.style.clipPath = '';
       }
 
-      // Sink back and darken as the NEXT scene's anchor rises over this scene
       const nextAnchor = outer.nextElementSibling as HTMLElement | null;
       if (isDesktop && nextAnchor && nextAnchor.hasAttribute('data-scene-anchor')) {
         const nextTop = nextAnchor.getBoundingClientRect().top;
         const cover = Math.max(0, Math.min(1, 1 - nextTop / vh));
-        const scale = 1 - cover * 0.065;
-        const shiftY = -cover * 28;
+        setIsCovered(cover > 0.55);
+        const scale = 1 - cover * 0.048;
+        const shiftY = -cover * 22;
         inner.style.transform =
           cover > 0.002 ? `translate3d(0, ${shiftY.toFixed(1)}px, 0) scale(${scale.toFixed(4)})` : '';
         if (scrim) {
-          scrim.style.opacity = (cover * 0.42).toFixed(3);
+          scrim.style.opacity = (cover * 0.36).toFixed(3);
         }
       } else {
+        setIsCovered(false);
         inner.style.transform = '';
         if (scrim) scrim.style.opacity = '0';
       }
@@ -161,9 +158,9 @@ export function SceneStage({ project, index, isLightField = false, children }: S
   const titleTransitionName = isTransitioning ? `work-title-${project.slug}` : undefined;
 
   const titleElement = (
-    <MaskReveal active={hasArrived} delay={0.04}>
+    <MaskReveal active={hasArrived} delay={0.05}>
       <h2
-        className="font-display w-fit text-[clamp(2.35rem,4.75vw,4.65rem)] leading-[0.99] font-bold tracking-[-0.035em]"
+        className="font-display w-fit text-[clamp(2.6rem,min(4.35vw,8.6svh),5.4rem)] leading-[1.08] font-light "
         style={{
           color: project.color.ink,
           viewTransitionName: titleTransitionName,
@@ -175,8 +172,7 @@ export function SceneStage({ project, index, isLightField = false, children }: S
   );
 
   const lookCloserLink = (
-    <MaskReveal active={hasArrived} delay={0.22}>
-      <Magnetic strength={0.22}>
+    <MaskReveal active={hasArrived} delay={0.2}>
         <a
           href={`/work/${project.slug}`}
           onClick={handleLookCloser}
@@ -189,16 +185,16 @@ export function SceneStage({ project, index, isLightField = false, children }: S
             aria-hidden="true"
           />
         </a>
-      </Magnetic>
+
     </MaskReveal>
   );
 
   const copyColumn = (
-    <div className="flex flex-col gap-4 sm:gap-5">
+    <div className="flex flex-col gap-4">
       {titleElement}
       <MaskReveal active={hasArrived} delay={0.13}>
         <p
-          className="max-w-[34ch] text-[18px] leading-[1.45] sm:text-[21px]"
+          className="max-w-[34ch] text-[17px] leading-[1.48] sm:text-[20px] xl:text-[22px]"
           style={{ color: project.color.ink }}
         >
           {project.line}
@@ -210,7 +206,6 @@ export function SceneStage({ project, index, isLightField = false, children }: S
 
   return (
     <>
-      {/* Plain non-sticky snap anchor so CSS scroll-snap settles accurately without fighting sticky */}
       <div
         ref={anchorRef}
         id={`scene-${project.slug}`}
@@ -232,17 +227,17 @@ export function SceneStage({ project, index, isLightField = false, children }: S
           color: project.color.ink,
         }}
       >
-      <div
-        ref={innerRef}
-        className="relative min-h-[100svh] w-full overflow-x-clip will-change-transform"
-        style={{
-          backgroundColor: project.color.field,
-          contain: 'layout paint',
-        }}
-      >
+        <div
+          ref={innerRef}
+          className="relative min-h-[100svh] w-full overflow-x-clip will-change-transform"
+          style={{
+            backgroundColor: project.color.field,
+            contain: 'layout paint',
+          }}
+        >
           {children({
             enterProgress,
-            isInView,
+            isInView: isInView && !isCovered,
             hasArrived,
             viewTransitionName: visualTransitionName,
             onLookCloser: handleLookCloser,
@@ -251,7 +246,6 @@ export function SceneStage({ project, index, isLightField = false, children }: S
             titleElement,
           })}
 
-          {/* Receding depth veil when next scene rises over this one */}
           <div
             ref={scrimRef}
             aria-hidden="true"

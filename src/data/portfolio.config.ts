@@ -45,7 +45,8 @@ export const PROFILE_CONFIG = {
   name: 'Tan Chun Jie',
   internshipWindow: 'Jun to Nov 2027',
   internshipLine: 'Looking for a 5-month software internship, Jun to Nov 2027.',
-  bio: 'I study Software Engineering at TAR UMT in Kuala Lumpur and graduate in November 2027. I like the part where an idea turns into something people can click.',
+  bio: 'I like turning ideas into something people can click.',
+  studyLine: 'Software Engineering at TAR UMT, Kuala Lumpur. Graduating November 2027.',
   locationLabel: 'Kuala Lumpur, Malaysia',
   timezone: 'Asia/Kuala_Lumpur',
   email: 'chunjie0213@gmail.com',
@@ -178,8 +179,8 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
     heroPhrase: 'a campus chatbot',
     scene: 'chat',
     year: '2026',
-    team: 'Solo',
-    myPart: 'All of it: the question set, the model, the tests and the desktop app.',
+    team: 'Coursework',
+    myPart: 'I built the question set, the model, the tests and the desktop app.',
     facts: [
       'It knows 50 campus topics.',
       '93.1% accuracy in 5-fold cross-validation on my own question set.',
@@ -210,6 +211,14 @@ export const CHAT_REPLAY = [
     confidence: 91,
   },
 ] as const;
+
+/** The first exchange in the chatbot scene, as the model answers it in the browser */
+export const CHAT_OPENING = {
+  question: 'how to book discusion room',
+  answer:
+    'The following rooms MUST be booked in advance: Discussion Room, Discussion Room with PC, Individual Study Room, and Presentation Room. Please note: most discussion rooms have a strictly enforced MINIMUM head count (usually 3 or 4 people) to prevent single-person hogging!',
+  note: 'Fixed "discusion" to "discussion". 96% sure.',
+} as const;
 
 /**
  * Real YOLOv8s detections on one HRIPCB test image. Centre and size are percentages
@@ -312,7 +321,6 @@ export const SKILL_GROUPS: SkillGroup[] = [
 export const RECOGNITION_ITEMS = [
   { year: '2026', title: 'First place, TAR UMT Top Coder', note: 'Then took part in the national finals.' },
   { year: '2026', title: 'ImagineHack, Hilti track', note: 'Built ConstructGuard.' },
-  { year: '2024 to 2027', title: 'Bachelor of Software Engineering (Honours), TAR UMT', note: 'Kuala Lumpur.' },
 ] as const;
 
 export function findFeatured(slug: string): FeaturedProject | undefined {
