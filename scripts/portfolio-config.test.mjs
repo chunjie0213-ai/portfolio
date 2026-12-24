@@ -131,7 +131,8 @@ test('mock data is labelled and real brands stay out of the copy', () => {
 });
 
 test('my part is stated truthfully', () => {
-  // The app itself lists three developers, so the site must not claim it was done alone
+  // Three people, one algorithm each; the app runs on mine. Never claim it was done alone
+  assert.equal(findFeatured('tarumt-chatbot').team, 'Team of 3');
   assert.doesNotMatch(Object.values(findFeatured('tarumt-chatbot')).join(' '), /solo|all of it|alone/i);
   for (const slug of ['mylawatan', 'mysumber', 'hripcb-lab']) {
     assert.match(findFeatured(slug).team, /team of 4/i, `${slug} must say it was team work`);

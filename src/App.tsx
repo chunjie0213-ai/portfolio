@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Analytics } from '@vercel/analytics/react';
 import {
   FEATURED_PROJECTS,
@@ -9,7 +9,7 @@ import {
 import { MotionPreferenceProvider, useMotionPreference } from './hooks/useReducedMotionPreference';
 import { useDesktopSceneSnap } from './hooks/useDesktopSceneSnap';
 import { RouterProvider, useRouter } from './hooks/useRouter';
-import { TopBar, type TopBarTone } from './components/TopBar';
+import { TopBar } from './components/TopBar';
 import { OpeningHero } from './components/OpeningHero';
 import { PostcardsScene } from './components/scenes/PostcardsScene';
 import { PhoneScene } from './components/scenes/PhoneScene';
@@ -26,13 +26,6 @@ import { NotFoundPage } from './components/NotFoundPage';
 const shouldEnableAnalytics =
   typeof window !== 'undefined' &&
   !['localhost', '127.0.0.1', ''].includes(window.location.hostname);
-
-const LIGHT_TONE: TopBarTone = {
-  ink: '#1D1D1F',
-  field: '#F5F5F7',
-  isDark: false,
-  transparent: true,
-};
 
 function renderScene(project: FeaturedProject, index: number) {
   switch (project.scene) {
@@ -52,7 +45,6 @@ function renderScene(project: FeaturedProject, index: number) {
 function PortfolioApp() {
   const { pathname, hash, isPopNavigation } = useRouter();
   const { reducedMotion } = useMotionPreference();
-  const [topBarTone, setTopBarTone] = useState<TopBarTone>(LIGHT_TONE);
 
   const workSlug = pathname.startsWith('/work/') ? pathname.slice('/work/'.length) : null;
   const featuredWork = workSlug ? findFeatured(workSlug) : undefined;
@@ -111,71 +103,9 @@ function PortfolioApp() {
     }
   }, [featuredWork, isAbout, isHome]);
 
-  // Adapt TopBar ink and subtle backdrop gradient to whichever scene currently sits under y = 32px
-  useEffect(() => {
-    if (featuredWork) {
-      setTopBarTone({
-        ink: featuredWork.color.ink,
-        field: featuredWork.color.field,
-        isDark: !featuredWork.color.light,
-      });
-      return;
-    }
-    if (!isHome) {
-      setTopBarTone(LIGHT_TONE);
-      return;
-    }
-
-    let rafId = 0;
-
-    const sampleTone = () => {
-      rafId = 0;
-      const nodes = Array.from(
-        document.querySelectorAll<HTMLElement>('[data-topbar-theme]')
-      );
-      let active: HTMLElement | null = null;
-      // Pick the topmost stacked section overlapping y = 32px
-      for (const node of nodes) {
-        const rect = node.getBoundingClientRect();
-        if (rect.top <= 36 && rect.bottom > 36) {
-          active = node;
-        }
-      }
-      if (!active) {
-        setTopBarTone(LIGHT_TONE);
-        return;
-      }
-      const field = active.dataset.topbarField || '#F5F5F7';
-      const ink = active.dataset.topbarInk || '#1D1D1F';
-      const isDark = active.dataset.topbarTheme === 'dark';
-      const transparent = active.dataset.topbarTransparent === 'true';
-      setTopBarTone((prev) =>
-        prev.field === field &&
-        prev.ink === ink &&
-        prev.isDark === isDark &&
-        prev.transparent === transparent
-          ? prev
-          : { field, ink, isDark, transparent }
-      );
-    };
-
-    const onScroll = () => {
-      if (!rafId) rafId = window.requestAnimationFrame(sampleTone);
-    };
-
-    sampleTone();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
-    return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-    };
-  }, [featuredWork, isHome, pathname]);
-
   return (
     <div className="relative min-h-[100svh] bg-[#F5F5F7] text-[#1D1D1F]">
-      <TopBar tone={topBarTone} />
+      <TopBar />
 
       {featuredWork ? (
         <WorkPage project={featuredWork} />

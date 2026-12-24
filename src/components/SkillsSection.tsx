@@ -122,12 +122,9 @@ export function SkillsSection() {
     <section
       ref={sectionRef}
       id="skills"
-      data-topbar-field="#F5F5F7"
-      data-topbar-ink="#1D1D1F"
-      data-topbar-theme="light"
-      data-topbar-transparent="true"
+      data-field="#FBFBFD"
       aria-labelledby="skills-heading"
-      className="snap-scene-anchor page-edge-left page-edge-right relative z-20 flex min-h-[100svh] w-full flex-col justify-center overflow-x-clip bg-[#F5F5F7] pt-24 pb-14 text-[#1D1D1F] lg:h-[100svh] lg:pt-22 lg:pb-8"
+      className="snap-scene-anchor page-edge-left page-edge-right relative z-20 flex min-h-[100svh] w-full flex-col justify-center overflow-x-clip bg-[#FBFBFD] pt-24 pb-14 text-[#1D1D1F] lg:h-[100svh] lg:pt-22 lg:pb-8"
     >
 
       <div className="relative z-10 w-full">
@@ -174,11 +171,11 @@ export function SkillsSection() {
 
         {/* Two columns that start and end level; the cards are sized by screen height so three rows always fit */}
         <div className="flex w-full flex-col gap-8 lg:flex-row lg:items-stretch lg:justify-between lg:gap-12">
-          <dl className="flex flex-col border-b border-[#1D1D1F]/12 lg:min-w-0 lg:flex-1">
+          <dl className="flex flex-col border-b border-[#1D1D1F]/8 lg:min-w-0 lg:flex-1">
             {SKILL_GROUPS.map((group) => (
               <div
                 key={group.title}
-                className="grid grid-cols-[5.25rem_1fr] items-baseline gap-3 border-t border-[#1D1D1F]/12 py-2.5 sm:grid-cols-[6rem_1fr] lg:flex-1 lg:content-center lg:py-1.5"
+                className="grid grid-cols-[5.25rem_1fr] items-baseline gap-3 border-t border-[#1D1D1F]/8 py-2.5 sm:grid-cols-[6rem_1fr] lg:flex-1 lg:content-center lg:py-1.5"
               >
                 <dt className="tabular-nums text-[13px] text-[#515154]">{group.title}</dt>
                 <dd className="flex flex-wrap gap-1.5">
@@ -199,16 +196,16 @@ export function SkillsSection() {
                         onClick={() => toggleSkillLock(skill.name)}
                         className={`press-tactile inline-flex min-h-[44px] cursor-pointer items-center gap-1 rounded-full px-3 py-1 text-[14px] leading-tight font-medium tracking-[-0.015em] transition-colors duration-200 lg:min-h-[34px] xl:text-[15px] ${
                           isSelected
-                            ? 'bg-[#1D1D1F] text-[#F5F5F7] shadow-[0_6px_16px_-8px_rgba(29,29,31,0.45)]'
+                            ? 'bg-[#E3E3E8] text-[#1D1D1F]'
                             : lit
-                              ? 'glass-control text-[#1D1D1F]'
-                              : 'border border-transparent bg-transparent text-[#515154] hover:bg-white/40 hover:text-[#1D1D1F]'
+                              ? 'bg-transparent text-[#1D1D1F]'
+                              : 'bg-transparent text-[#515154] hover:text-[#1D1D1F]'
                         }`}
                       >
                         <span>{skill.name}</span>
                         <sup
                           className={`tabular-nums text-[10px] ${
-                            isSelected ? 'text-[#F5F5F7]/80' : 'text-[#515154]'
+                            isSelected ? 'text-[#515154]' : 'text-[#515154]'
                           }`}
                         >
                           {skill.projects.length}
@@ -246,7 +243,7 @@ export function SkillsSection() {
                     onBlur={() => preview(null)}
                     className={`glass-panel press-tactile group relative block h-full overflow-hidden rounded-[18px] p-2 transition-[transform,box-shadow,border-color] duration-300 ease-out ${
                       isHighlighted
-                        ? 'glass-on -translate-y-0.5'
+                        ? '-translate-y-0.5'
                         : ''
                     }`}
                   >
@@ -268,12 +265,12 @@ export function SkillsSection() {
                         width={1440}
                         height={900}
                         loading="lazy"
-                        className={`block h-full w-full object-contain object-center transition-[opacity,filter,transform] duration-400 ease-out ${
+                        className={`block h-full w-full object-contain object-center transition-[opacity,filter,transform] duration-700 ease-out ${
                           project.isPortrait ? 'pt-1.5' : ''
                         } ${
                           lit
                             ? 'opacity-100 saturate-100 group-hover:scale-[1.02]'
-                            : 'opacity-40 saturate-[0.25]'
+                            : 'opacity-45 saturate-[0.6]'
                         }`}
                       />
                     </div>

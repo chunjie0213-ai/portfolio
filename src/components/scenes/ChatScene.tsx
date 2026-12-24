@@ -149,7 +149,7 @@ function Chat({ isInView, viewTransitionName, copyColumn }: ChatProps) {
               aria-live="polite"
               role="log"
               aria-label="Chat"
-              className="flex h-[300px] flex-col gap-4 overflow-y-auto bg-white/78 p-5 sm:p-6 lg:h-[min(390px,45svh)]"
+              className="flex h-[300px] flex-col gap-4 overflow-y-auto bg-white p-5 sm:p-6 lg:h-[min(390px,45svh)]"
             >
               {messages.map((message) => {
                 const mine = message.from === 'visitor';
@@ -165,7 +165,7 @@ function Chat({ isInView, viewTransitionName, copyColumn }: ChatProps) {
                     <p
                       className={`rounded-[20px] px-4 py-3 text-[15px] leading-[1.5] break-words sm:px-5 sm:text-[16px] ${
                         mine
-                          ? 'rounded-br-[6px] bg-[#1D1D1F] text-white'
+                          ? 'rounded-br-[6px] bg-[#2F7D55] text-white'
                           : 'rounded-bl-[6px] bg-[#E9E9EB] text-[#1D1D1F]'
                       }`}
                     >
@@ -224,12 +224,12 @@ function Chat({ isInView, viewTransitionName, copyColumn }: ChatProps) {
                 onChange={(e) => setDraft(e.target.value)}
                 onFocus={() => void loadCampusModel().catch(() => undefined)}
                 placeholder="Ask about the campus"
-                className="glass-inset min-h-[46px] min-w-0 flex-1 rounded-[16px] px-4 text-[15px] text-[#1D1D1F] placeholder:text-[#515154] sm:px-5 sm:text-[16px]"
+                className="glass-inset min-h-[46px] min-w-0 flex-1 rounded-full px-4 text-[15px] text-[#1D1D1F] placeholder:text-[#515154] sm:px-5 sm:text-[16px]"
               />
               <button
                 type="submit"
                 aria-label="Send"
-                className="press-tactile inline-flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-[16px] bg-[#1D1D1F] text-white hover:bg-[#226241]"
+                className="press-tactile inline-flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#2F7D55] text-white hover:bg-[#226241]"
               >
                 <ArrowUp className="h-5 w-5" aria-hidden="true" />
               </button>

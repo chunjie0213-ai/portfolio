@@ -25,10 +25,10 @@ export interface FeaturedProject {
   facts: [string, string, string];
   stack: string[];
   /**
-   * Flat page colour, as on apple.com: black for photos that glow, white for everyday apps.
-   * Colour itself comes from the product picture; `tile` is the small card behind it.
+   * Page colours stay near white on purpose, as on apple.com: going from black to white between
+   * screens hurts the eyes. Colour comes from the product picture; `tile` is a pale tint behind it.
    */
-  color: { field: string; ink: string; accent: string; tile: string; light?: boolean };
+  color: { field: '#FBFBFD' | '#F5F5F7'; accent: string; tile: string };
   cover: string;
   video?: { src: string; poster: string; alt: string };
   images: ProjectImage[];
@@ -85,7 +85,7 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
       'The server blocks a pass from being used twice.',
     ],
     stack: ['Next.js', 'Supabase', 'Stripe'],
-    color: { field: '#000000', ink: '#F5F5F7', accent: '#FFC629', tile: '#000000' },
+    color: { field: '#FBFBFD', accent: '#9A4A12', tile: '#F2EAE1' },
     cover: '/projects/mylawatan-home.webp',
     video: {
       src: '/demos/mylawatan.mp4',
@@ -117,7 +117,7 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
       'The AI key stays on the server, never in the app.',
     ],
     stack: ['Flutter', 'Supabase', 'Groq'],
-    color: { field: '#FFFFFF', ink: '#1D1D1F', accent: '#0F766E', tile: '#D7EFEB', light: true },
+    color: { field: '#F5F5F7', accent: '#0F766E', tile: '#DFEEEB' },
     cover: '/projects/mysumber-home.webp',
     images: [
       shot('mysumber-home', 'mySumber customer home with a water trend chart', 'Customer home (mock data)', 900, 1948),
@@ -141,7 +141,7 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
       'A hackathon prototype. All the data is simulated.',
     ],
     stack: ['React', 'FastAPI', 'Python'],
-    color: { field: '#1D1D1F', ink: '#F5F5F7', accent: '#FF8A4C', tile: '#1D1D1F' },
+    color: { field: '#FBFBFD', accent: '#2A5BA8', tile: '#E3E9F3' },
     cover: '/projects/constructguard-energy.webp',
     video: {
       src: '/demos/ecosec-constructguard.mp4',
@@ -169,7 +169,7 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
       'Extra contrast made my results worse, so I reported that too.',
     ],
     stack: ['Python', 'YOLOv8', 'OpenCV'],
-    color: { field: '#000000', ink: '#F5F5F7', accent: '#19F59B', tile: '#000000' },
+    color: { field: '#F5F5F7', accent: '#1E7A48', tile: '#E0ECE4' },
     cover: '/projects/hripcb-pcb-yolo-real.webp',
     images: [
       shot('hripcb-detection', 'Detection results in the HRIPCB Lab app', 'A real run: five faults in four seconds'),
@@ -184,15 +184,15 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
     heroPhrase: 'a campus chatbot',
     scene: 'chat',
     year: '2026',
-    team: 'Coursework',
-    myPart: 'I built the question set, the model, the tests and the desktop app.',
+    team: 'Team of 3',
+    myPart: 'Three of us each trained a different algorithm. My neural network scored best, so the app runs on it.',
     facts: [
       'It knows 50 campus topics.',
-      '93.1% accuracy in 5-fold cross-validation on my own question set.',
+      '93.1% accuracy in 5-fold cross-validation on our own question set.',
       'When it is unsure, it asks you to rephrase.',
     ],
     stack: ['Python', 'TensorFlow', 'Tkinter'],
-    color: { field: '#F5F5F7', ink: '#1D1D1F', accent: '#2F7D55', tile: '#E8E8ED', light: true },
+    color: { field: '#FBFBFD', accent: '#2F7D55', tile: '#E8E8ED' },
     cover: '/projects/chatbot-desktop-ui.webp',
     images: [
       shot('chatbot-desktop-ui', 'The chatbot window answering two campus questions', 'The desktop app', 1324, 900),

@@ -54,23 +54,19 @@ export function ContactSection() {
   return (
     <footer
       id="contact"
-      data-topbar-field="#000000"
-      data-topbar-ink="#F5F5F7"
-      data-topbar-theme="dark"
-      data-glass="dark"
-      className="snap-section-start pb-safe page-edge-left page-edge-right relative z-20 flex flex-col overflow-x-clip bg-black pt-24 text-[#F5F5F7] lg:min-h-[100svh] lg:pt-28"
+      className="snap-section-start pb-safe page-edge-left page-edge-right relative z-20 flex flex-col overflow-x-clip bg-[#F5F5F7] pt-24 text-[#1D1D1F] min-h-[100svh] lg:pt-28"
     >
 
       <div className="relative z-10 flex w-full flex-1 flex-col">
         {/* 1. When I am free + local time */}
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#34D399]" />
+          <div className="flex items-start gap-2.5">
+            <span aria-hidden="true" className="mt-[0.5em] h-2 w-2 shrink-0 rounded-full bg-[#34B65A]" />
             <span className="text-[16px]">
               {PROFILE_CONFIG.internshipLine.replace('Jun to Nov 2027.', 'Jun\u00A0to\u00A0Nov\u00A02027.')}
             </span>
           </div>
-          <span className="text-[16px] text-[#A1A1A6] tabular-nums">
+          <span className="text-[16px] text-[#515154] tabular-nums">
             {klTime} in Kuala Lumpur
           </span>
         </div>
@@ -80,7 +76,7 @@ export function ContactSection() {
           <div className="flex flex-col items-start gap-5">
             <a
               href={`mailto:${PROFILE_CONFIG.email}`}
-              className="font-display link-draw-always press-tactile break-all pt-2.5 pb-2 lg:pt-0 lg:pb-1 text-[clamp(1.65rem,5.4vw,5.4rem)] leading-[1.06] font-light text-[#F5F5F7] sm:break-normal"
+              className="font-display link-draw-always press-tactile break-all pt-2.5 pb-3 lg:pt-0 lg:pb-[0.16em] text-[clamp(1.65rem,5.4vw,5.4rem)] leading-[1.06] font-light text-[#1D1D1F] sm:break-normal"
             >
               {PROFILE_CONFIG.email}
             </a>
@@ -90,10 +86,9 @@ export function ContactSection() {
               onClick={handleCopy}
               aria-label={copied ? 'Email address copied' : `Copy ${PROFILE_CONFIG.email}`}
               aria-live="polite"
-              className="glass-control glass-dark press-tactile inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full px-5 text-[14px] font-medium transition-colors duration-200"
+              className="glass-control press-tactile inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full px-5 text-[14px] font-medium transition-colors duration-200"
               style={{
-                borderColor: copied ? '#34D399' : undefined,
-                color: copied ? '#6EE7B7' : '#F5F5F7',
+                color: copied ? '#1E7A48' : '#1D1D1F',
               }}
             >
               {copied ? (
@@ -118,13 +113,13 @@ export function ContactSection() {
         </div>
 
         {/* 3. Where to read more: LinkedIn (HR), GitHub (engineers) + Back to top */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#F5F5F7]/14 pt-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#1D1D1F]/10 pt-6">
           <nav aria-label="Contact links" className="flex flex-wrap items-center gap-3">
             <a
               href={PROFILE_CONFIG.linkedinUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="glass-control glass-dark press-tactile group inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-5 text-[15px] font-medium text-[#F5F5F7]"
+              className="glass-control press-tactile group inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-5 text-[15px] font-medium text-[#1D1D1F]"
             >
               <span>LinkedIn</span>
               <ArrowUpRight
@@ -136,7 +131,7 @@ export function ContactSection() {
               href={PROFILE_CONFIG.githubUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="glass-control glass-dark press-tactile group inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-5 text-[15px] font-medium text-[#F5F5F7]"
+              className="glass-control press-tactile group inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-5 text-[15px] font-medium text-[#1D1D1F]"
             >
               <span>GitHub</span>
               <ArrowUpRight
@@ -149,7 +144,7 @@ export function ContactSection() {
           <button
             type="button"
             onClick={() => glideTo(0, reducedMotion)}
-            className="glass-control glass-dark press-tactile group inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full px-5 text-[14px] font-medium text-[#F5F5F7]"
+            className="glass-control press-tactile group inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full px-5 text-[14px] font-medium text-[#1D1D1F]"
           >
             <span>Back to top</span>
             <ArrowUp
@@ -160,7 +155,7 @@ export function ContactSection() {
         </div>
 
         {/* Truthful mock-data disclosure */}
-        <p className="mt-8 text-[13px] leading-relaxed text-[#A1A1A6]">
+        <p className="mt-8 text-[13px] leading-relaxed text-[#515154]">
           {PROFILE_CONFIG.demoNote}
         </p>
       </div>

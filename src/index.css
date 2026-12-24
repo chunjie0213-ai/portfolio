@@ -11,56 +11,28 @@
   --font-display: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-body: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
 
-  /* Apple iOS Glass Material Tokens — Light default */
-  --glass-bar-bg: rgba(255, 255, 255, 0.64);
-  --glass-panel-bg: rgba(255, 255, 255, 0.56);
-  --glass-control-bg: rgba(255, 255, 255, 0.54);
-  --glass-control-hover: rgba(255, 255, 255, 0.76);
-  --glass-inset-bg: rgba(29, 29, 31, 0.06);
-  --glass-inset-hover: rgba(29, 29, 31, 0.11);
-  --glass-border: rgba(29, 29, 31, 0.11);
-  --glass-edge-top: rgba(255, 255, 255, 0.9);
-  --glass-edge-bottom: rgba(29, 29, 31, 0.09);
-  --glass-shadow-bar: 0 12px 30px -14px rgba(29, 29, 31, 0.18), 0 2px 6px -1px rgba(29, 29, 31, 0.07);
-  --glass-shadow-panel: 0 20px 44px -22px rgba(29, 29, 31, 0.18), 0 2px 8px -2px rgba(29, 29, 31, 0.06);
-  --glass-shadow-control: 0 6px 18px -10px rgba(29, 29, 31, 0.16), 0 1px 3px rgba(29, 29, 31, 0.06);
-  --glass-thumb-bg: rgba(255, 255, 255, 0.94);
-  --glass-thumb-shadow: 0 3px 10px -2px rgba(29, 29, 31, 0.18), inset 0 1px 0 rgba(255, 255, 255, 1);
-  --glass-solid-bar: #f8f8f6;
-  --glass-solid-panel: #f4f4f1;
-  --glass-solid-control: #eeeeea;
+  /* One quiet layer of glass: a soft grey fill, no rim, no bevel, no drop shadow */
+  --glass-bar-bg: rgba(232, 232, 237, 0.72);
+  --glass-panel-bg: #ffffff;
+  --glass-control-bg: rgba(223, 223, 229, 0.64);
+  --glass-control-hover: rgba(211, 211, 218, 0.72);
+  --glass-inset-bg: rgba(29, 29, 31, 0.05);
+  --glass-inset-hover: rgba(29, 29, 31, 0.09);
+  --glass-solid-bar: #ececf0;
+  --glass-solid-control: #e6e6eb;
 }
 
-/* On a pure white page white glass would vanish, so it takes the cool grey Apple uses there */
-[data-glass='gray'],
-[data-glass='light'][data-field='#FFFFFF'] {
-  --glass-panel-bg: rgba(232, 232, 237, 0.5);
-  --glass-control-bg: rgba(232, 232, 237, 0.62);
-  --glass-control-hover: rgba(222, 222, 228, 0.8);
-  --glass-border: rgba(29, 29, 31, 0.07);
-  --glass-shadow-panel: none;
+/* On a near-white page the panel takes the grey instead, so it still reads as a surface */
+[data-field='#FBFBFD'] {
+  --glass-panel-bg: #f3f3f6;
 }
 
-/* Adaptive Dark Glass Material Tokens (for dark project scenes & dark footer) */
-.glass-dark,
-[data-glass='dark'] {
-  --glass-bar-bg: rgba(22, 22, 24, 0.54);
-  --glass-panel-bg: rgba(255, 255, 255, 0.09);
-  --glass-control-bg: rgba(255, 255, 255, 0.11);
-  --glass-control-hover: rgba(255, 255, 255, 0.19);
-  --glass-inset-bg: rgba(255, 255, 255, 0.12);
-  --glass-inset-hover: rgba(255, 255, 255, 0.2);
-  --glass-border: rgba(255, 255, 255, 0.16);
-  --glass-edge-top: rgba(255, 255, 255, 0.3);
-  --glass-edge-bottom: rgba(0, 0, 0, 0.34);
-  --glass-shadow-bar: 0 16px 38px -14px rgba(0, 0, 0, 0.52), 0 2px 8px -2px rgba(0, 0, 0, 0.32);
-  --glass-shadow-panel: 0 24px 54px -24px rgba(0, 0, 0, 0.56), 0 2px 8px -2px rgba(0, 0, 0, 0.28);
-  --glass-shadow-control: 0 8px 20px -10px rgba(0, 0, 0, 0.44), 0 1px 3px rgba(0, 0, 0, 0.24);
-  --glass-thumb-bg: rgba(255, 255, 255, 0.94);
-  --glass-thumb-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  --glass-solid-bar: #1f1f22;
-  --glass-solid-panel: #222225;
-  --glass-solid-control: #2a2a2e;
+/* Only for controls that float on a photo or a video */
+.glass-dark {
+  --glass-bar-bg: rgba(42, 42, 45, 0.62);
+  --glass-control-bg: rgba(42, 42, 45, 0.55);
+  --glass-control-hover: rgba(42, 42, 45, 0.72);
+  --glass-solid-control: #2a2a2d;
 }
 
 @layer base {
@@ -151,87 +123,53 @@
   }
 }
 
-/* ============================================================================
-   Apple iOS Glass Material System (3 levels + nested inset)
-   Static top specular rim + lower edge + soft shadow. Never animates blur.
-   Zero moving glare or pointer-following shine.
-   ============================================================================ */
-
-/* Level 1: Floating bars (Navigation pill, Hero dock) */
+/* Floating bars: the only surfaces that content passes behind, so the only ones that blur */
 .glass-bar {
   background-color: var(--glass-bar-bg);
-  border: 1px solid var(--glass-border);
-  -webkit-backdrop-filter: blur(16px) saturate(175%);
-  backdrop-filter: blur(16px) saturate(175%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
   transform: translateZ(0);
-  box-shadow:
-    inset 0 1px 0 0 var(--glass-edge-top),
-    inset 0 -1px 0 0 var(--glass-edge-bottom),
-    var(--glass-shadow-bar);
 }
 
-/* Level 2: Touchable panels & floating containers (Cards, Chat chrome, Board HUD, About rows) */
+/* Over a tinted tile clear white keeps the tint clean, where grey would muddy it */
+.glass-bar-on-tile {
+  background-color: rgba(255, 255, 255, 0.62);
+}
+
 .glass-panel {
   background-color: var(--glass-panel-bg);
-  border: 1px solid var(--glass-border);
-  -webkit-backdrop-filter: blur(14px) saturate(165%);
-  backdrop-filter: blur(14px) saturate(165%);
-  box-shadow:
-    inset 0 1px 0 0 var(--glass-edge-top),
-    inset 0 -1px 0 0 var(--glass-edge-bottom),
-    var(--glass-shadow-panel);
 }
 
-/* Level 3: Touchable controls (Segmented track, Chips, Switches, Play/Pause, Contact buttons) */
 .glass-control {
   background-color: var(--glass-control-bg);
-  border: 1px solid var(--glass-border);
-  -webkit-backdrop-filter: blur(12px) saturate(160%);
-  backdrop-filter: blur(12px) saturate(160%);
-  box-shadow:
-    inset 0 1px 0 0 var(--glass-edge-top),
-    inset 0 -1px 0 0 var(--glass-edge-bottom),
-    var(--glass-shadow-control);
 }
 
-/* The chosen card or row: a darker rim, same material */
-.glass-on {
-  --glass-border: rgba(29, 29, 31, 0.6);
+.glass-control.glass-dark {
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
 }
 
 .glass-control:hover {
   background-color: var(--glass-control-hover);
 }
 
-/* Nested control inside an existing glass surface (avoids double backdrop-filter) */
 .glass-inset {
   background-color: var(--glass-inset-bg);
-  border: 1px solid var(--glass-border);
-  box-shadow:
-    inset 0 1px 0 0 var(--glass-edge-top),
-    inset 0 -1px 0 0 var(--glass-edge-bottom);
 }
 
 .glass-inset:hover {
   background-color: var(--glass-inset-hover);
 }
 
-/* Active sliding thumb inside iOS segmented controls */
 .glass-thumb {
-  background-color: var(--glass-thumb-bg);
-  box-shadow: var(--glass-thumb-shadow);
+  background-color: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
 }
 
 /* Solid high-contrast fallback when user prefers reduced transparency or browser lacks backdrop-filter */
 @media (prefers-reduced-transparency: reduce) {
   .glass-bar {
     background-color: var(--glass-solid-bar);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-
-  .glass-panel {
-    background-color: var(--glass-solid-panel);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
@@ -246,10 +184,6 @@
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass-bar {
     background-color: var(--glass-solid-bar);
-  }
-
-  .glass-panel {
-    background-color: var(--glass-solid-panel);
   }
 
   .glass-control {
@@ -504,38 +438,34 @@
 }
 
 .usage-slider::-webkit-slider-runnable-track {
-  height: 14px;
+  height: 6px;
   border-radius: 99px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.28);
-  background: linear-gradient(to right, var(--tone) var(--fill), rgba(29, 29, 31, 0.14) var(--fill));
+  background: linear-gradient(to right, var(--tone) var(--fill), rgba(29, 29, 31, 0.1) var(--fill)) no-repeat;
 }
 
 .usage-slider::-moz-range-track {
-  height: 14px;
+  height: 6px;
   border-radius: 99px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: linear-gradient(to right, var(--tone) var(--fill), rgba(29, 29, 31, 0.14) var(--fill));
+  background: linear-gradient(to right, var(--tone) var(--fill), rgba(29, 29, 31, 0.1) var(--fill)) no-repeat;
 }
 
 .usage-slider::-webkit-slider-thumb {
   appearance: none;
-  width: 30px;
-  height: 30px;
-  margin-top: -9px;
+  width: 28px;
+  height: 28px;
+  margin-top: -11px;
   border-radius: 50%;
-  background: rgba(246, 255, 253, 0.96);
-  border: 1px solid rgba(255, 255, 255, 0.95);
-  box-shadow: 0 5px 14px rgba(0, 32, 29, 0.45), inset 0 1px 0 #ffffff;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
 }
 
 .usage-slider::-moz-range-thumb {
-  width: 30px;
-  height: 30px;
-  border: 1px solid rgba(255, 255, 255, 0.95);
+  width: 28px;
+  height: 28px;
+  border: 0;
   border-radius: 50%;
-  background: rgba(246, 255, 253, 0.96);
-  box-shadow: 0 5px 14px rgba(0, 32, 29, 0.45);
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
 }
 
 /* "click." on the About page: soft focus ring that never overlaps the line above */

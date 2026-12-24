@@ -7,9 +7,6 @@ interface GlassSegmentedProps {
   options: string[];
   activeIndex: number;
   onChange: (index: number) => void;
-  dark?: boolean;
-  activeTextColor?: string;
-  inactiveTextColor?: string;
   className?: string;
 }
 
@@ -30,23 +27,15 @@ export function GlassSegmented({
   options,
   activeIndex,
   onChange,
-  dark = true,
-  activeTextColor = '#1D1D1F',
-  inactiveTextColor,
   className = '',
 }: GlassSegmentedProps) {
   const { reducedMotion } = useMotionPreference();
-
-  const inactiveColor =
-    inactiveTextColor ?? (dark ? 'rgba(255, 255, 255, 0.88)' : 'rgba(29, 29, 31, 0.78)');
 
   return (
     <div
       role="group"
       aria-label={label}
-      className={`glass-control inline-flex items-center rounded-full p-1 ${
-        dark ? 'glass-dark' : ''
-      } ${className}`}
+      className={`glass-control inline-flex items-center rounded-full p-1 ${className}`}
     >
       {options.map((opt, i) => {
         const isActive = i === activeIndex;
@@ -56,8 +45,7 @@ export function GlassSegmented({
             type="button"
             aria-pressed={isActive}
             onClick={() => onChange(i)}
-            className="press-tactile relative inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-full px-4 text-[14px] font-medium transition-colors duration-200 sm:text-[15px] lg:min-h-[38px]"
-            style={{ color: isActive ? activeTextColor : inactiveColor }}
+            className="press-tactile relative inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-full px-4 text-[14px] font-medium text-[#1D1D1F] sm:text-[15px] lg:min-h-[36px]"
           >
             {isActive && (
               <motion.span

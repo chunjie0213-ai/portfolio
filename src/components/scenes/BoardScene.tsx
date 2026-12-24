@@ -18,7 +18,7 @@ const BOARD_H = 900;
 const BOARD_ASPECT = BOARD_W / BOARD_H; // 1.6
 
 /** The sweep stops just before the edge, so its handle stays easy to grab */
-const SCAN_END = 95;
+const SCAN_END = 96;
 
 interface CoverBox {
   left: number;
@@ -66,10 +66,6 @@ export function BoardInspector({
     smoothScan,
     (v) => `inset(0 ${Math.max(0, 100 - v).toFixed(2)}% 0 0)`
   );
-  const copperLightMask = useTransform(smoothScan, (v) => {
-    const c = Math.max(0, Math.min(100, v));
-    return `linear-gradient(90deg, transparent ${Math.max(0, c - 13).toFixed(1)}%, rgba(0,0,0,0.95) ${c.toFixed(1)}%, transparent ${Math.min(100, c + 13).toFixed(1)}%)`;
-  });
   const beamLeft = useTransform(smoothScan, (v) => `${Math.max(0, Math.min(100, v)).toFixed(2)}%`);
 
   const [coverBox, setCoverBox] = useState<CoverBox | null>(null);
@@ -349,6 +345,12 @@ export function BoardInspector({
           inset: 0,
         };
 
+  // The wide window crops the board, so the handle sits by the visible part, not the full photo
+  const handleTop =
+    mode === 'cover' && coverBox && coverBox.height > 0
+      ? `${(((coverBox.height + coverBox.top * 2) * 0.89 - coverBox.top) / coverBox.height) * 100}%`
+      : 'min(88%, calc(100% - 34px))';
+
   const effectiveFlags = huntMode
     ? BOARD_FAULTS.map((_, i) => Boolean(foundFlags?.[i]))
     : revealedFlags;
@@ -389,30 +391,8 @@ export function BoardInspector({
               width={BOARD_W}
               height={BOARD_H}
               draggable={false}
-              style={{ filter: 'contrast(1.13) saturate(1.12) brightness(1.06)' }}
+              style={{ filter: 'contrast(1.04) saturate(0.82) brightness(1.08)' }}
               className="block h-full w-full object-fill"
-            />
-          </motion.div>
-        )}
-
-        {!reducedMotion && !huntMode && (
-          <motion.div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 will-change-transform"
-            style={{
-              WebkitMaskImage: copperLightMask,
-              maskImage: copperLightMask,
-              transform: 'translateZ(0)',
-            }}
-          >
-            <img
-              src={BOARD_IMAGE_SRC}
-              alt=""
-              width={BOARD_W}
-              height={BOARD_H}
-              draggable={false}
-              style={{ filter: 'brightness(1.36) contrast(1.22) saturate(1.18)' }}
-              className="block h-full w-full object-fill opacity-80"
             />
           </motion.div>
         )}
@@ -453,7 +433,7 @@ export function BoardInspector({
                       : { opacity: 0, scale: reducedMotion ? 1 : 1.32 }
                   }
                   transition={reducedMotion ? { duration: 0.12 } : SPRING_TACTILE}
-                  className="relative h-full w-full border-2 border-[#19F59B] bg-[#19F59B]/18 shadow-[0_0_0_1px_rgba(0,0,0,0.85)]"
+                  className="relative h-full w-full border-2 border-[#7BE3AE] bg-[#7BE3AE]/18 shadow-[0_0_0_1px_rgba(0,0,0,0.85)]"
                 >
                   <span className="absolute -top-[3px] -left-[3px] h-2 w-2 border-t-2 border-l-2 border-[#F5F5F7]" />
                   <span className="absolute -top-[3px] -right-[3px] h-2 w-2 border-t-2 border-r-2 border-[#F5F5F7]" />
@@ -463,12 +443,12 @@ export function BoardInspector({
                   {pulseCount[i] > 0 && !reducedMotion && (
                     <span
                       key={pulseCount[i]}
-                      className="fault-ping pointer-events-none absolute -inset-1.5 border border-[#19F59B]"
+                      className="fault-ping pointer-events-none absolute -inset-1.5 border border-[#7BE3AE]"
                     />
                   )}
 
                   <span
-                    className={`tabular-nums absolute left-1/2 -translate-x-1/2 whitespace-nowrap bg-[#19F59B] px-1.5 py-0.5 text-[11px] leading-none font-bold text-[#000000] shadow-[0_4px_12px_rgba(0,0,0,0.6)] sm:text-[12px] ${
+                    className={`tabular-nums absolute left-1/2 -translate-x-1/2 whitespace-nowrap bg-[#7BE3AE] px-1.5 py-0.5 text-[11px] leading-none font-bold text-[#000000] shadow-[0_4px_12px_rgba(0,0,0,0.6)] sm:text-[12px] ${
                       placeBelow ? 'top-[calc(100%+6px)]' : 'bottom-[calc(100%+6px)]'
                     }`}
                   >
@@ -486,19 +466,7 @@ export function BoardInspector({
             style={{ left: beamLeft }}
             className="absolute inset-y-0 z-20 -translate-x-1/2"
           >
-            {!reducedMotion && (
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 left-1/2 w-[110px] -translate-x-1/2"
-                style={{
-                  background:
-                    'linear-gradient(90deg, transparent 0%, rgba(25,245,155,0.06) 34%, rgba(233,255,240,0.22) 50%, rgba(25,245,155,0.06) 66%, transparent 100%)',
-                  mixBlendMode: 'screen',
-                }}
-              />
-            )}
-
-            <div className="pointer-events-none relative mx-auto h-full w-[2px] bg-[#19F59B] shadow-[0_0_0_1px_rgba(0,0,0,0.55)]" />
+            <div className="pointer-events-none relative mx-auto h-full w-[2px] bg-white/90 shadow-[0_0_0_1px_rgba(0,0,0,0.55)]" />
 
             <div
               ref={sliderRef}
@@ -511,10 +479,10 @@ export function BoardInspector({
               aria-valuenow={reducedMotion ? 100 : initialScan}
               aria-valuetext={`${revealedFlags.filter(Boolean).length} of ${BOARD_FAULTS.length} faults revealed`}
               onKeyDown={handleSliderKeyDown}
-              style={{ border: '2px solid #19F59B', backgroundColor: 'rgba(0,0,0,0.62)' }}
-              className="glass-control glass-dark press-tactile absolute top-[79%] left-1/2 flex h-[52px] w-[52px] -translate-x-1/2 -translate-y-1/2 cursor-ew-resize items-center justify-center rounded-full text-[#F5F5F7] transition-transform duration-150 ease-out hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F5F5F7]"
+              style={{ top: handleTop }}
+              className="glass-control glass-dark press-tactile absolute left-1/2 flex h-[52px] w-[52px] -translate-x-1/2 -translate-y-1/2 cursor-ew-resize items-center justify-center rounded-full text-white transition-transform duration-150 ease-out hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F5F5F7]"
             >
-              <MoveHorizontal className="h-5 w-5 text-[#19F59B]" aria-hidden="true" />
+              <MoveHorizontal className="h-5 w-5" aria-hidden="true" />
             </div>
           </motion.div>
         )}
@@ -611,9 +579,47 @@ function BoardInner({
   };
 
   return (
-    <div className="relative flex min-h-[100svh] w-full flex-col justify-between overflow-x-clip bg-[#000000]">
-      {/* Desktop full-bleed optical PCB inspector */}
-      <div className="hidden lg:block lg:absolute lg:inset-0" style={{ viewTransitionName }}>
+    <div className="page-edge-left page-edge-right relative flex min-h-[100svh] w-full flex-col justify-center gap-7 pt-24 pb-10 lg:h-[100svh] lg:pt-22 lg:pb-8">
+      {/* Copy on the left margin, the question on the right margin, the board under both */}
+      <div className="flex w-full flex-col justify-between gap-6 lg:flex-row lg:items-end">
+        <div className="max-w-[680px]">{copyColumn}</div>
+
+        <div className="glass-panel flex w-full max-w-[390px] flex-col gap-3 rounded-[22px] p-5">
+          <p className="text-[16px] leading-snug" aria-live="polite">
+            {huntMode
+              ? huntFeedback
+              : 'Five faults found. Drag the bar or try spotting them yourself.'}
+          </p>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {huntMode ? (
+              <button
+                type="button"
+                onClick={revealAll}
+                className="press-tactile inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full bg-[#1D1D1F] px-4.5 py-1.5 text-[14px] font-medium text-white hover:bg-[#3A3A3C] lg:min-h-[38px]"
+              >
+                <ScanLine className="h-4 w-4" aria-hidden="true" />
+                <span>Show me</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={startHunt}
+                className="press-tactile inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full bg-[#1D1D1F] px-4.5 py-1.5 text-[14px] font-medium text-white hover:bg-[#3A3A3C] lg:min-h-[38px]"
+              >
+                <Crosshair className="h-4 w-4" aria-hidden="true" />
+                <span>Let me try</span>
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Desktop: a wide window onto the board; every fault stays inside it */}
+      <div
+        className="hidden min-h-0 w-full flex-1 overflow-hidden rounded-[24px] shadow-[0_16px_40px_-28px_rgba(0,0,0,0.22)] lg:block"
+        style={{ viewTransitionName }}
+      >
         <BoardInspector
           mode="cover"
           autoSweepActive={false}
@@ -626,53 +632,8 @@ function BoardInner({
         />
       </div>
 
-      {/* Top scrim on desktop so headline + floating glass card read cleanly above the fault band */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none hidden lg:block lg:absolute lg:inset-x-0 lg:top-0 lg:z-10 lg:h-[50%]"
-        style={{
-          background:
-            'linear-gradient(180deg, rgba(0,0,0,0.96) 0%, rgba(0,0,0,0.88) 58%, rgba(0,0,0,0) 100%)',
-        }}
-      />
-
-      {/* Top row: Copy aligned to left page margin, floating glass challenge HUD aligned to right page margin */}
-      <div className="page-edge-left page-edge-right pointer-events-none relative z-20 flex w-full flex-col justify-between gap-6 pt-24 pb-5 lg:flex-row lg:items-start lg:pt-24">
-        <div className="pointer-events-auto max-w-[680px]">{copyColumn}</div>
-
-        <div className="glass-panel glass-dark pointer-events-auto flex w-full max-w-[390px] flex-col gap-3 rounded-[22px] p-4 text-[#F5F5F7]">
-          <p className="text-[16px] leading-snug text-[#F5F5F7]" aria-live="polite">
-            {huntMode
-              ? huntFeedback
-              : 'Five faults found. Drag the bar or try spotting them yourself.'}
-          </p>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {huntMode ? (
-              <button
-                type="button"
-                onClick={revealAll}
-                className="press-tactile inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full bg-[#19F59B] px-4 py-1.5 text-[14px] font-semibold text-[#000000] transition-colors hover:bg-[#52FBB4] lg:min-h-[38px]"
-              >
-                <ScanLine className="h-4 w-4" aria-hidden="true" />
-                <span>Show me</span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={startHunt}
-                className="press-tactile inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full bg-[#19F59B] px-4 py-1.5 text-[14px] font-semibold text-[#000000] transition-colors hover:bg-[#52FBB4] lg:min-h-[38px]"
-              >
-                <Crosshair className="h-4 w-4" aria-hidden="true" />
-                <span>Let me try</span>
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Mobile & Tablet (<1024px): full-width 16:10 board */}
-      <div className="relative z-10 my-auto w-full px-0 pb-12 lg:hidden">
+      {/* Phones and tablets: the whole 16:10 board */}
+      <div className="w-full overflow-hidden rounded-[18px] lg:hidden">
         <BoardInspector
           mode="contain-band"
           autoSweepActive={false}

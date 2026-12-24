@@ -71,7 +71,7 @@ export function PostcardsScene({ project, index }: { project: FeaturedProject; i
               {copyColumn}
 
               <ul
-                className="flex flex-wrap gap-1.5 lg:flex-col lg:gap-1"
+                className="-ml-3.5 grid grid-cols-2 justify-items-start gap-x-2 gap-y-1 lg:-ml-4 lg:flex lg:flex-col"
                 aria-label="MYLawatan screens"
               >
                 {slides.map(({ label }, i) => {
@@ -100,14 +100,14 @@ export function PostcardsScene({ project, index }: { project: FeaturedProject; i
                         onBlur={() => setHeld(false)}
                         className={`press-tactile flex min-h-[44px] cursor-pointer items-center gap-3 rounded-full px-3.5 text-left text-[15px] transition-colors duration-200 lg:min-h-[40px] lg:w-fit lg:px-4 lg:text-[17px] ${
                           isActive
-                            ? 'glass-control glass-dark font-medium text-[#FFC629]'
-                            : 'text-[#F5F5F7]/82 hover:bg-white/8 hover:text-[#F5F5F7]'
+                            ? 'glass-control font-medium text-[#1D1D1F]'
+                            : 'text-[#515154] hover:text-[#1D1D1F]'
                         }`}
                       >
                         <span
                           aria-hidden="true"
                           className={`h-1.5 w-1.5 rounded-full transition-opacity duration-200 ${
-                            isActive ? 'bg-[#FFC629] opacity-100' : 'bg-[#F5F5F7]/40 opacity-60'
+                            isActive ? 'bg-[#9A4A12] opacity-100' : 'bg-[#1D1D1F]/25'
                           }`}
                         />
                         <span>{label}</span>
@@ -130,7 +130,7 @@ export function PostcardsScene({ project, index }: { project: FeaturedProject; i
                 onPointerEnter={(e) => e.pointerType === 'mouse' && setHeld(true)}
                 onPointerLeave={() => setHeld(false)}
                 style={{ viewTransitionName }}
-                className="relative aspect-[16/10] w-full max-w-[min(100%,calc(55svh*1.6))] overflow-hidden rounded-[20px] bg-[#000000] shadow-[0_38px_80px_-30px_rgba(0,0,0,0.75)]"
+                className="relative aspect-[16/10] w-full max-w-[min(100%,calc(55svh*1.6))] overflow-hidden rounded-[20px] bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.07),0_16px_40px_-28px_rgba(0,0,0,0.22)]"
               >
                 <Curtain
                   active={current}
@@ -151,7 +151,7 @@ export function PostcardsScene({ project, index }: { project: FeaturedProject; i
                     return (
                       <div
                         className="flex h-full w-full items-center justify-center"
-                        style={{ backgroundColor: s.isVendor ? '#F6F8FA' : '#000000' }}
+                        style={{ backgroundColor: '#FFFFFF' }}
                       >
                         <img
                           src={s.image.src}
@@ -170,12 +170,12 @@ export function PostcardsScene({ project, index }: { project: FeaturedProject; i
 
               {/* Caption + glass Play/Pause button flush on the right margin */}
               <div className="mt-3 flex w-full max-w-[min(100%,calc(55svh*1.6))] items-center justify-between gap-4">
-                <p className="text-[15px] text-[#F5F5F7]/88">{activeSlide.image.caption}</p>
+                <p className="text-[15px] text-[#515154]">{activeSlide.image.caption}</p>
                 <button
                   type="button"
                   onClick={() => setPlaying((p) => !p)}
                   aria-label={playing ? 'Pause screens' : 'Play screens'}
-                  className="glass-control glass-dark press-tactile inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#F5F5F7]"
+                  className="glass-control press-tactile inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#1D1D1F]"
                 >
                   {playing ? (
                     <Pause className="h-4 w-4" aria-hidden="true" />
@@ -188,7 +188,7 @@ export function PostcardsScene({ project, index }: { project: FeaturedProject; i
               {/* Interactive glass rule buttons */}
               <div className="mt-4 w-full max-w-[min(100%,calc(55svh*1.6))]">
                 <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Try a server rule">
-                  <span className="mr-1 w-full text-[15px] text-[#F5F5F7] sm:w-auto">
+                  <span className="mr-1 w-full text-[15px] text-[#1D1D1F] sm:w-auto">
                     Try to break it:
                   </span>
                   {RULES.map(({ label }, i) => {
@@ -201,8 +201,8 @@ export function PostcardsScene({ project, index }: { project: FeaturedProject; i
                         onClick={() => selectRule(i)}
                         className={`press-tactile min-h-[44px] cursor-pointer rounded-full px-4 text-[14px] font-medium transition-colors duration-200 lg:min-h-[40px] ${
                           isSelected
-                            ? 'bg-[#FFC629] text-[#1D1D1F] shadow-[0_8px_20px_-8px_rgba(255,198,41,0.55)]'
-                            : 'glass-control glass-dark text-[#F5F5F7]'
+                            ? 'bg-[#1D1D1F] text-[#F5F5F7]'
+                            : 'glass-control text-[#1D1D1F]'
                         }`}
                       >
                         {label}
@@ -217,15 +217,15 @@ export function PostcardsScene({ project, index }: { project: FeaturedProject; i
                       <li key={`${rule}-${step}`} className="relative pt-3 text-[14px] leading-snug sm:text-[16px]">
                         <motion.span
                           aria-hidden="true"
-                          className={`absolute inset-x-0 top-0 h-[3px] origin-left rounded-full ${
-                            i === 2 ? 'bg-[#FFC629]' : 'bg-[#F5F5F7]/40'
+                          className={`absolute inset-x-0 top-0 h-[2px] origin-left rounded-full ${
+                            i === 2 ? 'bg-[#9A4A12]' : 'bg-[#1D1D1F]/14'
                           }`}
                           initial={reducedMotion ? false : { scaleX: 0 }}
                           animate={{ scaleX: 1 }}
                           transition={{ duration: 0.42, delay: i * 0.42, ease: EASE_OUT }}
                         />
                         <motion.span
-                          className={`block ${i === 2 ? 'font-medium text-[#FFC629]' : 'text-[#F5F5F7]/92'}`}
+                          className={`block ${i === 2 ? 'font-medium text-[#9A4A12]' : 'text-[#515154]'}`}
                           initial={reducedMotion ? false : { opacity: 0, y: 8 }}
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ duration: 0.42, delay: i * 0.42 + 0.14, ease: EASE_OUT }}

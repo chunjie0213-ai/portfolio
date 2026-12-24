@@ -28,7 +28,6 @@ interface SceneStageProps {
  * - Uses MotionValue + direct compositor DOM updates in rAF (zero React setState per frame).
  */
 export function SceneStage({ project, index, children }: SceneStageProps) {
-  const isLightField = Boolean(project.color.light);
   const { reducedMotion } = useMotionPreference();
   const { navigate, activeTransitionSlug } = useRouter();
 
@@ -163,7 +162,7 @@ export function SceneStage({ project, index, children }: SceneStageProps) {
           project.slug === 'tarumt-chatbot' ? 'min-[1280px]:whitespace-nowrap' : ''
         }`}
         style={{
-          color: project.color.ink,
+          color: '#1D1D1F',
           viewTransitionName: titleTransitionName,
         }}
       >
@@ -195,7 +194,7 @@ export function SceneStage({ project, index, children }: SceneStageProps) {
       <MaskReveal active={hasArrived} delay={0.13}>
         <p
           className="max-w-[34ch] text-[17px] leading-[1.48] sm:text-[19px] xl:text-[21px]"
-          style={{ color: project.color.ink }}
+          style={{ color: '#1D1D1F' }}
         >
           {project.line}
         </p>
@@ -216,17 +215,13 @@ export function SceneStage({ project, index, children }: SceneStageProps) {
       <section
         ref={outerRef}
         data-scene-stack="true"
-        data-topbar-field={project.color.field}
-        data-topbar-ink={project.color.ink}
-        data-topbar-theme={isLightField ? 'light' : 'dark'}
         data-field={project.color.field}
-        data-glass={isLightField ? 'light' : 'dark'}
         aria-label={project.title}
         className={reducedMotion ? 'relative w-full' : 'relative w-full lg:sticky lg:top-0'}
         style={{
           zIndex: 10 + index,
           backgroundColor: 'transparent',
-          color: project.color.ink,
+          color: '#1D1D1F',
         }}
       >
         <div

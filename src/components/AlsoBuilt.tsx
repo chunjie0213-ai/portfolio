@@ -5,12 +5,8 @@ export function AlsoBuilt() {
   return (
     <section
       id="more"
-      data-topbar-field="#FFFFFF"
-      data-glass="gray"
-      data-topbar-ink="#1D1D1F"
-      data-topbar-theme="light"
       aria-labelledby="also-built-heading"
-      className="snap-section-start page-edge-left page-edge-right relative z-20 flex flex-col justify-center overflow-x-clip bg-white pt-24 pb-16 text-[#1D1D1F] lg:min-h-[100svh] lg:pt-24 lg:pb-12"
+      className="snap-section-start page-edge-left page-edge-right relative z-20 flex flex-col justify-center overflow-x-clip bg-[#F5F5F7] pt-24 pb-16 text-[#1D1D1F] lg:min-h-[100svh] lg:pt-24 lg:pb-12"
     >
 
       <div className="relative z-10 w-full">
