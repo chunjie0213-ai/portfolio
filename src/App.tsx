@@ -6,7 +6,8 @@ import {
   findFeatured,
   type FeaturedProject,
 } from './data/portfolio.config';
-import { MotionPreferenceProvider } from './hooks/useReducedMotionPreference';
+import { MotionPreferenceProvider, useMotionPreference } from './hooks/useReducedMotionPreference';
+import { useDesktopSceneSnap } from './hooks/useDesktopSceneSnap';
 import { RouterProvider, useRouter } from './hooks/useRouter';
 import { TopBar, type TopBarTone } from './components/TopBar';
 import { OpeningHero } from './components/OpeningHero';
@@ -15,6 +16,7 @@ import { PhoneScene } from './components/scenes/PhoneScene';
 import { BoardScene } from './components/scenes/BoardScene';
 import { MonitorScene } from './components/scenes/MonitorScene';
 import { ChatScene } from './components/scenes/ChatScene';
+import { SkillsSection } from './components/SkillsSection';
 import { AlsoBuilt } from './components/AlsoBuilt';
 import { ContactSection } from './components/ContactSection';
 import { WorkPage } from './components/WorkPage';
@@ -48,7 +50,8 @@ function renderScene(project: FeaturedProject, index: number) {
 }
 
 function PortfolioApp() {
-  const { pathname, hash } = useRouter();
+  const { pathname, hash, isPopNavigation } = useRouter();
+  const { reducedMotion } = useMotionPreference();
   const [topBarTone, setTopBarTone] = useState<TopBarTone>(LIGHT_TONE);
 
   const workSlug = pathname.startsWith('/work/') ? pathname.slice('/work/'.length) : null;
@@ -60,6 +63,16 @@ function PortfolioApp() {
     pathname === '/projects' || pathname === '/archive' || isOtherWorkUrl;
   const isAbout = pathname === '/about';
   const isHome = pathname === '/' || isLegacyMoreRoute;
+
+  // Enable gentle CSS proximity snap + single-flick desktop glider on the Home route
+  useEffect(() => {
+    document.documentElement.classList.toggle('home-snap', isHome);
+    return () => {
+      document.documentElement.classList.remove('home-snap');
+    };
+  }, [isHome]);
+
+  useDesktopSceneSnap(isHome && !reducedMotion);
 
   // Scroll cleanly to #more when visiting legacy public URLs (/projects, /archive, /work/<other>)
   useEffect(() => {
@@ -73,9 +86,9 @@ function PortfolioApp() {
     return () => window.cancelAnimationFrame(id);
   }, [isLegacyMoreRoute, pathname]);
 
-  // Handle initial load with hash on home route (e.g. /#contact or /#scene-mylawatan)
+  // Handle initial/forward load with hash on home route (never override popstate scroll restoration!)
   useEffect(() => {
-    if (!isHome || !hash || isLegacyMoreRoute) return;
+    if (!isHome || !hash || isLegacyMoreRoute || isPopNavigation) return;
     const id = window.requestAnimationFrame(() => {
       const target = document.getElementById(hash);
       if (target) {
@@ -83,7 +96,7 @@ function PortfolioApp() {
       }
     });
     return () => window.cancelAnimationFrame(id);
-  }, [isHome, hash, isLegacyMoreRoute]);
+  }, [isHome, hash, isLegacyMoreRoute, isPopNavigation]);
 
   // Keep browser tab title accurate (no em dashes)
   useEffect(() => {
@@ -175,6 +188,7 @@ function PortfolioApp() {
             <div className="relative">
               {FEATURED_PROJECTS.map((project, index) => renderScene(project, index))}
             </div>
+            <SkillsSection />
             <AlsoBuilt />
           </main>
           <ContactSection />

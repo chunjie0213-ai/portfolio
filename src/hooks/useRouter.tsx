@@ -19,6 +19,7 @@ interface NavigateOptions {
 interface RouterContextValue {
   pathname: string;
   hash: string;
+  isPopNavigation: boolean;
   activeTransitionSlug: string | null;
   navigate: (to: string, options?: NavigateOptions) => void;
 }
@@ -26,6 +27,7 @@ interface RouterContextValue {
 const RouterContext = createContext<RouterContextValue>({
   pathname: '/',
   hash: '',
+  isPopNavigation: false,
   activeTransitionSlug: null,
   navigate: () => {},
 });
@@ -54,6 +56,7 @@ export function RouterProvider({ children }: { children: ReactNode }) {
   const [hash, setHash] = useState<string>(() =>
     typeof window !== 'undefined' ? normalizeHash(window.location.hash) : ''
   );
+  const [isPopNavigation, setIsPopNavigation] = useState(false);
   const [activeTransitionSlug, setActiveTransitionSlug] = useState<string | null>(null);
 
   const scrollPositionsRef = useRef<Map<string, number>>(new Map());
@@ -100,11 +103,17 @@ export function RouterProvider({ children }: { children: ReactNode }) {
     return () => window.clearTimeout(timer);
   }, []);
 
+  // Temporarily pause CSS scroll-snap during exact programmatic restoration so snap never nudges savedY
   const restoreScrollTo = useCallback((y: number) => {
+    const html = document.documentElement;
+    html.style.scrollSnapType = 'none';
     window.requestAnimationFrame(() => {
       window.scrollTo({ top: y, left: 0, behavior: 'auto' });
       window.requestAnimationFrame(() => {
         window.scrollTo({ top: y, left: 0, behavior: 'auto' });
+        window.setTimeout(() => {
+          html.style.scrollSnapType = '';
+        }, 80);
       });
     });
   }, []);
@@ -127,7 +136,6 @@ export function RouterProvider({ children }: { children: ReactNode }) {
   // Browser back / forward handler with exact scroll restoration
   useEffect(() => {
     const onPopState = (event: PopStateEvent) => {
-      // Save scroll of the page we're leaving before updating key
       if (currentKeyRef.current) {
         scrollPositionsRef.current.set(currentKeyRef.current, window.scrollY);
       }
@@ -139,6 +147,7 @@ export function RouterProvider({ children }: { children: ReactNode }) {
 
       const savedY = scrollPositionsRef.current.get(nextKey);
 
+      setIsPopNavigation(true);
       setPathname(nextPath);
       setHash(nextHash);
 
@@ -180,7 +189,6 @@ export function RouterProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      // Save leaving page's scroll position
       if (currentKeyRef.current) {
         scrollPositionsRef.current.set(currentKeyRef.current, window.scrollY);
       }
@@ -191,6 +199,7 @@ export function RouterProvider({ children }: { children: ReactNode }) {
       currentKeyRef.current = nextKey;
 
       const commitUpdate = () => {
+        setIsPopNavigation(false);
         setPathname(targetPath);
         setHash(targetHash);
         if (!targetHash) {
@@ -205,7 +214,6 @@ export function RouterProvider({ children }: { children: ReactNode }) {
         typeof document.startViewTransition === 'function';
 
       if (canUseViewTransition && slug) {
-        // Assign the dynamic view-transition-name on the source element BEFORE snapshot
         flushSync(() => {
           setActiveTransitionSlug(slug);
         });
@@ -231,7 +239,7 @@ export function RouterProvider({ children }: { children: ReactNode }) {
   );
 
   return (
-    <RouterContext.Provider value={{ pathname, hash, activeTransitionSlug, navigate }}>
+    <RouterContext.Provider value={{ pathname, hash, isPopNavigation, activeTransitionSlug, navigate }}>
       {children}
     </RouterContext.Provider>
   );

@@ -51,6 +51,9 @@ export const PROFILE_CONFIG = {
   email: 'chunjie0213@gmail.com',
   githubUrl: 'https://github.com/chunjie0213-ai',
   linkedinUrl: 'https://www.linkedin.com/in/tanchunjie-profile',
+  /** Shown at the bottom of the home page and on every work page */
+  demoNote:
+    'Student projects. Screens show mock data, not real customers, sales or incidents. Any brand names belong to their owners, who are not involved.',
 } as const;
 
 const shot = (
@@ -70,10 +73,10 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
     scene: 'postcards',
     year: '2026',
     team: 'Team of 4, final-year project',
-    myPart: 'I lead the team and own the vendor side: shops, outlets, orders and promotions.',
+    myPart: 'I lead the team and built the vendor portal, screens and backend: outlets, products, orders, vouchers, refunds and settlement.',
     facts: [
-      'All 13 states and 3 federal territories sit on one map.',
-      'Event staff can only scan passes for their own event.',
+      'Outlet managers only reach the outlets they are assigned to.',
+      'A refund pauses the handover and puts the stock back.',
       'The server blocks a pass from being used twice.',
     ],
     stack: ['Next.js', 'Supabase', 'Stripe'],
@@ -85,10 +88,11 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
       alt: 'The Explore page: the Penang postcard opens from the map and flips over',
     },
     images: [
+      shot('mylawatan-vendor-portal', 'Vendor portal dashboard with orders to fulfil, revenue and a sales chart', 'The vendor portal I built (mock data)', 1900, 938),
       shot('mylawatan-home', 'MYLawatan home page with a night market photo', 'Home, with today’s event up front'),
+      shot('mylawatan-outlet', 'Forest Canopy KL outlet page with its location, contact and booking buttons', 'An outlet page, run by its vendor (mock data)'),
       shot('mylawatan-map', 'Map of Malaysia with a postcard for every state', 'Every state has a postcard'),
-      shot('mylawatan-event', 'Pop-up Fiesta event page with its tour stops and dates', 'One event, five stops (demo data)'),
-      shot('mylawatan-penang', 'Penang destination page', 'A page for each place'),
+      shot('mylawatan-event', 'Pop-up Fiesta event page with its tour stops and dates', 'One event, five stops (mock data)'),
     ],
     link: { url: 'https://mylawatan.my', label: 'Visit mylawatan.my' },
   },
@@ -110,10 +114,9 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
     color: { field: '#0F766E', ink: '#F1FFFC', accent: '#CFFBF2' },
     cover: '/projects/mysumber-home.webp',
     images: [
-      shot('mysumber-home', 'mySumber customer home with a water trend chart', 'Customer home', 900, 1948),
-      shot('mysumber-water-usage', 'mySumber monthly water usage', 'Monthly water use', 900, 1948),
-      shot('mysumber-admin-home', 'mySumber admin dashboard', 'Admin dashboard', 900, 1948),
-      shot('mysumber-mall', 'mySumber list of malls with water and electricity readings', 'Every mall, with its readings', 900, 1948),
+      shot('mysumber-home', 'mySumber customer home with a water trend chart', 'Customer home (mock data)', 900, 1948),
+      shot('mysumber-water-usage', 'mySumber monthly water usage', 'Monthly water use (mock data)', 900, 1948),
+      shot('mysumber-admin-home', 'mySumber admin dashboard', 'Admin dashboard (mock data)', 900, 1948),
     ],
     link: { url: 'https://github.com/chunjie0213-ai/mySumber', label: 'See the code' },
   },
@@ -163,8 +166,8 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
       alt: 'Moving from the energy page to the security page in ConstructGuard',
     },
     images: [
-      shot('constructguard-energy', 'ConstructGuard energy page with simulated data', 'Where the energy goes'),
-      shot('constructguard-security', 'ConstructGuard security page with simulated incidents', 'What needs fixing first'),
+      shot('constructguard-energy', 'ConstructGuard energy page with simulated data', 'Where the energy goes (mock data)'),
+      shot('constructguard-security', 'ConstructGuard security page with simulated incidents', 'What needs fixing first (mock data)'),
     ],
     link: { url: 'https://github.com/chunjie0213-ai/EcoSec-ConstructGuard', label: 'See the code' },
   },
@@ -252,6 +255,57 @@ export const OTHER_PROJECTS: OtherProject[] = [
     stack: 'PHP, MySQL',
     image: '/projects/homez-storefront.webp',
     url: 'https://github.com/chunjie0213-ai/homez-ecommerce',
+  },
+];
+
+export interface SkillGroup {
+  title: string;
+  /** Each skill lists the projects whose code uses it */
+  skills: { name: string; projects: string[] }[];
+}
+
+export const SKILL_GROUPS: SkillGroup[] = [
+  {
+    title: 'Web',
+    skills: [
+      { name: 'React', projects: ['mylawatan', 'ecosec-constructguard', 'truebites'] },
+      { name: 'Next.js', projects: ['mylawatan'] },
+      { name: 'TypeScript', projects: ['mylawatan'] },
+      { name: 'Tailwind CSS', projects: ['mylawatan', 'ecosec-constructguard', 'truebites'] },
+    ],
+  },
+  {
+    title: 'Backend',
+    skills: [
+      { name: 'Supabase', projects: ['mylawatan', 'mysumber', 'truebites'] },
+      { name: 'PostgreSQL', projects: ['mylawatan', 'mysumber', 'truebites'] },
+      { name: 'FastAPI', projects: ['ecosec-constructguard'] },
+      { name: 'Node.js', projects: ['truebites'] },
+      { name: 'Stripe', projects: ['mylawatan', 'homez-ecommerce'] },
+      { name: 'PHP', projects: ['homez-ecommerce'] },
+      { name: 'Java', projects: ['tarumt-library'] },
+    ],
+  },
+  {
+    title: 'Mobile',
+    skills: [{ name: 'Flutter', projects: ['mysumber'] }],
+  },
+  {
+    title: 'AI',
+    skills: [
+      { name: 'Python', projects: ['hripcb-lab', 'tarumt-chatbot', 'ecosec-constructguard', 'obesity-prediction'] },
+      { name: 'YOLOv8', projects: ['hripcb-lab'] },
+      { name: 'OpenCV', projects: ['hripcb-lab'] },
+      { name: 'TensorFlow', projects: ['tarumt-chatbot'] },
+      { name: 'scikit-learn', projects: ['obesity-prediction'] },
+    ],
+  },
+  {
+    title: 'Testing',
+    skills: [
+      { name: 'Playwright', projects: ['mylawatan', 'truebites'] },
+      { name: 'Vitest', projects: ['mylawatan'] },
+    ],
   },
 ];
 

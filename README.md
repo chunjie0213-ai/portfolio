@@ -38,6 +38,10 @@ No environment variables are needed.
 | `scripts/portfolio-config.test.mjs` | The checks run by `npm test` |
 | `vercel.json`, `public/_redirects` | Routing and cache settings for Vercel, Netlify or Cloudflare Pages |
 
+## Mock data
+
+These are student projects. The screenshots and recordings show mock data, not real customers, sales or incidents. Any brand names belong to their owners, who are not involved.
+
 ## Reuse
 
 You are welcome to read the code. The text, screenshots and videos describe my own and my teammates' work, so please do not republish them as yours.

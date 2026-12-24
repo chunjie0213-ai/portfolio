@@ -45,6 +45,35 @@
   }
 }
 
+/* Home route scroll snap: gentle proximity paired with desktop wheel glider so nothing ever traps or creeps */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  html.home-snap {
+    scroll-snap-type: y proximity;
+  }
+
+  .snap-scene-anchor {
+    scroll-snap-align: start;
+  }
+
+  .snap-section-start {
+    scroll-snap-align: start;
+  }
+
+  .snap-section-end {
+    scroll-snap-align: end;
+  }
+}
+
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  html.home-snap {
+    scroll-snap-type: y proximity;
+  }
+
+  .snap-scene-anchor {
+    scroll-snap-align: start;
+  }
+}
+
 @layer utilities {
   .font-display {
     font-family: var(--font-display);
@@ -59,6 +88,91 @@
 
   .tabular-nums {
     font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Drawing underline on hover/focus (compositor scaleX only) */
+.link-draw {
+  position: relative;
+}
+
+.link-draw::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.5px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.link-draw:hover::after,
+.link-draw:focus-visible::after,
+.group:hover .link-draw::after,
+.group:focus-visible .link-draw::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+/* Resting subtle line that sweeps bold on hover/focus */
+.link-draw-always {
+  position: relative;
+}
+
+.link-draw-always::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background-color: currentColor;
+  opacity: 0.35;
+}
+
+.link-draw-always::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.link-draw-always:hover::after,
+.link-draw-always:focus-visible::after,
+.group:hover .link-draw-always::after,
+.group:focus-visible .link-draw-always::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link-draw::after,
+  .link-draw-always::after {
+    transition: none;
+  }
+}
+
+/* Real pressed feedback on buttons and interactive links */
+.press-tactile {
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease-out;
+}
+
+.press-tactile:active {
+  transform: scale(0.965);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .press-tactile:active {
+    transform: none;
   }
 }
 
@@ -85,7 +199,7 @@
 }
 
 ::view-transition-group(*) {
-  animation-duration: 420ms;
+  animation-duration: 460ms;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -128,53 +242,17 @@
 /* Optical scan pulse when PCB divider crosses a fault (compositor-only) */
 @keyframes fault-ring {
   0% {
-    opacity: 0.75;
-    transform: scale(0.95);
+    opacity: 0.8;
+    transform: scale(0.92);
   }
   100% {
     opacity: 0;
-    transform: scale(1.65);
+    transform: scale(1.75);
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .fault-ping {
-    animation: fault-ring 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  }
-}
-
-/* Fallback in index.html: stays hidden for a moment so a normal load never flashes it */
-.no-script-page {
-  display: flex;
-  min-height: 100svh;
-  flex-direction: column;
-  justify-content: center;
-  gap: 1rem;
-  padding: 2rem;
-  font-size: 1.125rem;
-  animation: fallback-in 200ms 1s both;
-}
-
-.no-script-page h1 {
-  font-family: var(--font-display);
-  font-size: clamp(3rem, 9vw, 7rem);
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.03em;
-}
-
-.no-script-page a {
-  display: inline-flex;
-  min-width: 44px;
-  min-height: 44px;
-  margin-right: 1.25rem;
-  align-items: center;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-@keyframes fallback-in {
-  from {
-    opacity: 0;
+    animation: fault-ring 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
 }
