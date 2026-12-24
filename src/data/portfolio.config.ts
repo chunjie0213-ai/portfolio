@@ -115,7 +115,7 @@ export interface PortfolioOverrides {
 
 export interface CapabilityTechItem {
   name: string;
-  /** Project slugs that use this technology in production */
+  /** Project slugs whose code uses this technology */
   projectSlugs: string[];
 }
 
@@ -230,7 +230,7 @@ const DISCOVERED_PROJECTS: ProjectRecord[] = [
     repoName: 'MyWisata-Malaysia-Tourism-Portal',
     slug: 'mylawatan',
     title: 'MYLawatan',
-    shortLine: 'Multi-role Malaysia tourism commerce portal with stall-scoped QR pass verification.',
+    shortLine: 'Malaysia tourism portal for places, vendor orders and pop-up events. Team final-year project, in development.',
     tier: 1,
     year: '2026',
     domain: 'Full-Stack Commerce & RBAC',
@@ -252,20 +252,20 @@ const DISCOVERED_PROJECTS: ProjectRecord[] = [
       {
         kind: 'image',
         src: '/projects/mylawatan-events-live.webp',
-        caption: 'Pop-Up Events Directory · Live Stall Pre-Orders',
+        caption: 'Pop-Up Events Directory · Demo Data',
       },
       {
         kind: 'image',
         src: '/projects/mylawatan-vendor-overview.webp',
-        caption: 'Vendor Portal Overview · 30-Day Revenue & Sales Analytics',
+        caption: 'Vendor Portal Overview · 30-Day Sales View with Demo Data',
       },
       {
         kind: 'image',
         src: '/projects/mylawatan-vendor-scanner.webp',
-        caption: 'Redemption Desk · Stall-Scoped QR & Code 128 Verification',
+        caption: 'Redemption Desk · QR & Code 128 Scanning with Demo Data',
       },
     ],
-    repoUrl: 'https://github.com/chunjie0213-ai/MyWisata-Malaysia-Tourism-Portal',
+    repoUrl: 'https://github.com/TanZhengYang0912/MyWisata-Malaysia-Tourism-Portal',
     caseStudy: {
       overview:
         'Multi-role Malaysia tourism discovery, pre-order, and pop-up event platform built on Next.js App Router, Supabase (PostgreSQL + RLS), and Stripe.',
@@ -274,36 +274,36 @@ const DISCOVERED_PROJECTS: ProjectRecord[] = [
       metricAnchor: {
         value: 16,
         decimals: 0,
-        suffix: ' States',
-        label: 'Multi-role Customer, Vendor & Event Staff RBAC coverage',
+        suffix: ' Regions',
+        label: 'All 13 Malaysian states and 3 federal territories covered by the discovery map',
       },
       architecturePoints: [
         {
           title: 'Stall-Scoped Event Staff RBAC',
-          detail: 'Owner-approved invite tokens grant scan and redeem access only to the assigned event stall.',
+          detail: 'Vendor-approved invitations let staff scan and redeem passes only for their assigned event.',
         },
         {
-          title: 'Idempotent QR & Webhook Locks',
-          detail: 'PostgreSQL row locks and Stripe webhook idempotency prevent replay and double redemptions.',
+          title: 'Duplicate Redemption Protection',
+          detail: 'Server-side checks and PostgreSQL row locks guard against redeeming the same pass twice.',
         },
         {
           title: 'Vendor & Multi-Outlet Studio',
-          detail: 'Manages outlet profiles, 30-day revenue analytics, promotion refunds, and media reference checks.',
+          detail: 'Covers vendor workspaces, outlet profiles, orders, sales analytics, and promotions.',
         },
         {
-          title: 'Playwright & Vitest QA Contracts',
-          detail: 'Automated suites verify role isolation, localization, and disposable-database migration safety.',
+          title: 'Vitest & Playwright Tests',
+          detail: 'Contract tests and browser tests cover permissions, translations, and key customer flows.',
         },
       ],
       architectureFlow: [
         'Customer Pre-Order',
-        'Signed Stall QR Pass',
-        'Staff @zxing Scanner',
-        'Supabase RLS Lock',
-        'Vendor Wallet Credit',
+        'QR Event Pass',
+        'Staff Scanner',
+        'Server Permission Check',
+        'Locked Redemption',
       ],
       tradeoffs:
-        'Chose server-validated PostgreSQL RLS over optimistic client caching, trading ~40ms round-trip latency for zero double-redemption risk.',
+        'Every redemption is checked on the server instead of trusted from the device, so scanning needs a connection but a copied pass is much harder to reuse.',
       ownership: 'Team Lead and Vendor & Outlet Management Module Owner (4-member FYP team).',
     },
   },
@@ -311,12 +311,12 @@ const DISCOVERED_PROJECTS: ProjectRecord[] = [
     repoName: 'HRIPCB-Preprocessing-Lab',
     slug: 'hripcb-lab',
     title: 'HRIPCB Vision Lab',
-    shortLine: 'PCB defect detection benchmark running 179 filter sweeps on a frozen YOLOv8s detector.',
+    shortLine: 'Tests whether image clean-up helps one fixed YOLOv8s model find circuit board faults.',
     tier: 1,
     year: '2026',
     domain: 'Computer Vision & YOLOv8',
     role: 'CV Pipeline Owner · Streamlit App',
-    highlightMetric: '0.9666 F1 · 179 Controlled Runs',
+    highlightMetric: 'Gaussian mAP50-95 0.5235 vs 0.5151 Baseline',
     formFactor: 'yolo-hud',
     ambientGlow: 'rgba(16, 185, 129, 0.26)',
     primaryStack: ['Python', 'OpenCV', 'YOLOv8s', 'PyTorch', 'Streamlit'],
@@ -327,55 +327,55 @@ const DISCOVERED_PROJECTS: ProjectRecord[] = [
     slides: [
       {
         kind: 'yolo-hud',
-        caption: 'YOLOv8s Live Laser Scan · 5 Real Spurious Copper Detections',
+        caption: 'YOLOv8s Detections on a Test Image · 5 Spurious Copper Faults',
       },
       {
         kind: 'video',
         src: '/demos/hripcb-lab.mp4',
         poster: '/projects/hripcb-streamlit.webp',
-        caption: 'Streamlit Parameter & Batch Lab · 179 Controlled Runs',
+        caption: 'Streamlit Comparison App · 179 Team Result Records',
       },
     ],
     repoUrl: 'https://github.com/chunjie0213-ai/HRIPCB-Preprocessing-Lab',
     caseStudy: {
       overview:
-        'Controlled computer vision study benchmarking classical denoising and contrast filters across six PCB defect classes against one frozen YOLOv8s detector at 1024px.',
+        'Team study comparing classical denoising and contrast filters across six PCB defect classes, using one fixed YOLOv8s model at 1024px. Light denoising helped a little; adding contrast enhancement usually made detection worse.',
       challenge:
-        'Retraining a detector per image filter mixes training variance with preprocessing quality across 179 parameter sweeps.',
+        'Retraining a detector for every filter would mix training variance with the effect of the filter itself.',
       metricAnchor: {
         value: 96.66,
         decimals: 2,
         suffix: '% F1',
-        label: 'Validation F1 after Gaussian (k=5, σ=1.0) across 179 controlled runs',
+        label: 'Validation F1 with Gaussian filtering alone (k=5, σ=1.0). Baseline: 95.77%',
       },
       architecturePoints: [
         {
-          title: 'Frozen YOLOv8s Evaluation Protocol',
-          detail: 'Fixed imgsz=1024, conf=0.25, IoU=0.70, and seed=42 with test split held untouched.',
+          title: 'One Fixed Model for Every Run',
+          detail: 'Same weights, image size 1024, confidence 0.25, and IoU 0.70 for each comparison.',
         },
         {
-          title: 'Gaussian & BBHE Filter Sweeps',
-          detail: 'Benchmarked Gaussian denoising (k in 5,7,9) paired with Bi-Histogram Equalization.',
+          title: 'My Part: Gaussian and BBHE',
+          detail: 'Ran 20 of the 179 records; the best Gaussian + BBHE mix scored 0.5109, below baseline.',
         },
         {
-          title: 'Signal-to-Noise Quality Lift',
-          detail: 'Gaussian k=5, σ=1.0 lifted F1 to 0.9666 and mAP@50-95 to 0.5235 at 55.54 dB PSNR.',
+          title: 'Small Gain from Gaussian Alone',
+          detail: 'mAP50-95 rose from 0.5151 to 0.5235 on the validation images used for tuning.',
         },
         {
           title: 'Streamlit Batch Inspection App',
-          detail: 'Supports single PCB images, batch ZIP archives, side-by-side diffs, and JSON telemetry.',
+          detail: 'Accepts single images, ZIP batches, and video, with before-and-after views and ranking.',
         },
       ],
       architectureFlow: [
         '1024px Raw HRIPCB',
-        'Gaussian (k=5, σ=1.0)',
-        'Frozen YOLOv8s Model',
+        'Preprocessing Filter',
+        'Fixed YOLOv8s Model',
         '6-Class Defect Boxes',
-        'PSNR / mAP Ledger',
+        'mAP / F1 / PSNR Report',
       ],
       tradeoffs:
-        'Kept YOLOv8s weights frozen across all 179 runs instead of retraining per filter, isolating true preprocessing impact.',
-      ownership: 'Owned Member 1 Gaussian + BBHE pipeline and built the Streamlit evaluation app.',
+        'Keeping one model fixed isolates the filter effect, but the scores are validation results. Only the baseline was run on the separate test set (mAP50-95 0.4890).',
+      ownership: 'Built the Gaussian and BBHE experiments and the Streamlit app (4-member team).',
     },
   },
   {
@@ -387,7 +387,7 @@ const DISCOVERED_PROJECTS: ProjectRecord[] = [
     year: '2026',
     domain: 'Flutter Mobile & Edge AI',
     role: 'Dataset, Admin & Edge AI Owner',
-    highlightMetric: '3-Role Flutter · Zero Client Keys',
+    highlightMetric: '3-Role Flutter · Server-Side AI Key',
     formFactor: 'iphone-3d',
     ambientGlow: 'rgba(15, 118, 110, 0.28)',
     primaryStack: ['Flutter', 'Dart', 'Supabase', 'Edge Functions', 'Groq'],
@@ -398,19 +398,19 @@ const DISCOVERED_PROJECTS: ProjectRecord[] = [
     slides: [
       {
         kind: 'iphone-3d',
-        caption: '3-Role Flutter Showcase · Live Mobile Demo',
+        caption: 'Three-Role Flutter App · Recorded Demo',
       },
       {
         kind: 'mobile-pair',
         images: ['/projects/mysumber-customer.webp', '/projects/mysumber-usage.webp'],
         labels: ['Customer Home', 'Monthly Water Usage'],
-        caption: 'Customer Telemetry & National Baseline Comparison (m³ / kWh)',
+        caption: 'Customer Usage & National Baseline Comparison (m³ / kWh)',
       },
       {
         kind: 'mobile-pair',
         images: ['/projects/mysumber-admin.webp', '/projects/mysumber-inventory.webp'],
-        labels: ['Admin Command', 'Smart Meter Inventory'],
-        caption: 'Admin Leak Anomaly Command & CSV Inventory Importer',
+        labels: ['Admin Dashboard', 'Equipment Inventory'],
+        caption: 'Admin Dashboard & Equipment Inventory with CSV Import',
       },
     ],
     repoUrl: 'https://github.com/chunjie0213-ai/mySumber',
@@ -423,48 +423,48 @@ const DISCOVERED_PROJECTS: ProjectRecord[] = [
         value: 14,
         decimals: 0,
         suffix: ' States',
-        label: 'Malaysian utility baseline datasets with zero client LLM keys',
+        label: 'State and territory electricity rows in the bundled government reference data',
       },
       architecturePoints: [
         {
           title: 'Server-Side Edge Function AI',
-          detail: 'Flutter sends only alert_id; Supabase Edge Function verifies admin role and invokes Groq.',
+          detail: 'The Edge Function accepts active admins or the database trigger, then calls Groq.',
         },
         {
           title: 'Preview-Before-Write CSV Importer',
-          detail: 'Validates asset_tag uniqueness, foreign keys, and Static IPv4/IPv6 rules before database commit.',
+          detail: 'Checks asset tags and IP addresses, then shows new, changed, and skipped rows.',
         },
         {
           title: 'National Baseline Variance Tracker',
-          detail: 'Compares household water (m³) and electricity (kWh) usage against Malaysian government CSVs.',
+          detail: 'Compares water (m³) and electricity (kWh) usage with Malaysian government reference data.',
         },
         {
           title: 'Role-Isolated Flutter Shell',
-          detail: 'Separates Admin, Worker, and Customer navigation verified by widget and security regression tests.',
+          detail: 'Separates Admin, Worker, and Customer navigation, covered by automated Flutter tests.',
         },
       ],
       architectureFlow: [
-        'Smart Meter Telemetry',
-        'Variance Detector',
-        'Supabase Edge Function',
-        'Groq Root-Cause AI',
-        '3-Role Mobile Alert',
+        'Usage Records',
+        'Baseline Comparison',
+        'Alert for Review',
+        'Edge Function + Groq',
+        'Admin & Worker Follow-Up',
       ],
       tradeoffs:
-        'Bundled government reference CSVs read-only on device for instant baseline charts while isolating all writes behind Supabase Edge Functions.',
-      ownership: 'Built equipment dataset & CSV importer, baseline comparison, admin dashboard, and Edge Function AI.',
+        'Government reference CSVs ship inside the app, so baseline charts work offline but only update with a new release. AI text is advisory and never changes an alert status or severity.',
+      ownership: 'Built equipment dataset & CSV importer, baseline comparison, admin dashboard, and Edge Function AI (4-member team).',
     },
   },
   {
     repoName: 'EcoSec-ConstructGuard',
     slug: 'ecosec-constructguard',
     title: 'ConstructGuard',
-    shortLine: 'Cloud security and carbon command center linking misconfigurations to live energy waste.',
+    shortLine: 'Hackathon prototype scoring cloud security findings and wasted energy together, using simulated data.',
     tier: 1,
     year: '2026',
     domain: 'Cloud Security & Sustainability',
     role: 'Full-Stack Architect · ImagineHack 2026',
-    highlightMetric: 'Live URES Engine · HILTI Track',
+    highlightMetric: 'Simulated Data · HILTI Track',
     formFactor: 'web-portal',
     ambientGlow: 'rgba(255, 85, 0, 0.24)',
     primaryStack: ['React', 'FastAPI', 'Python', 'Tailwind CSS', 'ApexCharts'],
@@ -477,54 +477,54 @@ const DISCOVERED_PROJECTS: ProjectRecord[] = [
         kind: 'video',
         src: '/demos/ecosec-constructguard.mp4',
         poster: '/projects/constructguard-dashboard.webp',
-        caption: 'Live URES Scoring & Attack Simulation Walkthrough',
+        caption: 'URES Dashboard Walkthrough · Simulated Data',
       },
       {
         kind: 'image',
         src: '/projects/constructguard-view2.webp',
-        caption: 'Energy & Carbon Monitoring · Live Cloud Waste Telemetry',
+        caption: 'Energy & Carbon View · Simulated Incidents',
       },
     ],
     repoUrl: 'https://github.com/chunjie0213-ai/EcoSec-ConstructGuard',
     caseStudy: {
       overview:
-        'Cloud security and energy command center built for ImagineHack 2026 (HILTI Track) uniting security findings and avoidable CO₂ waste into one Unified Risk-Energy Score (URES).',
+        'Prototype built for ImagineHack 2026 (HILTI Track) that puts security findings and avoidable CO₂ into one Unified Risk-Energy Score (URES). All incidents, resources, and savings are simulated; it does not connect to a real cloud account.',
       challenge:
         'Cloud misconfigurations and idle GPU nodes burn energy after hours, yet blind auto-remediation during working hours disrupts construction site workloads.',
       metricAnchor: {
         value: 48.6,
         decimals: 1,
         suffix: ' URES',
-        label: 'Live Unified Risk-Energy Score (0.6 Security + 0.4 Carbon Waste)',
+        label: 'Starting demo score out of 100 (0.6 Security + 0.4 Energy), simulated data',
       },
       architecturePoints: [
         {
           title: 'Unified Risk-Energy Score (URES)',
-          detail: 'Combines 0.6 Security and 0.4 Energy weights with Singapore grid carbon multipliers.',
+          detail: 'Combines 0.6 Security and 0.4 Energy weights with assumed carbon multipliers.',
         },
         {
           title: 'Duty / Off-Duty Context Engine',
-          detail: 'Scales penalties from 0.8×/0.5× on duty to 1.5×/2.0× off duty to flag nocturnal waste.',
+          detail: 'Scales penalties from 0.8×/0.5× on duty to 1.5×/2.0× off duty to flag after-hours waste.',
         },
         {
           title: 'Three-Tier Remediation Gate',
-          detail: 'Separates AUTO_EXECUTE, PENDING_APPROVAL (mobile Face ID), and NEVER_AUTO incidents.',
+          detail: 'Separates AUTO_EXECUTE, PENDING_APPROVAL (approved by phone), and NEVER_AUTO incidents.',
         },
         {
-          title: 'FastAPI Live Flood Middleware',
-          detail: 'Detects and throttles >150 req/10s HTTP floods against a 300-thread attack simulator.',
+          title: 'FastAPI Flood Detection',
+          detail: 'Raises an incident above 150 requests in 10 seconds; it detects but does not block.',
         },
       ],
       architectureFlow: [
-        'Cloud & Flood Sensors',
+        'Simulated Incidents',
         'Duty Mode Multiplier',
         'URES Scoring Engine',
         '3-Tier Policy Gate',
         'React Command Center',
       ],
       tradeoffs:
-        'Used an in-memory state graph hydrated from scenario JSON and live FastAPI middleware for deterministic sub-50ms attack updates.',
-      ownership: 'Co-architected URES scoring, Duty-Mode engine, FastAPI attack middleware, and React dashboard.',
+        'State lives in memory and loads from scenario JSON, which keeps the demo repeatable but resets it whenever the server restarts.',
+      ownership: 'Co-architected URES scoring, Duty-Mode engine, FastAPI flood detection, and React dashboard.',
     },
   },
   {
@@ -534,12 +534,12 @@ const DISCOVERED_PROJECTS: ProjectRecord[] = [
     shortLine: 'Melaka food discovery and route planner with human-reviewed AI video extraction.',
     tier: 2,
     year: '2026',
-    domain: 'Applied AI & Geospatial Web',
+    domain: 'Applied AI & Maps',
     role: 'AI Content Pipeline Owner',
-    highlightMetric: 'Whisper + Groq · PostGIS Map',
+    highlightMetric: 'Whisper + Groq · Admin-Reviewed',
     formFactor: 'web-portal',
     ambientGlow: 'rgba(16, 185, 129, 0.24)',
-    primaryStack: ['React', 'Node.js / Express', 'Supabase PostGIS', 'Groq LLM', 'Google Maps'],
+    primaryStack: ['React', 'Node.js / Express', 'Supabase', 'Groq LLM', 'Google Maps'],
     strata: ['frontend', 'fullstack', 'data-infra', 'applied-ai'],
     previewImage: '/projects/truebites-discovery.webp',
     secondaryImage: '/projects/truebites-admin.webp',
@@ -553,7 +553,7 @@ const DISCOVERED_PROJECTS: ProjectRecord[] = [
       {
         kind: 'image',
         src: '/projects/truebites-map.webp',
-        caption: 'PostGIS & Haversine Route Planner · Road ETA View',
+        caption: 'Map & Trip Planner · Haversine Distance Sorting',
       },
       {
         kind: 'image',
@@ -564,14 +564,14 @@ const DISCOVERED_PROJECTS: ProjectRecord[] = [
     repoUrl: 'https://github.com/chunjie0213-ai/TrueBites',
     caseStudy: {
       overview:
-        'Melaka food discovery and route planner combining PostGIS spatial queries, Haversine distance sorting, Google Directions, and an AI video-to-vendor ingestion pipeline.',
+        'Melaka food discovery and route planner combining Haversine distance sorting, Google Directions, and an AI video-to-vendor ingestion pipeline.',
       challenge:
-        'TikTok and YouTube food vlogs contain casual slang and partial addresses; auto-publishing LLM outputs corrupts map coordinates.',
+        'TikTok and YouTube food vlogs contain casual slang and partial addresses; publishing LLM output unchecked could put wrong places on the map.',
       metricAnchor: {
         value: 602,
         decimals: 0,
         suffix: ' Videos',
-        label: 'TikTok & YouTube food vlogs processed through human-gated AI queue',
+        label: 'Shown as processed in the admin AI queue when the screenshot was taken (Nov 2026)',
       },
       architecturePoints: [
         {
@@ -580,15 +580,15 @@ const DISCOVERED_PROJECTS: ProjectRecord[] = [
         },
         {
           title: 'Human-in-the-Loop Moderation Queue',
-          detail: 'Holds AI vendor drafts in pending_review until an admin verifies coordinates and approves.',
+          detail: 'Keeps every AI vendor draft pending until an admin reviews and approves it.',
         },
         {
-          title: 'PostGIS & Haversine Route Planner',
-          detail: 'Sorts 302 Melaka venues by Haversine proximity and computes live Google Directions road ETA.',
+          title: 'Distance Sorting & Route Planner',
+          detail: 'Sorts Melaka venues by Haversine distance and gets road travel time from Google Maps.',
         },
         {
-          title: 'Secret-Free GitHub Actions CI',
-          detail: 'Runs backend and frontend unit test suites and build validation on every pull request.',
+          title: 'GitHub Actions CI',
+          detail: 'The team repository runs its test jobs on every push and pull request.',
         },
       ],
       architectureFlow: [
@@ -596,10 +596,10 @@ const DISCOVERED_PROJECTS: ProjectRecord[] = [
         'yt-dlp + ffmpeg Audio',
         'Whisper + Groq JSON',
         'Admin Review Queue',
-        'PostGIS Route Map',
+        'Map & Trip Planner',
       ],
       tradeoffs:
-        'Disallowed automatic map publishing regardless of LLM confidence, trading brief admin review latency for verified coordinates.',
+        'Nothing is published automatically, however confident the model is. New places appear more slowly, but an admin has checked each one.',
       ownership: 'Owned AI Content Processing pipeline, Community Suggestions, and Admin batch moderation (6-member team).',
     },
   },
@@ -607,7 +607,7 @@ const DISCOVERED_PROJECTS: ProjectRecord[] = [
     repoName: 'tarumt-ai-chatbot',
     slug: 'tarumt-chatbot',
     title: 'TAR UMT AI Chatbot',
-    shortLine: 'Offline Keras neural network campus assistant with fuzzy typo recovery across 50 intents.',
+    shortLine: 'Offline Keras campus assistant that sorts questions into 50 topics and corrects simple typos.',
     tier: 2,
     year: '2026',
     domain: 'NLP & Deep Learning',
@@ -622,37 +622,37 @@ const DISCOVERED_PROJECTS: ProjectRecord[] = [
       {
         kind: 'image',
         src: '/projects/chatbot-desktop-ui.webp',
-        caption: 'Multi-Turn Campus Q&A · difflib Typo Recovery + Keras DNN',
+        caption: 'Desktop App Window · Campus Q&A with Confidence and Intent',
       },
     ],
     repoUrl: 'https://github.com/chunjie0213-ai/tarumt-ai-chatbot',
     caseStudy: {
       overview:
-        'Offline desktop campus assistant for TAR UMT Kuala Lumpur powered by TF-IDF vectorization, a tuned Keras Deep Neural Network across 50 facility intents, and fuzzy typo recovery.',
+        'Offline desktop campus assistant for TAR UMT Kuala Lumpur powered by TF-IDF vectorization, a Keras neural network across 50 facility intents, and simple typo correction.',
       challenge:
-        'Students type short, typo-heavy queries about campus facilities, while synchronous model inference freezes desktop UI threads.',
+        'Students type short, typo-heavy queries about campus facilities, and running the model on the UI thread would freeze the window.',
       metricAnchor: {
         value: 93.1,
         decimals: 2,
         suffix: '% CV',
-        label: '5-Fold cross-validation accuracy across 50 TAR UMT facility intents',
+        label: '5-fold cross-validation accuracy (±0.59) on the project’s own example questions',
       },
       architecturePoints: [
         {
-          title: 'Tuned [256→128→64] Keras DNN',
-          detail: 'Dropout [0.5/0.4/0.3] and label smoothing 0.1 outperformed SVM and Naive Bayes at 93.10% CV.',
+          title: '[256→128→64] Keras Network',
+          detail: 'Scored 90.9% in a separate model comparison, against SVM 88.9% and Naive Bayes 86.9%.',
         },
         {
           title: 'difflib Fuzzy Typo Recovery',
-          detail: 'Repairs misspelled campus facility names before TF-IDF vectorization.',
+          detail: 'Swaps unknown words for the closest known word; short or heavily misspelled questions can still fail.',
         },
         {
-          title: '50 Verified TAR UMT Intents',
-          detail: 'Covers TAR UMT Arena, rooftop FIFA pitch, Clubhouse Olympic pool, CITC labs, and 24/7 security.',
+          title: '50 Campus Topics',
+          detail: 'Covers the library, CITC labs, sports complex, clubhouse, Arena, and more.',
         },
         {
           title: 'Non-Blocking Worker Threads',
-          detail: 'Runs TensorFlow inference off the main Tkinter event loop for sub-15ms desktop responsiveness.',
+          detail: 'Loads the model and predicts in background threads so the Tkinter window stays responsive.',
         },
       ],
       architectureFlow: [
@@ -663,7 +663,7 @@ const DISCOVERED_PROJECTS: ProjectRecord[] = [
         'Desktop UI Response',
       ],
       tradeoffs:
-        'Chose TF-IDF + compact MLP over multi-gigabyte local LLMs for instant offline CPU execution on student laptops.',
+        'A small TF-IDF network runs offline on a normal laptop, but it only returns prepared answers and asks users to rephrase below 55% confidence.',
       ownership: 'Sole engineer: curated the 50-intent TAR UMT dataset, ran 5-fold benchmarks, and built the desktop app.',
     },
   },
@@ -671,7 +671,7 @@ const DISCOVERED_PROJECTS: ProjectRecord[] = [
     repoName: 'obesity-level-prediction',
     slug: 'obesity-prediction',
     title: 'Obesity Risk Benchmark',
-    shortLine: 'Lumina Health interactive risk predictor comparing four tree models without BMI leakage.',
+    shortLine: 'Learning project comparing four tree models that predict obesity level from lifestyle answers.',
     tier: 2,
     year: '2026',
     domain: 'Applied Machine Learning',
@@ -679,7 +679,7 @@ const DISCOVERED_PROJECTS: ProjectRecord[] = [
     highlightMetric: '87.23% RF · 86.52% LightGBM',
     formFactor: 'ml-predictor',
     ambientGlow: 'rgba(109, 179, 63, 0.24)',
-    primaryStack: ['Python', 'Random Forest', 'LightGBM', 'XGBoost', 'Streamlit'],
+    primaryStack: ['Python', 'Random Forest', 'LightGBM', 'scikit-learn', 'Streamlit'],
     strata: ['applied-ai', 'data-infra'],
     previewImage: '/projects/obesity-lumina-ui.webp',
     secondaryImage: '/projects/obesity-results-live.webp',
@@ -689,57 +689,57 @@ const DISCOVERED_PROJECTS: ProjectRecord[] = [
         kind: 'video',
         src: '/demos/obesity-prediction.mp4',
         poster: '/projects/obesity-lumina-ui.webp',
-        caption: 'Lumina Health Live Demo · 4-Model Risk Prediction',
+        caption: 'Lumina Health App · Recorded Demo',
       },
       {
         kind: 'image',
         src: '/projects/obesity-results-live.webp',
-        caption: 'All-Model Comparison · Random Forest (87.23%), LightGBM, XGBoost & DT',
+        caption: 'All-Model Comparison · The App Labels Gradient Boosting as “XGBoost”',
       },
     ],
     repoUrl: 'https://github.com/chunjie0213-ai/obesity-level-prediction',
     caseStudy: {
       overview:
-        'Interactive health risk assessment portal (Lumina Health Analytics) comparing Decision Tree, Random Forest, XGBoost, and LightGBM across 2,111 lifestyle records.',
+        'Streamlit app comparing Decision Tree, Random Forest, Gradient Boosting, and LightGBM on a public dataset of 2,111 records, most of them synthetic. It is for learning only and does not give medical advice.',
       challenge:
-        'Keeping Height and Weight lets tree models memorize the BMI arithmetic formula instead of learning modifiable behavioral habits.',
+        'Obesity level is normally calculated from height and weight, so keeping them as inputs would give the answer away.',
       metricAnchor: {
         value: 87.23,
         decimals: 2,
         suffix: '% RF',
-        label: 'Leakage-free Random Forest test accuracy across 7 WHO obesity classes',
+        label: 'Random Forest accuracy on 423 held-out records across 7 classes',
       },
       architecturePoints: [
         {
-          title: 'Strict BMI Leakage Removal',
-          detail: 'Dropped Height, Weight, and SMOKE so splits rely purely on 13 modifiable dietary and activity habits.',
+          title: 'Height and Weight Left Out',
+          detail: 'Uses 13 other answers, such as age, family history, eating habits, and exercise.',
         },
         {
           title: 'Four-Model Tree Benchmark',
-          detail: 'Compared Random Forest (87.23%), LightGBM (86.52%), XGBoost (84.16%), and Decision Tree (73.52%).',
+          detail: 'Random Forest 87.23%, LightGBM 86.52%, Gradient Boosting 84.16%, Decision Tree 73.52% as reported.',
         },
         {
-          title: 'Serialized Encoder Pipeline',
-          detail: 'Packaged ordinal/label encoders and model metadata JSON into the Lumina Health Streamlit app.',
+          title: 'Saved Models and Encoders',
+          detail: 'The Streamlit app loads the trained models, label encoders, and metadata from files.',
         },
       ],
       architectureFlow: [
         '13 Lifestyle Inputs',
-        'Ordinal Encoders',
-        '4-Model Tree Ensemble',
+        'Label Encoders',
+        '4 Separate Tree Models',
         '7-Class Probabilities',
-        'Habit Action Plan',
+        'General Suggestion',
       ],
       tradeoffs:
-        'Gave up trivial ~99% BMI formula reconstruction so predictions reflect actionable dietary and exercise habits.',
+        'Leaving out height and weight lowers accuracy but makes the task meaningful. All four models score much higher on training data, so they overfit to some degree.',
       ownership: 'Feature leakage audit, model serialization, and Lumina Health Streamlit interface (4-member team).',
     },
   },
   {
     repoName: 'TARUMT-Library-System',
     slug: 'tarumt-library',
-    title: 'TAR UMT Library Engine',
-    shortLine: 'Java 17 library engine built from scratch on custom O(1) HashMap and LinkedList ADTs.',
+    title: 'TAR UMT Library System',
+    shortLine: 'Java console library system storing its records in hand-written HashMap and LinkedList classes.',
     tier: 2,
     year: '2026',
     domain: 'Data Structures & OOP',
@@ -755,39 +755,39 @@ const DISCOVERED_PROJECTS: ProjectRecord[] = [
       {
         kind: 'image',
         src: '/projects/library-cli-real.webp',
-        caption: 'Borrow & Return Management · Custom HashMap & Top 5 Popular Books',
+        caption: 'Program Output · Borrow & Return Menu and Top 5 Books',
       },
       {
         kind: 'image',
         src: '/projects/library-borrows-real.webp',
-        caption: 'Active Borrowings & Overdue Fine Ledger · LinkedList ADT DAO',
+        caption: 'Program Output · Active Borrowings Report with Sample Data',
       },
     ],
     repoUrl: 'https://github.com/chunjie0213-ai/TARUMT-Library-System',
     caseStudy: {
       overview:
-        'Role-based Java 17 library management console application running entirely on hand-written HashMap, LinkedHashMap, and doubly LinkedList ADTs persisted to .dat files.',
+        'Role-based Java console application for a Data Structures and Algorithms assignment. Main records live in hand-written HashMap, LinkedHashMap, and doubly linked list classes and are saved to text files.',
       challenge:
-        'Delivering O(1) average book, user, and loan lookups across thousands of records without importing java.util collections.',
+        'Finding books, users, and loans quickly by ID without using Java’s built-in maps.',
       metricAnchor: {
         value: 1,
         decimals: 0,
         prefix: 'O(',
         suffix: ') ADT',
-        label: 'Average hash-bucket lookup complexity with zero java.util imports',
+        label: 'Average lookup by key in the hand-written, chained HashMap',
       },
       architecturePoints: [
         {
-          title: 'Hand-Rolled Generic ADTs',
+          title: 'Hand-Written Generic ADTs',
           detail: 'Implemented ADTInterface, LinkedList, Node, HashMap, and LinkedHashMap with separate chaining.',
         },
         {
           title: 'Boundary / Controller / DAO Layers',
-          detail: 'Decoupled CLI menus from business rules and flat-file .dat persistence with auto-seed fallback.',
+          detail: 'Decoupled CLI menus from business rules and text-file persistence.',
         },
         {
           title: 'Borrowing & Overdue Fine Engine',
-          detail: 'Built BorrowBookUI, ReturnBookUI, and SearchBorrowUI handling stock, 14-day due dates, and fines.',
+          detail: 'Built BorrowBookUI, ReturnBookUI, and SearchBorrowUI with 14-day loans and overdue fines.',
         },
       ],
       architectureFlow: [
@@ -795,18 +795,18 @@ const DISCOVERED_PROJECTS: ProjectRecord[] = [
         'BorrowingController',
         'Custom HashMap<K,V>',
         'Doubly LinkedList<T>',
-        'Binary .dat DAO',
+        'Text File DAO',
       ],
       tradeoffs:
-        'Writing custom hash-bucket chaining required strict hashCode/equals invariants but proved O(1) lookup speed over linear list scans.',
-      ownership: 'Owned the Borrowing & Booking subsystem across UI, controller, custom ADT queries, and DAO persistence.',
+        'Writing the collections by hand took longer than using java.util, but it was the point of the assignment. Text files are simple to inspect but do not support several users at once.',
+      ownership: 'Owned the Borrowing & Booking subsystem across UI, controller, ADT queries, and DAO persistence (4-member team).',
     },
   },
   {
     repoName: 'homez-ecommerce',
     slug: 'homez-ecommerce',
     title: 'HomeZ Storefront',
-    shortLine: 'PHP 8 and MySQL appliance store with role-separated auth and Stripe checkout.',
+    shortLine: 'PHP and MySQL appliance store with customer and admin roles and Stripe checkout. Coursework.',
     tier: 2,
     year: '2026',
     domain: 'Full-Stack E-Commerce',
@@ -829,7 +829,7 @@ const DISCOVERED_PROJECTS: ProjectRecord[] = [
       {
         kind: 'image',
         src: '/projects/homez-home.webp',
-        caption: 'Appliance Product Detail & Stock Guard · PHP 8 + MySQL PDO',
+        caption: 'Product Detail Page with Stock Level',
       },
     ],
     repoUrl: 'https://github.com/chunjie0213-ai/homez-ecommerce',
@@ -837,36 +837,36 @@ const DISCOVERED_PROJECTS: ProjectRecord[] = [
       overview:
         'Home appliance e-commerce storefront and multi-role admin panel built on PHP 8, MySQL PDO, Stripe Embedded Checkout, and Google reCAPTCHA.',
       challenge:
-        'Engineering clean session authentication, SMTP password recovery, and role separation without a framework.',
+        'Building session login, e-mail password reset, and role checks without a framework.',
       metricAnchor: {
         value: 19,
         decimals: 0,
         suffix: ' Tables',
-        label: 'Normalized MySQL PDO relational schema with role-isolated sessions',
+        label: 'In the MySQL database, from products and orders to reviews and vouchers',
       },
       architecturePoints: [
         {
-          title: 'Parameterized MySQL PDO Queries',
-          detail: 'Enforced prepared statements across registration, login, catalog filtering, and profile updates.',
+          title: 'MySQL Through PDO',
+          detail: 'Uses prepared statements for registration, login, and profile updates.',
         },
         {
-          title: 'PHPMailer Tokenized Recovery',
-          detail: 'Dispatches time-bound SMTP password reset links with Google reCAPTCHA verification.',
+          title: 'Password Reset by E-mail',
+          detail: 'Sends a random reset link that expires in 15 minutes and stores only its hash.',
         },
         {
-          title: 'Three-Role Session Guards',
-          detail: 'Isolates Customer shopping carts from Product Manager inventory and Super Admin governance.',
+          title: 'Three Roles',
+          detail: 'Separates customers, product admins, and super admins with session checks.',
         },
       ],
       architectureFlow: [
-        'Auth + reCAPTCHA',
-        'PHP 8 Role Guard',
+        'Register / Log In',
+        'PHP Session & Role Check',
         'MySQL PDO Queries',
-        'PHPMailer Reset Flow',
+        'Cart & Orders',
         'Stripe Checkout',
       ],
       tradeoffs:
-        'Kept modular native PHP 8 + PDO without heavy ORM dependencies for zero-config LAMP deployment.',
+        'Plain PHP kept every step visible for coursework. Some passwords still use unsalted SHA-1, which I would replace with password_hash() before any real use.',
       ownership: 'Owned the User Management & Authentication module across customer and admin roles (5-member team).',
     },
   },
@@ -884,7 +884,7 @@ export const CAPABILITY_STRATA: CapabilityStratum[] = [
       { name: 'React / Next.js', projectSlugs: ['mylawatan', 'ecosec-constructguard', 'truebites'] },
       { name: 'TypeScript', projectSlugs: ['mylawatan'] },
       { name: 'Tailwind CSS', projectSlugs: ['mylawatan', 'ecosec-constructguard', 'truebites'] },
-      { name: 'Framer Motion', projectSlugs: ['mylawatan', 'ecosec-constructguard'] },
+      { name: 'Maps (MapLibre, Google)', projectSlugs: ['mylawatan', 'truebites'] },
       { name: 'Playwright QA', projectSlugs: ['mylawatan', 'truebites'] },
     ],
   },
@@ -892,14 +892,14 @@ export const CAPABILITY_STRATA: CapabilityStratum[] = [
     id: 'fullstack',
     index: '02',
     title: 'Full-Stack & Mobile',
-    description: 'Role-isolated APIs, Stripe webhooks, and cross-platform Flutter apps.',
+    description: 'Role-based APIs, Stripe payments, and cross-platform Flutter apps.',
     accentColor: '#3B82F6',
     featuredProjectSlugs: ['mysumber', 'mylawatan', 'homez-ecommerce'],
     technologies: [
       { name: 'Flutter / Dart', projectSlugs: ['mysumber'] },
       { name: 'FastAPI (Python)', projectSlugs: ['ecosec-constructguard'] },
       { name: 'Node.js / Express', projectSlugs: ['truebites'] },
-      { name: 'Stripe Webhooks', projectSlugs: ['mylawatan', 'homez-ecommerce'] },
+      { name: 'Stripe Payments', projectSlugs: ['mylawatan', 'homez-ecommerce'] },
       { name: 'Java 17 & PHP 8', projectSlugs: ['tarumt-library', 'homez-ecommerce'] },
     ],
   },
@@ -907,22 +907,22 @@ export const CAPABILITY_STRATA: CapabilityStratum[] = [
     id: 'data-infra',
     index: '03',
     title: 'Data & Cloud Security',
-    description: 'PostgreSQL row-level security, PostGIS queries, and Edge Functions.',
+    description: 'PostgreSQL row-level security, access rules, and Edge Functions.',
     accentColor: '#10B981',
     featuredProjectSlugs: ['ecosec-constructguard', 'mylawatan', 'tarumt-library'],
     technologies: [
       { name: 'Supabase / Postgres', projectSlugs: ['mylawatan', 'mysumber', 'truebites'] },
       { name: 'Row-Level Security', projectSlugs: ['mylawatan', 'mysumber', 'truebites'] },
-      { name: 'PostGIS & Maps', projectSlugs: ['truebites', 'mylawatan'] },
-      { name: 'Edge Functions', projectSlugs: ['mysumber', 'mylawatan'] },
-      { name: 'Custom HashMap / DAO', projectSlugs: ['tarumt-library', 'homez-ecommerce'] },
+      { name: 'MySQL (PDO)', projectSlugs: ['homez-ecommerce'] },
+      { name: 'Edge Functions', projectSlugs: ['mysumber'] },
+      { name: 'Custom HashMap / DAO', projectSlugs: ['tarumt-library'] },
     ],
   },
   {
     id: 'applied-ai',
     index: '04',
     title: 'Applied AI & Computer Vision',
-    description: 'YOLOv8s defect detection, reviewed LLM pipelines, and neural models.',
+    description: 'YOLOv8s defect detection, human-reviewed LLM pipelines, and neural models.',
     accentColor: '#A855F7',
     featuredProjectSlugs: ['hripcb-lab', 'tarumt-chatbot', 'obesity-prediction'],
     technologies: [
@@ -944,7 +944,7 @@ export const RECOGNITION_ITEMS: RecognitionItem[] = [
   {
     year: '2026',
     title: 'ImagineHack 2026 · HILTI Track',
-    organization: 'Cloud Security & Carbon-Waste Command Center (ConstructGuard)',
+    organization: 'ConstructGuard, a cloud security and energy-waste prototype with simulated data',
   },
   {
     year: '2024 - 2027',

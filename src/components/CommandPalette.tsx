@@ -262,7 +262,7 @@ export function CommandPalette({ open, onClose, projects }: CommandPaletteProps)
                             }}
                             className={`flex min-h-[48px] w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] sm:min-h-[44px] ${
                               active
-                                ? 'bg-[#FF5500] text-white'
+                                ? 'bg-[#FF5500] text-[#090A0D]'
                                 : 'text-[#F3F4F6] hover:bg-white/[0.05]'
                             }`}
                           >

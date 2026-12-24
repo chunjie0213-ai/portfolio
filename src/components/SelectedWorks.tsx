@@ -172,7 +172,7 @@ export function SelectedWorks({ projects, totalCount }: SelectedWorksProps) {
         <div className="mt-20 flex flex-wrap items-center justify-between gap-6 border-t border-white/10 pt-12 md:mt-32 md:pt-14">
           <div>
             <div className="text-[14px] text-[#9CA3AF]">
-              Explore TrueBites, TAR UMT AI Chatbot, Lumina Health ML, HomeZ, and the Java 17 ADT Library Engine:
+              Explore TrueBites, TAR UMT AI Chatbot, Lumina Health ML, HomeZ, and the TAR UMT Library System:
             </div>
             <a
               href="/projects"

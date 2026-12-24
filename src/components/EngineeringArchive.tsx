@@ -28,7 +28,7 @@ const FORM_FACTOR_LABELS: Record<ProjectRecord['formFactor'], string> = {
   'web-portal': 'Full-Stack Web Platform',
   'ai-chat': 'Desktop NLP Assistant',
   'ml-predictor': 'Lumina Health Streamlit UI',
-  'cli-terminal': 'Java 17 Custom ADT Console',
+  'cli-terminal': 'Java Console, Custom ADTs',
 };
 
 const MYSUMBER_SCREENS = [

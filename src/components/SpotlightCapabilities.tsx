@@ -235,7 +235,7 @@ function StackDeckCard({
                     Domain {stratum.index}
                   </span>
                   <div className="font-mono-meta text-[12px] text-[#9CA3AF]">
-                    {domainProjects.length} shipped{' '}
+                    {domainProjects.length} listed{' '}
                     {domainProjects.length === 1 ? 'project' : 'projects'}
                   </div>
                 </div>
@@ -283,7 +283,7 @@ function StackDeckCard({
             {/* Bottom Verified Project Entry Row */}
             <div className="relative z-10 border-t border-white/[0.08] pt-3.5 sm:pt-4">
               <div className="mb-2 flex items-center justify-between font-mono-meta text-[12px] tracking-wider text-[#9CA3AF] uppercase">
-                <span>Verified In</span>
+                <span>Used In</span>
                 {isCenter && (
                   <span className="text-[#9CA3AF]">
                     {isTouchDevice ? 'Swipe · Tap Flip' : 'Drag · Tilt · Flip'}
@@ -385,7 +385,7 @@ function StackDeckCard({
 
             <div className="relative z-10 flex items-center justify-between border-t border-white/[0.08] pt-3">
               <span className="font-mono-meta text-[12px] text-[#9CA3AF]">
-                {domainProjects.length} repositories verified
+                {domainProjects.length} projects
               </span>
               <a
                 href="/projects"
@@ -481,7 +481,7 @@ export function SpotlightCapabilities({ showHeading = true }: SpotlightCapabilit
   return (
     <section
       id="capabilities"
-      aria-label="Capabilities and Verified Stack"
+      aria-label="Capabilities and Tech Stack"
       data-stack-deck
       data-active-stratum={activeStratum.id}
       className="relative overflow-x-clip border-t border-white/10 bg-transparent py-20 md:py-28"
@@ -498,7 +498,7 @@ export function SpotlightCapabilities({ showHeading = true }: SpotlightCapabilit
                 Core Engineering Stack
               </h2>
               <p className="mt-2 max-w-2xl text-[15.5px] text-[#D1D5DB] sm:text-[16px]">
-                Drag, tap domain pills, or flip the active stratum card to inspect technologies and shipped repositories.
+                Drag, tap domain pills, or flip the active stratum card to inspect technologies and projects.
               </p>
             </div>
             <span className="font-mono-meta text-[13px] text-[#9CA3AF] tabular-nums">
@@ -527,7 +527,7 @@ export function SpotlightCapabilities({ showHeading = true }: SpotlightCapabilit
                 onClick={() => selectIndex(idx)}
                 className={`relative min-h-[44px] shrink-0 cursor-pointer whitespace-nowrap rounded-full border px-4 py-2 font-mono-meta text-[12.5px] transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] sm:min-h-[38px] ${
                   active
-                    ? 'border-white/25 font-semibold text-[#090A0D]'
+                    ? 'border-white/25 bg-[#F3F4F6] font-semibold text-[#090A0D]'
                     : 'border-white/10 bg-white/[0.03] text-[#D1D5DB] hover:border-white/25 hover:text-white'
                 }`}
               >
@@ -540,7 +540,7 @@ export function SpotlightCapabilities({ showHeading = true }: SpotlightCapabilit
                   />
                 )}
                 <span className="relative z-10 inline-flex items-center gap-1.5">
-                  <span style={{ color: active ? '#FF5500' : s.accentColor }}>
+                  <span style={{ color: active ? '#B93800' : s.accentColor }}>
                     {s.index}
                   </span>
                   <span>{s.title}</span>
