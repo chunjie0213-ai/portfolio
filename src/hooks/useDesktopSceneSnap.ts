@@ -5,11 +5,11 @@ const SNAP_IDS = [
   'hero',
   'scene-mylawatan',
   'scene-mysumber',
-  'scene-hripcb-lab',
   'scene-ecosec-constructguard',
+  'scene-hripcb-lab',
   'scene-tarumt-chatbot',
-  'skills',
   'more',
+  'skills',
   'contact',
 ];
 

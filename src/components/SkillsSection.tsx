@@ -17,6 +17,7 @@ interface GridProject {
   backdrop?: string;
 }
 
+/** Same order as the page: 5 featured projects, then 4 other projects */
 const PROJECTS: GridProject[] = [
   ...FEATURED_PROJECTS.map((p) => ({
     slug: p.slug,
@@ -26,7 +27,7 @@ const PROJECTS: GridProject[] = [
     featured: true,
     href: `/work/${p.slug}`,
     isPortrait: p.scene === 'phone',
-    backdrop: p.color.field,
+    backdrop: p.color.tile,
   })),
   ...OTHER_PROJECTS.map((p) => ({
     slug: p.slug,
@@ -39,13 +40,14 @@ const PROJECTS: GridProject[] = [
 ];
 
 const SKILLS = SKILL_GROUPS.flatMap((group) => group.skills);
-const TOUR = ['React', 'Supabase', 'Python', 'Flutter', 'Playwright'];
+/** Follows SKILL_GROUPS order: Web -> Mobile -> Backend -> AI -> Testing */
+const TOUR = ['React', 'Flutter', 'Supabase', 'Python', 'Playwright'];
 
 type Pick = { skill: string } | { project: string } | null;
 
 /**
- * Interactive capability matrix: skills on the left, all 9 real projects on the right.
- * Nothing shifts position or chases the pointer. Every dimmed label keeps >= 7:1 contrast.
+ * Interactive capability matrix summing up all nine projects.
+ * Glass controls on the left, concentric glass project cards with whole screenshots on the right.
  */
 export function SkillsSection() {
   const { reducedMotion } = useMotionPreference();
@@ -62,7 +64,7 @@ export function SkillsSection() {
 
   const activePick = locked ?? pick;
 
-  // Slow guided tour until visitor interacts or pauses
+  // Slow guided tour in group order until visitor interacts or pauses
   useEffect(() => {
     if (reducedMotion || touched || paused || locked || !inView || !tabVisible) return;
     let step = 0;
@@ -120,28 +122,26 @@ export function SkillsSection() {
     <section
       ref={sectionRef}
       id="skills"
-      data-topbar-field="#F5F5F3"
-      data-topbar-ink="#151412"
+      data-topbar-field="#F5F5F7"
+      data-topbar-ink="#1D1D1F"
       data-topbar-theme="light"
       data-topbar-transparent="true"
       aria-labelledby="skills-heading"
-      className="snap-scene-anchor page-edge-left page-edge-right relative z-20 flex min-h-[100svh] w-full flex-col justify-center bg-[#F5F5F3] pt-24 pb-14 text-[#151412] lg:pt-22 lg:pb-7"
+      className="snap-scene-anchor page-edge-left page-edge-right relative z-20 flex min-h-[100svh] w-full flex-col justify-center overflow-x-clip bg-[#F5F5F7] pt-24 pb-14 text-[#1D1D1F] lg:h-[100svh] lg:pt-22 lg:pb-8"
     >
-      <div className="w-full">
-        {/* Top architectural header bar */}
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 lg:mb-7">
-          <h2
-              id="skills-heading"
-              className="font-display text-[clamp(2.4rem,4.4vw,4.75rem)] leading-[1.08] font-light "
-            >
-              Skills
-            </h2>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <span
-              aria-live="polite"
-              className="text-[16px] text-[#524E48] tabular-nums"
-            >
+      <div className="relative z-10 w-full">
+        {/* Top bar aligned cleanly to page left & right margins */}
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-4 lg:mb-6">
+          <h2
+            id="skills-heading"
+            className="font-display text-[clamp(2.35rem,3.9vw,4.5rem)] leading-[1.08] font-light"
+          >
+            Skills
+          </h2>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span aria-live="polite" className="text-[15px] text-[#515154] tabular-nums">
               {statusText}
             </span>
             {activePick && (
@@ -152,7 +152,7 @@ export function SkillsSection() {
                   setLocked(null);
                   setPick(null);
                 }}
-                className="press-tactile inline-flex min-h-[44px] cursor-pointer items-center rounded-full border border-[#151412]/20 px-3.5 text-[13px] font-medium text-[#151412] transition-colors hover:bg-[#151412] hover:text-[#F5F5F3] lg:min-h-[36px]"
+                className="glass-control press-tactile inline-flex min-h-[44px] cursor-pointer items-center rounded-full px-3.5 text-[13px] font-medium text-[#1D1D1F] lg:min-h-[38px]"
               >
                 Show all
               </button>
@@ -161,7 +161,7 @@ export function SkillsSection() {
               type="button"
               onClick={() => setPaused((p) => !p)}
               aria-label={paused ? 'Play skill highlight cycle' : 'Pause skill highlight cycle'}
-              className="press-tactile inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#151412]/18 text-[#151412] transition-colors hover:bg-[#151412] hover:text-[#F5F5F3] lg:h-9 lg:w-9"
+              className="glass-control press-tactile inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-[#1D1D1F] lg:h-10 lg:w-10"
             >
               {paused ? (
                 <Play className="h-3.5 w-3.5 translate-x-[1px]" aria-hidden="true" />
@@ -172,19 +172,16 @@ export function SkillsSection() {
           </div>
         </div>
 
-        {/* Two-column interactive matrix */}
-        <div className="grid w-full items-start gap-10 lg:grid-cols-12 lg:gap-14">
-          {/* Left: categorized skills with superscript project counts */}
-          <dl className="border-b border-[#151412]/12 lg:col-span-5">
+        {/* Two columns that start and end level; the cards are sized by screen height so three rows always fit */}
+        <div className="flex w-full flex-col gap-8 lg:flex-row lg:items-stretch lg:justify-between lg:gap-12">
+          <dl className="flex flex-col border-b border-[#1D1D1F]/12 lg:min-w-0 lg:flex-1">
             {SKILL_GROUPS.map((group) => (
               <div
                 key={group.title}
-                className="grid grid-cols-[5.25rem_1fr] items-baseline gap-3 border-t border-[#151412]/12 py-3 sm:grid-cols-[6.5rem_1fr] sm:py-3.5"
+                className="grid grid-cols-[5.25rem_1fr] items-baseline gap-3 border-t border-[#1D1D1F]/12 py-2.5 sm:grid-cols-[6rem_1fr] lg:flex-1 lg:content-center lg:py-1.5"
               >
-                <dt className="tabular-nums text-[13px] text-[#524E48]">
-                  {group.title}
-                </dt>
-                <dd className="flex flex-wrap gap-x-2 gap-y-1.5">
+                <dt className="tabular-nums text-[13px] text-[#515154]">{group.title}</dt>
+                <dd className="flex flex-wrap gap-1.5">
                   {group.skills.map((skill) => {
                     const lit = skillLit(skill.name, skill.projects);
                     const isSelected = Boolean(
@@ -200,18 +197,18 @@ export function SkillsSection() {
                         onFocus={() => preview({ skill: skill.name })}
                         onBlur={() => preview(null)}
                         onClick={() => toggleSkillLock(skill.name)}
-                        className={`press-tactile inline-flex min-h-[44px] cursor-pointer items-baseline gap-1 rounded-full border px-3 py-1 text-[15px] leading-tight font-medium tracking-[-0.015em] transition-colors duration-250 lg:min-h-[36px] xl:text-[16px] ${
+                        className={`press-tactile inline-flex min-h-[44px] cursor-pointer items-center gap-1 rounded-full px-3 py-1 text-[14px] leading-tight font-medium tracking-[-0.015em] transition-colors duration-200 lg:min-h-[34px] xl:text-[15px] ${
                           isSelected
-                            ? 'border-[#151412] bg-[#151412] text-[#F5F5F3]'
+                            ? 'bg-[#1D1D1F] text-[#F5F5F7] shadow-[0_6px_16px_-8px_rgba(29,29,31,0.45)]'
                             : lit
-                              ? 'border-[#151412]/22 bg-[#E9E9E5]/80 text-[#151412] hover:border-[#151412]'
-                              : 'border-transparent bg-transparent text-[#524E48] hover:border-[#151412]/18 hover:text-[#151412]'
+                              ? 'glass-control text-[#1D1D1F]'
+                              : 'border border-transparent bg-transparent text-[#515154] hover:bg-white/40 hover:text-[#1D1D1F]'
                         }`}
                       >
                         <span>{skill.name}</span>
                         <sup
-                          className={`tabular-nums text-[11px] ${
-                            isSelected ? 'text-[#F5F5F3]/80' : 'text-[#524E48]'
+                          className={`tabular-nums text-[10px] ${
+                            isSelected ? 'text-[#F5F5F7]/80' : 'text-[#515154]'
                           }`}
                         >
                           {skill.projects.length}
@@ -224,8 +221,8 @@ export function SkillsSection() {
             ))}
           </dl>
 
-          {/* Right: 3x3 linked project exhibition cards with readable high-contrast titles */}
-          <ul className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 sm:gap-5 lg:col-span-7">
+          {/* 3x3 linked glass cards with whole 16:10 screenshots (object-contain, zero right cut) */}
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-3.5 lg:w-[min(56%,calc(160svh-690px))] lg:min-w-[540px] lg:shrink-0 lg:gap-3 lg:self-start">
             {PROJECTS.map((project) => {
               const lit = projectLit(project.slug);
               const isHighlighted = Boolean(activePick && lit);
@@ -247,18 +244,22 @@ export function SkillsSection() {
                       : { target: '_blank', rel: 'noopener noreferrer' })}
                     onFocus={() => preview({ project: project.slug })}
                     onBlur={() => preview(null)}
-                    className={`group relative block overflow-hidden rounded-xl border p-2 transition-[border-color,background-color,transform] duration-300 ease-out sm:p-2.5 ${
+                    className={`glass-panel press-tactile group relative block h-full overflow-hidden rounded-[18px] p-2 transition-[transform,box-shadow,border-color] duration-300 ease-out ${
                       isHighlighted
-                        ? 'border-[#151412]/65 bg-white shadow-[0_14px_30px_-20px_rgba(21,20,18,0.35)] -translate-y-0.5'
-                        : lit
-                          ? 'border-[#151412]/12 bg-[#EDEDE9]/70 hover:border-[#151412]/40'
-                          : 'border-[#151412]/10 bg-[#EDEDE9]/35 hover:border-[#151412]/30'
+                        ? 'glass-on -translate-y-0.5'
+                        : ''
                     }`}
                   >
                     <div
-                      className="relative aspect-[16/10] w-full overflow-hidden rounded-lg lg:aspect-auto lg:h-[clamp(74px,calc(20svh-66px),190px)]"
+                      className="relative aspect-[16/10] w-full overflow-hidden rounded-[10px]"
                       style={{
-                        backgroundColor: project.isPortrait ? project.backdrop : '#E4E4DF',
+                        backgroundColor: project.isPortrait
+                          ? project.backdrop
+                          : project.slug === 'tarumt-chatbot'
+                            ? '#E9E9EB'
+                            : project.slug === 'hripcb-lab'
+                              ? '#000000'
+                              : '#E8E8ED',
                       }}
                     >
                       <img
@@ -267,34 +268,32 @@ export function SkillsSection() {
                         width={1440}
                         height={900}
                         loading="lazy"
-                        className={`block h-full w-full transition-[opacity,filter,transform] duration-400 ease-out ${
-                          project.isPortrait
-                            ? 'object-contain pt-2'
-                            : 'object-cover object-top'
+                        className={`block h-full w-full object-contain object-center transition-[opacity,filter,transform] duration-400 ease-out ${
+                          project.isPortrait ? 'pt-1.5' : ''
                         } ${
                           lit
-                            ? 'opacity-100 saturate-100 group-hover:scale-[1.03]'
+                            ? 'opacity-100 saturate-100 group-hover:scale-[1.02]'
                             : 'opacity-40 saturate-[0.25]'
                         }`}
                       />
                     </div>
 
-                    <div className="mt-2.5 flex items-baseline justify-between gap-2 px-0.5">
+                    <div className="mt-2 flex items-baseline justify-between gap-2 px-0.5">
                       <div className="min-w-0">
                         <p
-                          className={`truncate text-[13px] leading-snug font-medium transition-colors duration-250 sm:text-[14px] ${
-                            lit ? 'text-[#151412]' : 'text-[#524E48]'
+                          className={`text-[13px] leading-tight font-medium transition-colors duration-250 2xl:text-[14px] ${
+                            lit ? 'text-[#1D1D1F]' : 'text-[#515154]'
                           }`}
                         >
                           {project.title}
                         </p>
-                        <p className="tabular-nums mt-0.5 truncate text-[13px] text-[#524E48]">
+                        <p className="tabular-nums mt-0.5 text-[12px] leading-snug text-[#515154]">
                           {project.stackLabel}
                         </p>
                       </div>
                       <ArrowUpRight
                         className={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${
-                          lit ? 'text-[#151412]' : 'text-[#524E48]'
+                          lit ? 'text-[#1D1D1F]' : 'text-[#515154]'
                         }`}
                         aria-hidden="true"
                       />

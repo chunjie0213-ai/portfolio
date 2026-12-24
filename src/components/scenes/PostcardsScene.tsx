@@ -8,21 +8,21 @@ import { Curtain } from '../Curtain';
 import { ProjectVideo } from '../ProjectVideo';
 import { SceneStage } from '../SceneStage';
 
-/** Three rules the server keeps, acted out step by step */
+/** Three rules the server keeps, acted out step by step on the vendor side */
 const RULES = [
   { label: 'Refund an order', steps: ['Order is paid', 'Handover pauses', 'Stock goes back'] },
   { label: 'Scan a pass twice', steps: ['First scan works', 'Same pass again', 'Server blocks it'] },
   { label: 'Open another outlet', steps: ['Manager signs in', 'Own outlet opens', 'Others stay shut'] },
 ];
 
-const ORDER = [
-  { image: 0, label: 'Vendor portal' },
-  { image: 3, label: 'Map of Malaysia' },
-  { image: 1, label: 'Home page' },
-  { image: 2, label: 'Outlet page' },
-  { image: 4, label: 'Event page' },
+/** Visitor's journey order: Home -> Map (video) -> Event -> Outlet -> Vendor portal last */
+const STEPS = [
+  { file: 'mylawatan-home.webp', label: 'Home page' },
+  { file: 'mylawatan-map.webp', label: 'Map of Malaysia', isVideo: true },
+  { file: 'mylawatan-event.webp', label: 'Event page' },
+  { file: 'mylawatan-outlet.webp', label: 'Outlet page' },
+  { file: 'mylawatan-vendor-portal.webp', label: 'Vendor portal', isVendor: true },
 ];
-const VIDEO_AT = 1;
 
 export function PostcardsScene({ project, index }: { project: FeaturedProject; index: number }) {
   const { reducedMotion } = useMotionPreference();
@@ -33,23 +33,48 @@ export function PostcardsScene({ project, index }: { project: FeaturedProject; i
   const [held, setHeld] = useState(false);
   const [rule, setRule] = useState<number | null>(null);
 
-  const image = project.images[ORDER[current].image];
+  const slides = STEPS.map((step) => ({
+    ...step,
+    image:
+      project.images.find((img) => img.src.endsWith(step.file)) ?? project.images[0],
+  }));
+
+  const vendorIndex = Math.max(
+    0,
+    slides.findIndex((s) => s.isVendor)
+  );
+  const activeSlide = slides[current] ?? slides[0];
+
+  const selectRule = (ruleIdx: number) => {
+    const next = ruleIdx === rule ? null : ruleIdx;
+    setRule(next);
+    // "Try to break it" is about the vendor side: bring the vendor portal on screen so it explains the rule
+    if (next !== null) {
+      setPlaying(false);
+      setCurrent(vendorIndex);
+    }
+  };
 
   return (
     <SceneStage project={project} index={index}>
       {({ isInView, hasArrived, viewTransitionName, copyColumn }) => (
         <>
           <AutoAdvance
-            delay={current === VIDEO_AT ? 8800 : 5400}
+            delay={activeSlide.isVideo ? 8800 : 5400}
             tick={current}
             running={playing && !reducedMotion && !held && isInView && tabVisible}
-            onDone={() => setCurrent((i) => (i + 1) % ORDER.length)}
+            onDone={() => setCurrent((i) => (i + 1) % slides.length)}
           />
-          <div className="page-edge-left page-edge-right grid min-h-[100svh] w-full grid-cols-1 content-center items-center gap-8 pt-24 pb-10 lg:h-[100svh] lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-12 lg:pt-20 lg:pb-8">
-            <div className="flex flex-col gap-6 lg:gap-9">
+          <div className="page-edge-left page-edge-right grid min-h-[100svh] w-full grid-cols-1 content-center items-center gap-8 pt-24 pb-10 lg:h-[100svh] lg:grid-cols-[minmax(0,4.5fr)_minmax(0,7.5fr)] lg:gap-12 lg:pt-22 lg:pb-8">
+            {/* Left column on shared baseline grid */}
+            <div className="flex flex-col gap-7 lg:gap-8">
               {copyColumn}
-              <ul className="-mx-1 flex flex-wrap lg:mx-0 lg:flex-col" aria-label="MYLawatan screens">
-                {ORDER.map(({ label }, i) => {
+
+              <ul
+                className="flex flex-wrap gap-1.5 lg:flex-col lg:gap-1"
+                aria-label="MYLawatan screens"
+              >
+                {slides.map(({ label }, i) => {
                   const isActive = i === current;
                   return (
                     <li key={label}>
@@ -73,23 +98,19 @@ export function PostcardsScene({ project, index }: { project: FeaturedProject; i
                           setCurrent(i);
                         }}
                         onBlur={() => setHeld(false)}
-                        className={`group flex min-h-[44px] w-full cursor-pointer items-center gap-3 px-1 text-left text-[16px] transition-colors duration-300 lg:min-h-[40px] lg:px-0 lg:text-[18px] ${
-                          isActive ? 'text-[#FFC629]' : 'text-[#FFF4E3]/78 hover:text-[#FFF4E3]'
+                        className={`press-tactile flex min-h-[44px] cursor-pointer items-center gap-3 rounded-full px-3.5 text-left text-[15px] transition-colors duration-200 lg:min-h-[40px] lg:w-fit lg:px-4 lg:text-[17px] ${
+                          isActive
+                            ? 'glass-control glass-dark font-medium text-[#FFC629]'
+                            : 'text-[#F5F5F7]/82 hover:bg-white/8 hover:text-[#F5F5F7]'
                         }`}
                       >
                         <span
                           aria-hidden="true"
-                          className={`hidden h-[2px] w-8 origin-left bg-[#FFC629] transition-transform duration-500 ease-out lg:block ${
-                            isActive ? 'scale-x-100' : 'scale-x-0'
+                          className={`h-1.5 w-1.5 rounded-full transition-opacity duration-200 ${
+                            isActive ? 'bg-[#FFC629] opacity-100' : 'bg-[#F5F5F7]/40 opacity-60'
                           }`}
                         />
-                        <span
-                          className={`transition-transform duration-500 ease-out ${
-                            isActive ? '' : 'lg:-translate-x-11'
-                          }`}
-                        >
-                          {label}
-                        </span>
+                        <span>{label}</span>
                       </button>
                     </li>
                   );
@@ -97,52 +118,64 @@ export function PostcardsScene({ project, index }: { project: FeaturedProject; i
               </ul>
             </div>
 
+            {/* Right column flush to page right margin (1740px at 1920, 1422px at 1470) */}
             <motion.div
-              initial={reducedMotion ? false : { opacity: 0, y: 40 }}
-              animate={hasArrived || reducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 40 }}
-              transition={{ duration: 1.1, ease: EASE_OUT }}
+              initial={reducedMotion ? false : { y: 20 }}
+              animate={hasArrived || reducedMotion ? { y: 0 } : { y: 20 }}
+              transition={{ duration: 0.68, ease: EASE_OUT }}
+              className="flex w-full flex-col items-end"
             >
+              {/* Whole screenshot stage — true 16:10 frame with object-contain so zero right/bottom cut */}
               <div
                 onPointerEnter={(e) => e.pointerType === 'mouse' && setHeld(true)}
                 onPointerLeave={() => setHeld(false)}
                 style={{ viewTransitionName }}
-                className="relative mx-auto aspect-[1900/938] w-full max-w-[126svh] overflow-hidden rounded-xl bg-[#F6F8FA] shadow-[0_44px_90px_-34px_rgba(0,0,0,0.78)] lg:rounded-2xl"
+                className="relative aspect-[16/10] w-full max-w-[min(100%,calc(55svh*1.6))] overflow-hidden rounded-[20px] bg-[#000000] shadow-[0_38px_80px_-30px_rgba(0,0,0,0.75)]"
               >
                 <Curtain
                   active={current}
                   axis="x"
                   className="h-full w-full"
                   render={(i, onTop) => {
-                    const shown = project.images[ORDER[i].image];
-                    return i === VIDEO_AT && project.video ? (
-                      <ProjectVideo
-                        {...project.video}
-                        active={onTop && isInView}
-                        playing={playing}
-                        className="h-full w-full"
-                      />
-                    ) : (
-                      <img
-                        src={shown.src}
-                        alt={shown.alt}
-                        width={shown.width}
-                        height={shown.height}
-                        decoding="sync"
-                        draggable={false}
-                        className="block h-full w-full object-cover object-top"
-                      />
+                    const s = slides[i] ?? slides[0];
+                    if (s.isVideo && project.video) {
+                      return (
+                        <ProjectVideo
+                          {...project.video}
+                          active={onTop && isInView}
+                          playing={playing}
+                          className="h-full w-full"
+                        />
+                      );
+                    }
+                    return (
+                      <div
+                        className="flex h-full w-full items-center justify-center"
+                        style={{ backgroundColor: s.isVendor ? '#F6F8FA' : '#000000' }}
+                      >
+                        <img
+                          src={s.image.src}
+                          alt={s.image.alt}
+                          width={s.image.width}
+                          height={s.image.height}
+                          decoding="sync"
+                          draggable={false}
+                          className="block h-full w-full object-contain object-center"
+                        />
+                      </div>
                     );
                   }}
                 />
               </div>
 
-              <div className="mx-auto mt-3 flex max-w-[126svh] items-center justify-between gap-4">
-                <p className="text-[15px] text-[#FFF4E3]/85">{image.caption}</p>
+              {/* Caption + glass Play/Pause button flush on the right margin */}
+              <div className="mt-3 flex w-full max-w-[min(100%,calc(55svh*1.6))] items-center justify-between gap-4">
+                <p className="text-[15px] text-[#F5F5F7]/88">{activeSlide.image.caption}</p>
                 <button
                   type="button"
                   onClick={() => setPlaying((p) => !p)}
                   aria-label={playing ? 'Pause screens' : 'Play screens'}
-                  className="press-tactile inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#FFF4E3] hover:bg-[#FFF4E3]/12"
+                  className="glass-control glass-dark press-tactile inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#F5F5F7]"
                 >
                   {playing ? (
                     <Pause className="h-4 w-4" aria-hidden="true" />
@@ -152,45 +185,50 @@ export function PostcardsScene({ project, index }: { project: FeaturedProject; i
                 </button>
               </div>
 
-              <div className="mx-auto mt-4 max-w-[126svh]">
+              {/* Interactive glass rule buttons */}
+              <div className="mt-4 w-full max-w-[min(100%,calc(55svh*1.6))]">
                 <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Try a server rule">
-                  <span className="mr-2 w-full text-[16px] text-[#FFF4E3] sm:w-auto">
+                  <span className="mr-1 w-full text-[15px] text-[#F5F5F7] sm:w-auto">
                     Try to break it:
                   </span>
-                  {RULES.map(({ label }, i) => (
-                    <button
-                      key={label}
-                      type="button"
-                      aria-pressed={i === rule}
-                      onClick={() => setRule(i === rule ? null : i)}
-                      className={`press-tactile min-h-[44px] cursor-pointer rounded-full border px-4 text-[15px] ${
-                        i === rule
-                          ? 'border-[#FFC629] bg-[#FFC629] text-[#2B170C]'
-                          : 'border-[#FFF4E3]/30 text-[#FFF4E3] hover:border-[#FFC629]'
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  ))}
+                  {RULES.map(({ label }, i) => {
+                    const isSelected = i === rule;
+                    return (
+                      <button
+                        key={label}
+                        type="button"
+                        aria-pressed={isSelected}
+                        onClick={() => selectRule(i)}
+                        className={`press-tactile min-h-[44px] cursor-pointer rounded-full px-4 text-[14px] font-medium transition-colors duration-200 lg:min-h-[40px] ${
+                          isSelected
+                            ? 'bg-[#FFC629] text-[#1D1D1F] shadow-[0_8px_20px_-8px_rgba(255,198,41,0.55)]'
+                            : 'glass-control glass-dark text-[#F5F5F7]'
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    );
+                  })}
                 </div>
-                <ol className="mt-4 grid min-h-[86px] grid-cols-3 gap-3 sm:min-h-[62px]" aria-live="polite">
+
+                <ol className="mt-3.5 grid min-h-[76px] grid-cols-3 gap-3 sm:min-h-[58px]" aria-live="polite">
                   {rule !== null &&
                     RULES[rule].steps.map((step, i) => (
-                      <li key={`${rule}-${step}`} className="relative pt-3 text-[15px] leading-snug sm:text-[17px]">
+                      <li key={`${rule}-${step}`} className="relative pt-3 text-[14px] leading-snug sm:text-[16px]">
                         <motion.span
                           aria-hidden="true"
-                          className={`absolute inset-x-0 top-0 h-[3px] origin-left ${
-                            i === 2 ? 'bg-[#FFC629]' : 'bg-[#FFF4E3]/40'
+                          className={`absolute inset-x-0 top-0 h-[3px] origin-left rounded-full ${
+                            i === 2 ? 'bg-[#FFC629]' : 'bg-[#F5F5F7]/40'
                           }`}
                           initial={reducedMotion ? false : { scaleX: 0 }}
                           animate={{ scaleX: 1 }}
-                          transition={{ duration: 0.45, delay: i * 0.45, ease: EASE_OUT }}
+                          transition={{ duration: 0.42, delay: i * 0.42, ease: EASE_OUT }}
                         />
                         <motion.span
-                          className={`block ${i === 2 ? 'font-medium text-[#FFC629]' : 'text-[#FFF4E3]/90'}`}
+                          className={`block ${i === 2 ? 'font-medium text-[#FFC629]' : 'text-[#F5F5F7]/92'}`}
                           initial={reducedMotion ? false : { opacity: 0, y: 8 }}
                           animate={{ opacity: 1, y: 0 }}
-                          transition={{ duration: 0.45, delay: i * 0.45 + 0.15, ease: EASE_OUT }}
+                          transition={{ duration: 0.42, delay: i * 0.42 + 0.14, ease: EASE_OUT }}
                         >
                           {step}
                         </motion.span>

@@ -26,7 +26,7 @@ const pause = (ms: number) => new Promise((resolve) => window.setTimeout(resolve
 
 export function ChatScene({ project, index }: { project: FeaturedProject; index: number }) {
   return (
-    <SceneStage project={project} index={index} isLightField>
+    <SceneStage project={project} index={index}>
       {({ isInView, viewTransitionName, copyColumn }) => (
         <Chat isInView={isInView} viewTransitionName={viewTransitionName} copyColumn={copyColumn} />
       )}
@@ -73,7 +73,14 @@ function Chat({ isInView, viewTransitionName, copyColumn }: ChatProps) {
 
   useEffect(() => {
     const box = boxRef.current;
-    box?.scrollTo({ top: box.scrollHeight, behavior: reducedMotion ? 'auto' : 'smooth' });
+    // Keep the latest question at the top, so a long answer never pushes it out of sight
+    const asked = box?.querySelectorAll<HTMLElement>('[data-from="visitor"]');
+    const latest = asked?.[asked.length - 1];
+    if (!box) return;
+    const top = latest
+      ? latest.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - 20
+      : 0;
+    box.scrollTo({ top, behavior: reducedMotion ? 'auto' : 'smooth' });
   }, [messages, thinking, reducedMotion]);
 
   const add = useCallback((message: Omit<Message, 'id'>) => {
@@ -109,29 +116,18 @@ function Chat({ isInView, viewTransitionName, copyColumn }: ChatProps) {
   };
 
   return (
-    <div className="page-edge-left page-edge-right relative flex min-h-[100svh] w-full items-center pt-24 pb-12 lg:h-[100svh] lg:pt-20 lg:pb-10">
+    <div className="page-edge-left page-edge-right relative flex min-h-[100svh] w-full items-center pt-24 pb-12 lg:h-[100svh] lg:pt-22 lg:pb-8">
       <div className="grid w-full grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
-        <div className="flex flex-col gap-7 lg:col-span-5">
+        {/* Left column: shared baseline grid, single-line title from 1280 up */}
+        <div className="flex flex-col gap-7 lg:col-span-5 lg:gap-8">
           {copyColumn}
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Questions to try">
-            {PROMPTS.map((prompt) => (
-              <button
-                key={prompt}
-                type="button"
-                onClick={() => ask(prompt)}
-                onPointerEnter={() => void loadCampusModel().catch(() => undefined)}
-                className="press-tactile min-h-[44px] cursor-pointer rounded-full border border-[#17171A]/20 px-4 text-[15px] text-[#17171A] hover:border-[#17171A] hover:bg-[#17171A] hover:text-white"
-              >
-                {prompt}
-              </button>
-            ))}
-          </div>
         </div>
 
-        <div className="lg:col-span-7" style={{ viewTransitionName }}>
-          <div className="overflow-hidden rounded-2xl bg-white shadow-[0_36px_90px_-34px_rgba(23,23,26,0.28)]">
-            <div className="flex min-h-[52px] items-center justify-between gap-4 border-b border-[#17171A]/10 pr-2 pl-5 sm:pl-6">
-              <p className="text-[15px] font-medium text-[#17171A]">
+        {/* Right column: conversation, then suggestions, then the box to type in */}
+        <div className="flex flex-col gap-3.5 lg:col-span-7" style={{ viewTransitionName }}>
+          <div className="glass-panel overflow-hidden rounded-[24px]">
+            <div className="flex min-h-[52px] items-center justify-between gap-4 border-b border-[#1D1D1F]/10 pr-2.5 pl-5 sm:pl-6">
+              <p className="text-[15px] font-medium text-[#1D1D1F]">
                 My real model, in your browser
               </p>
               <button
@@ -141,34 +137,36 @@ function Chat({ isInView, viewTransitionName, copyColumn }: ChatProps) {
                   setMessages([]);
                 }}
                 aria-label="Clear the chat"
-                className="press-tactile inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#524E48] hover:bg-[#17171A]/6 hover:text-[#17171A]"
+                className="glass-inset press-tactile inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#515154] hover:text-[#1D1D1F] lg:h-9 lg:w-9"
               >
                 <RotateCcw className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
 
+            {/* Sharp readable conversation log */}
             <div
               ref={boxRef}
               aria-live="polite"
               role="log"
               aria-label="Chat"
-              className="flex h-[340px] flex-col gap-4 overflow-y-auto p-5 sm:p-6 lg:h-[min(440px,50svh)]"
+              className="flex h-[300px] flex-col gap-4 overflow-y-auto bg-white/78 p-5 sm:p-6 lg:h-[min(390px,45svh)]"
             >
               {messages.map((message) => {
                 const mine = message.from === 'visitor';
                 return (
                   <motion.div
                     key={message.id}
+                    data-from={message.from}
                     initial={reducedMotion ? false : { opacity: 0, y: 14 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={SPRING_TACTILE}
                     className={`max-w-[88%] sm:max-w-[80%] ${mine ? 'self-end' : 'self-start'}`}
                   >
                     <p
-                      className={`rounded-[20px] px-4 py-3 text-[16px] leading-[1.5] break-words sm:px-5 ${
+                      className={`rounded-[20px] px-4 py-3 text-[15px] leading-[1.5] break-words sm:px-5 sm:text-[16px] ${
                         mine
-                          ? 'rounded-br-[6px] bg-[#17171A] text-white'
-                          : 'rounded-bl-[6px] bg-[#ECEAE4] text-[#17171A]'
+                          ? 'rounded-br-[6px] bg-[#1D1D1F] text-white'
+                          : 'rounded-bl-[6px] bg-[#E9E9EB] text-[#1D1D1F]'
                       }`}
                     >
                       {message.text}
@@ -181,7 +179,7 @@ function Chat({ isInView, viewTransitionName, copyColumn }: ChatProps) {
               })}
               {thinking && (
                 <div
-                  className="flex h-11 w-fit items-center gap-1.5 self-start rounded-[20px] rounded-bl-[6px] bg-[#ECEAE4] px-5"
+                  className="flex h-11 w-fit items-center gap-1.5 self-start rounded-[20px] rounded-bl-[6px] bg-[#E9E9EB] px-5"
                   role="status"
                   aria-label="Typing"
                 >
@@ -192,12 +190,27 @@ function Chat({ isInView, viewTransitionName, copyColumn }: ChatProps) {
               )}
             </div>
 
+            {/* Suggestions sit right above the box you type in */}
+            <div className="no-scrollbar flex gap-2 overflow-x-auto border-t border-[#1D1D1F]/10 px-2.5 pt-2.5 sm:px-3 sm:flex-wrap sm:overflow-visible sm:pt-3" role="group" aria-label="Questions to try">
+              {PROMPTS.map((prompt) => (
+                <button
+                  key={prompt}
+                  type="button"
+                  onClick={() => ask(prompt)}
+                  onPointerEnter={() => void loadCampusModel().catch(() => undefined)}
+                  className="glass-inset press-tactile min-h-[44px] shrink-0 cursor-pointer rounded-full px-3.5 text-[14px] font-medium text-[#1D1D1F] lg:min-h-[38px]"
+                >
+                  {prompt}
+                </button>
+              ))}
+            </div>
+
             <form
               onSubmit={(e) => {
                 e.preventDefault();
                 void ask(draft);
               }}
-              className="flex items-center gap-2 border-t border-[#17171A]/10 p-2.5 sm:p-3"
+              className="flex items-center gap-2 p-2.5 sm:p-3"
             >
               <label htmlFor="campus-question" className="sr-only">
                 Ask about the campus
@@ -211,18 +224,19 @@ function Chat({ isInView, viewTransitionName, copyColumn }: ChatProps) {
                 onChange={(e) => setDraft(e.target.value)}
                 onFocus={() => void loadCampusModel().catch(() => undefined)}
                 placeholder="Ask about the campus"
-                className="min-h-[48px] min-w-0 flex-1 rounded-full bg-[#ECEAE4] px-5 text-[16px] text-[#17171A] placeholder:text-[#524E48]"
+                className="glass-inset min-h-[46px] min-w-0 flex-1 rounded-[16px] px-4 text-[15px] text-[#1D1D1F] placeholder:text-[#515154] sm:px-5 sm:text-[16px]"
               />
               <button
                 type="submit"
                 aria-label="Send"
-                className="press-tactile inline-flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#17171A] text-white hover:bg-[#226241]"
+                className="press-tactile inline-flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-[16px] bg-[#1D1D1F] text-white hover:bg-[#226241]"
               >
                 <ArrowUp className="h-5 w-5" aria-hidden="true" />
               </button>
             </form>
           </div>
-          <p className="mt-3 text-[13px] text-[#524E48]">
+
+          <p className="text-[13px] text-[#515154]">
             Nothing you type leaves this page. Campus details may be out of date.
           </p>
         </div>

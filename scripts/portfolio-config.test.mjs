@@ -36,11 +36,11 @@ const visibleSources = [configSource, read('index.html'), ...tsxFiles.map((f) =>
 test('five projects are featured, four are listed, and slugs are unique', () => {
   assert.deepEqual(
     FEATURED_PROJECTS.map((p) => p.slug),
-    ['mylawatan', 'mysumber', 'hripcb-lab', 'ecosec-constructguard', 'tarumt-chatbot']
+    ['mylawatan', 'mysumber', 'ecosec-constructguard', 'hripcb-lab', 'tarumt-chatbot']
   );
   assert.deepEqual(
     OTHER_PROJECTS.map((p) => p.slug),
-    ['truebites', 'obesity-prediction', 'tarumt-library', 'homez-ecommerce']
+    ['truebites', 'homez-ecommerce', 'obesity-prediction', 'tarumt-library']
   );
   const slugs = [...FEATURED_PROJECTS, ...OTHER_PROJECTS].map((p) => p.slug);
   assert.equal(new Set(slugs).size, slugs.length);
@@ -257,4 +257,21 @@ test('the chatbot in the browser gives the same answers as the original model', 
   const [{ from, to }] = opening.fixes;
   assert.equal(CHAT_OPENING.note, `Fixed "${from}" to "${to}". ${Math.round(opening.confidence * 100)}% sure.`);
   assert.doesNotMatch(JSON.stringify(text.answers), /\+?\d[\d -]{8,}\d|@|https?:/, 'no phone numbers, emails or links');
+});
+
+test('the order of things follows a reason', () => {
+  // A visitor's own path through MYLawatan. The vendor side is what they never see, so it is last.
+  assert.deepEqual(
+    findFeatured('mylawatan').images.map((image) => image.src.split('/').pop()),
+    ['home', 'map', 'event', 'outlet', 'vendor-portal'].map((name) => `mylawatan-${name}.webp`)
+  );
+  // The order a product is built, most used skill first
+  assert.deepEqual(SKILL_GROUPS.map((group) => group.title), ['Web', 'Mobile', 'Backend', 'AI', 'Testing']);
+  for (const { title, skills } of SKILL_GROUPS) {
+    const counts = skills.map((skill) => skill.projects.length);
+    assert.deepEqual(counts, [...counts].sort((a, b) => b - a), title);
+  }
+  // Skills sums up every project, so it comes after all of them
+  const app = read('src', 'App.tsx');
+  assert.ok(app.indexOf('<AlsoBuilt />') < app.indexOf('<SkillsSection />'));
 });

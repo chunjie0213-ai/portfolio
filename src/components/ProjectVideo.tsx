@@ -107,7 +107,7 @@ export function ProjectVideo({
         type="button"
         onClick={togglePlay}
         aria-label={isPlaying ? 'Pause video' : 'Play video'}
-        className="absolute right-3 bottom-3 z-20 inline-flex h-12 w-12 items-center justify-center rounded-full border border-white/25 bg-[#161513]/85 text-[#F5F5F3] transition-opacity duration-300 ease-out focus-visible:opacity-100 group-hover/video:opacity-100 [@media(hover:hover)]:opacity-0"
+        className="glass-control glass-dark press-tactile absolute right-3 bottom-3 z-20 inline-flex h-12 w-12 cursor-pointer items-center justify-center rounded-full text-[#F5F5F7] transition-opacity duration-300 ease-out focus-visible:opacity-100 group-hover/video:opacity-100 [@media(hover:hover)]:opacity-0"
       >
         {isPlaying ? <Pause className="h-4 w-4" aria-hidden="true" /> : <Play className="h-4 w-4 translate-x-[1px]" aria-hidden="true" />}
       </button>
