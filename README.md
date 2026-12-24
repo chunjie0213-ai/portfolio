@@ -1,27 +1,44 @@
-# Tan Chun Jie — Engineering Portfolio
+# Portfolio
 
-Multi-page software engineering & Applied AI portfolio (`/`, `/projects`, `/about`, `/work/:slug`) built with **Vite + React + TypeScript + Tailwind CSS**, powered by **GSAP (`ScrollTrigger`)**, **Lenis**, **Framer Motion**, **Lottie**, and a pointer-reactive ambient `<canvas>`.
+Source of my portfolio site: [tanchunjie.vercel.app](https://tanchunjie.vercel.app).
 
-## Quick Start
+It has a home page, a project list, an about page and one case study per project (`/work/:slug`), for nine projects.
+
+## Stack
+
+React 19, TypeScript, Vite and Tailwind CSS 4. Motion uses GSAP, Lenis, Framer Motion and Lottie.
+
+## Run it
+
+Needs Node.js 20.19 or newer.
 
 ```bash
-npm install
+git clone https://github.com/chunjie0213-ai/portfolio.git
+cd portfolio
+npm ci
 npm run dev
 ```
 
-## Production Build & Verification
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start the development server |
+| `npm test` | Check the project data, links, media files and deployment config |
+| `npm run build` | Type-check, then build into `dist/` |
+| `npm run preview` | Serve the production build locally |
 
-```bash
-npm test
-npm run build
-npm run preview
-```
+No environment variables are needed.
 
-## Media Assets, Deployment & Configuration
+## Where things are
 
-- `src/data/portfolio.config.ts` — Profile config (`Jun - Nov 2027` internship window), 9 curated project definitions, `slides` sequences, and `CAPABILITY_STRATA`
-- `src/data/contributors.json` — Pre-cached static GitHub contributors metadata (zero runtime GitHub API calls)
-- `public/projects/*.webp` — Real `16:10` / mobile product screenshots (`50 KB` – `227 KB` WebP)
-- `public/demos/*.mp4` — Silent looping demo videos (`91 KB` – `1.7 MB` `faststart` H.264 MP4)
-- `public/og-cover.png` & `public/favicon.svg` — OpenGraph `1200×630` social card & dark-minimalist favicon
-- `vercel.json` & `public/_redirects` — SPA deep-link rewrites and long-lived static asset caching headers for Vercel & Cloudflare Pages / Netlify
+| Path | Contents |
+|---|---|
+| `src/data/portfolio.config.ts` | Profile text and all project content |
+| `src/data/contributors.json` | Contributor names and avatars, stored so the site makes no GitHub API calls |
+| `src/components/` | Pages and interface components |
+| `public/projects/`, `public/demos/` | Screenshots and short silent demo videos |
+| `scripts/portfolio-config.test.mjs` | The checks run by `npm test` |
+| `vercel.json`, `public/_redirects` | Routing and cache settings for Vercel, Netlify or Cloudflare Pages |
+
+## Reuse
+
+You are welcome to read the code. The text, screenshots and videos describe my own and my teammates' work, so please do not republish them as yours.
