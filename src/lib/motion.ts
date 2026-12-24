@@ -1,38 +1,35 @@
-import { useEffect, useState } from 'react';
-import type { Transition } from 'framer-motion';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 /**
  * Shared motion system for the entire portfolio.
- * Slow, heavy, confident physics with one ease curve and three calibrated springs.
+ * Silky, damped architectural physics with calibrated curves and springs.
  */
-export const EASE_OUT = [0.22, 1, 0.36, 1] as const;
+export const EASE_OUT = [0.16, 1, 0.3, 1] as const;
 
-/** Heavy architectural motion: sheet arrivals, dealt postcards, 3D phone turns, monitor swing */
+/** Silky curtain reveal between pictures: immediate quiet start, smooth travel, long velvet settle */
+export const EASE_CURTAIN = [0.65, 0, 0.15, 1] as const;
+
+/** Heavy architectural motion: sheet arrivals, 3D phone turns, framed entries */
 export const SPRING_HEAVY = {
   type: 'spring' as const,
-  stiffness: 185,
+  stiffness: 170,
   damping: 28,
   mass: 1.05,
 };
 
-/** Smooth pointer-following lag: hero cover, PCB scan beam, tilted objects, preview cards */
+/** Smooth pointer-following lag: PCB scan beam and subtle depth */
 export const SPRING_FOLLOW = {
-  stiffness: 165,
-  damping: 25,
-  mass: 0.75,
+  stiffness: 155,
+  damping: 26,
+  mass: 0.8,
 };
 
 /** Crisp tactile response: fault snap-in, magnetic buttons, chat bubbles */
 export const SPRING_TACTILE = {
   type: 'spring' as const,
-  stiffness: 340,
+  stiffness: 320,
   damping: 28,
-  mass: 0.75,
-};
-
-export const MASK_TRANSITION: Transition = {
-  duration: 0.62,
-  ease: EASE_OUT,
+  mass: 0.78,
 };
 
 /** Returns true only while the browser tab is active and visible. */
@@ -48,4 +45,43 @@ export function useTabVisible(): boolean {
   }, []);
 
   return visible;
+}
+
+/**
+ * Runs an action only once the pointer has rested for a moment, so sweeping quickly across
+ * links or skills changes nothing. A newer call replaces the waiting one.
+ */
+export function useSettled(delay = 140) {
+  const timer = useRef<number | undefined>(undefined);
+
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  return useCallback(
+    (action: () => void) => {
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(action, delay);
+    },
+    [delay]
+  );
+}
+
+/** True while the page is moving. Video waits for this to end, so scrolling gets every frame. */
+export function useScrolling(): boolean {
+  const [scrolling, setScrolling] = useState(false);
+
+  useEffect(() => {
+    let timer = 0;
+    const onScroll = () => {
+      setScrolling(true);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setScrolling(false), 180);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, []);
+
+  return scrolling;
 }

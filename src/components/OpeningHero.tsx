@@ -1,272 +1,199 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  AnimatePresence,
-  motion,
-  useSpring,
-  useTransform,
-} from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import { motion, useInView } from 'framer-motion';
+import { ArrowDown, ArrowUpRight, Mail, Pause, Play } from 'lucide-react';
 import { FEATURED_PROJECTS, PROFILE_CONFIG, type FeaturedProject } from '../data/portfolio.config';
 import { useMotionPreference } from '../hooks/useReducedMotionPreference';
-import { EASE_OUT, SPRING_FOLLOW, SPRING_HEAVY, useTabVisible } from '../lib/motion';
+import { glideToId } from '../lib/glide';
+import { EASE_CURTAIN, EASE_OUT, useSettled, useTabVisible } from '../lib/motion';
+import { Curtain } from './Curtain';
 
-const BASE_CANVAS = '#F6F3EE';
-
-const HERO_TINTS: Record<string, string> = {
-  mylawatan: '#F4E7D3',
-  mysumber: '#DCEFEA',
-  'hripcb-lab': '#DCEFE1',
-  'ecosec-constructguard': '#E0E9F7',
-  'tarumt-chatbot': '#EAE6DD',
-};
-
-const HERO_TILTS: Record<string, number> = {
-  mylawatan: -2.4,
-  mysumber: 2.8,
-  'hripcb-lab': -2,
-  'ecosec-constructguard': 2.2,
-  'tarumt-chatbot': -1.6,
-};
-
-const HERO_UNDERLINES: Record<string, string> = {
-  mylawatan: '#A14D12',
-  mysumber: '#0F766E',
-  'hripcb-lab': '#127A48',
-  'ecosec-constructguard': '#1E4A8C',
-  'tarumt-chatbot': '#2F7D55',
-};
-
-interface FloodWave {
-  id: number;
-  color: string;
-  x: number;
-  y: number;
-}
-
-function MaskedWords({
-  text,
-  delay,
-  settled,
-}: {
-  text: string;
-  delay: number;
-  settled: boolean;
-}) {
-  // Once the 1.15s intro mask completes (or under reduced motion), render plain text so underlines are unbroken
+/** Words rise out of a mask once, then settle to plain inline text */
+function MaskedWords({ text, delay, settled }: { text: string; delay: number; settled: boolean }) {
   if (settled) return <>{text}</>;
-
-  const parts = text.split(/(\s+)/);
   return (
     <>
-      {parts.map((part, i) => {
-        if (!part) return null;
-        if (/^\s+$/.test(part)) return <span key={i}>{part}</span>;
-        return (
-          <span
-            key={i}
-            className="inline-block overflow-hidden align-bottom pb-[0.12em] -mb-[0.12em]"
-          >
+      {text.split(/(\s+)/).map((part, i) =>
+        !part || /^\s+$/.test(part) ? (
+          <span key={i}>{part}</span>
+        ) : (
+          <span key={i} className="-mb-[0.2em] inline-block overflow-hidden pb-[0.2em] align-bottom">
             <motion.span
               className="inline-block"
-              initial={{ y: '108%' }}
+              initial={{ y: '120%' }}
               animate={{ y: '0%' }}
-              transition={{ duration: 0.54, delay, ease: EASE_OUT }}
+              transition={{ duration: 0.95, delay, ease: EASE_OUT }}
             >
               {part}
             </motion.span>
           </span>
-        );
-      })}
+        )
+      )}
     </>
   );
 }
 
+interface View {
+  src: string;
+  note: string;
+}
+
+/** Two real pictures per project. The button swaps between them. */
+const VIEWS: Record<string, { color: string; action: string; first: View; second: View }> = {
+  mylawatan: {
+    color: '#A8480B',
+    action: 'See the vendor side',
+    first: { src: '/projects/mylawatan-home.webp', note: 'What visitors see' },
+    second: { src: '/projects/mylawatan-vendor-portal.webp', note: 'The vendor portal I built (mock data)' },
+  },
+  mysumber: {
+    color: '#0F766E',
+    action: 'See the monthly view',
+    first: { src: '/projects/mysumber-home.webp', note: 'Customer home (mock data)' },
+    second: { src: '/projects/mysumber-water-usage.webp', note: 'Monthly water use (mock data)' },
+  },
+  'hripcb-lab': {
+    color: '#0B7A41',
+    action: 'Scan the board',
+    first: { src: '/projects/hripcb-pcb-raw.webp', note: 'Five faults are hiding here' },
+    second: { src: '/projects/hripcb-pcb-yolo-real.webp', note: 'Found by a real YOLOv8 run' },
+  },
+  'ecosec-constructguard': {
+    color: '#1F4FA3',
+    action: 'See the risk page',
+    first: { src: '/projects/constructguard-energy.webp', note: 'Where the energy goes (mock data)' },
+    second: { src: '/projects/constructguard-security.webp', note: 'What needs fixing first (mock data)' },
+  },
+};
+
+const CHAT = {
+  color: '#2A7049',
+  action: 'Talk to it',
+  first: { src: '/projects/chatbot-desktop-ui.webp', note: 'The real model runs on this page' },
+};
+
+function Panel({ project, swapped }: { project: FeaturedProject; swapped: boolean }) {
+  const views = VIEWS[project.slug];
+  const picture = (i: number) => (views ? (i ? views.second : views.first) : CHAT.first).src;
+
+  if (project.scene === 'board') {
+    return (
+      <Curtain
+        active={swapped ? 1 : 0}
+        axis="x"
+        className="h-full w-full"
+        render={(i) => (
+          <img
+            src={picture(i)}
+            alt=""
+            width={1440}
+            height={900}
+            decoding="sync"
+            className="h-full w-full object-cover object-[64%_50%]"
+          />
+        )}
+      />
+    );
+  }
+
+  const phone = project.scene === 'phone';
+  return (
+    <div
+      className={`absolute inset-0 flex items-center px-5 pt-10 pb-24 sm:px-8 lg:pt-20 lg:pb-32 ${
+        phone ? 'justify-center' : 'justify-center lg:justify-start lg:pr-0 lg:pl-[8%]'
+      }`}
+      style={{ backgroundColor: project.color.field }}
+    >
+      {phone ? (
+        <div className="aspect-[900/1948] h-full max-h-[620px] rounded-[30px] bg-[#0A1817] p-[7px] shadow-[0_38px_80px_-24px_rgba(0,18,16,0.72)] lg:rounded-[40px] lg:p-[10px]">
+          <Curtain
+            active={swapped ? 1 : 0}
+            className="h-full w-full rounded-[23px] lg:rounded-[30px]"
+            render={(i) => (
+              <img
+                src={picture(i)}
+                alt=""
+                width={900}
+                height={1948}
+                decoding="sync"
+                className="block h-full w-full object-cover object-top"
+              />
+            )}
+          />
+        </div>
+      ) : (
+        <div className="aspect-[16/10] w-full max-w-[740px] overflow-hidden rounded-xl shadow-[0_40px_90px_-30px_rgba(0,0,0,0.55)] lg:w-[116%] lg:max-w-none lg:shrink-0 lg:rounded-r-none lg:rounded-l-2xl">
+          <Curtain
+            active={swapped ? 1 : 0}
+            axis="x"
+            className="h-full w-full"
+            render={(i) => (
+              <img
+                src={picture(i)}
+                alt=""
+                width={2000}
+                height={1250}
+                decoding="sync"
+                className="block h-full w-full object-cover object-left-top"
+              />
+            )}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function OpeningHero() {
-  const { reducedMotion, isTouchDevice } = useMotionPreference();
+  const { reducedMotion } = useMotionPreference();
   const tabVisible = useTabVisible();
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const inView = useInView(sectionRef, { amount: 0.45 });
+  const whenSettled = useSettled(140);
 
   const [introDone, setIntroDone] = useState(reducedMotion);
-  const [activeSlug, setActiveSlug] = useState<string | null>(null);
-  const [idleStopped, setIdleStopped] = useState(false);
-  const [baseColor, setBaseColor] = useState(BASE_CANVAS);
-  const [floodWave, setFloodWave] = useState<FloodWave | null>(null);
+  const [active, setActive] = useState(0);
+  const [held, setHeld] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [swapped, setSwapped] = useState<Record<string, boolean>>({});
 
-  const sectionRef = useRef<HTMLElement | null>(null);
-  const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
-  const idleIndexRef = useRef<number>(0);
-  const waveIdRef = useRef<number>(0);
-  const lastColorRef = useRef<string>(BASE_CANVAS);
-  const lastOriginRef = useRef<{ x: number; y: number }>({ x: 720, y: 420 });
-
-  // Switch from masked word spans to unbroken inline text right after the 1.15s intro finishes
   useEffect(() => {
     if (reducedMotion) {
       setIntroDone(true);
       return;
     }
-    const id = window.setTimeout(() => setIntroDone(true), 1200);
+    const id = window.setTimeout(() => setIntroDone(true), 1450);
     return () => window.clearTimeout(id);
   }, [reducedMotion]);
 
-  // Pointer-following MotionValues for the floating desktop cover (zero React re-renders per frame!)
-  const cardX = useSpring(560, SPRING_FOLLOW);
-  const cardY = useSpring(520, SPRING_FOLLOW);
-  const cardTiltZ = useSpring(0, SPRING_FOLLOW);
-  const cardRotateY = useTransform(cardTiltZ, [-8, 8], [-9, 9]);
-
-  const activeProject: FeaturedProject | undefined = activeSlug
-    ? FEATURED_PROJECTS.find((p) => p.slug === activeSlug)
-    : undefined;
-  const isPortrait = activeProject?.scene === 'phone';
-
-  const triggerFlood = useCallback(
-    (nextColor: string, originX: number, originY: number) => {
-      if (nextColor === lastColorRef.current) return;
-      const previous = lastColorRef.current;
-      lastColorRef.current = nextColor;
-      lastOriginRef.current = { x: originX, y: originY };
-
-      if (reducedMotion) {
-        setBaseColor(nextColor);
-        setFloodWave(null);
-        return;
-      }
-
-      setBaseColor(previous);
-      waveIdRef.current += 1;
-      setFloodWave({ id: waveIdRef.current, color: nextColor, x: originX, y: originY });
-    },
-    [reducedMotion]
-  );
-
-  const positionCardAt = useCallback(
-    (localX: number, localY: number, slug: string, immediate = false) => {
-      const section = sectionRef.current;
-      if (!section) return;
-      const rect = section.getBoundingClientRect();
-      const linkEl = linkRefs.current[slug];
-      const lRect = linkEl?.getBoundingClientRect();
-      const linkTop = lRect ? lRect.top - rect.top : localY - 40;
-      const linkBottom = lRect ? lRect.bottom - rect.top : localY + 40;
-
-      const portrait = slug === 'mysumber';
-      const cardW = portrait ? 188 : 344;
-      const cardH = portrait ? 400 : 216;
-      const pad = 28;
-
-      const placeAbove = linkBottom > rect.height * 0.62;
-      const targetX = Math.max(pad, Math.min(localX - cardW * 0.45, rect.width - cardW - pad));
-      const targetY = placeAbove
-        ? Math.max(76, Math.min(localY - cardH - 36, linkTop - cardH - 20))
-        : Math.min(rect.height - cardH - 52, Math.max(localY + 48, linkBottom + 20));
-
-      const baseTilt = HERO_TILTS[slug] ?? 0;
-      const dx = targetX - cardX.get();
-      const dynamicTilt = Math.max(-7, Math.min(7, baseTilt + dx * 0.018));
-
-      cardX.set(targetX);
-      cardY.set(targetY);
-      cardTiltZ.set(immediate ? baseTilt : dynamicTilt);
-    },
-    [cardX, cardY, cardTiltZ]
-  );
-
-  const getLinkCenter = useCallback((slug: string) => {
-    const linkEl = linkRefs.current[slug];
-    const section = sectionRef.current;
-    if (!linkEl || !section) return { x: 640, y: 380 };
-    const lRect = linkEl.getBoundingClientRect();
-    const sRect = section.getBoundingClientRect();
-    return {
-      x: lRect.left - sRect.left + lRect.width * 0.5,
-      y: lRect.top - sRect.top + lRect.height * 0.5,
-    };
+  // Load the pictures early, so a curtain never opens on an empty frame
+  useEffect(() => {
+    [...Object.values(VIEWS).flatMap((v) => [v.first, v.second]), CHAT.first].forEach(({ src }) => {
+      new Image().src = src;
+    });
   }, []);
 
   useEffect(() => {
-    const onScroll = () => {
-      if (window.scrollY > 50) {
-        setIdleStopped(true);
-      }
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+    if (reducedMotion || held || paused || !inView || !tabVisible) return;
+    const id = window.setTimeout(
+      () => setActive((current) => (current + 1) % FEATURED_PROJECTS.length),
+      5200
+    );
+    return () => window.clearTimeout(id);
+  }, [active, reducedMotion, held, paused, inView, tabVisible]);
 
-  useEffect(() => {
-    if (reducedMotion || idleStopped || !tabVisible) return;
+  const project = FEATURED_PROJECTS[active];
+  const views = VIEWS[project.slug];
+  const isSwapped = Boolean(swapped[project.slug]);
+  const note = views ? (isSwapped ? views.second.note : views.first.note) : CHAT.first.note;
 
-    const activateTourItem = (index: number) => {
-      const slug = FEATURED_PROJECTS[index].slug;
-      const center = getLinkCenter(slug);
-      setActiveSlug(slug);
-      positionCardAt(center.x, center.y, slug, false);
-      triggerFlood(HERO_TINTS[slug] ?? BASE_CANVAS, center.x, center.y);
-    };
-
-    const startDelay = window.setTimeout(() => {
-      idleIndexRef.current = 0;
-      activateTourItem(0);
-    }, isTouchDevice ? 1350 : 2100);
-
-    const interval = window.setInterval(() => {
-      idleIndexRef.current = (idleIndexRef.current + 1) % FEATURED_PROJECTS.length;
-      activateTourItem(idleIndexRef.current);
-    }, 3600);
-
-    return () => {
-      window.clearTimeout(startDelay);
-      window.clearInterval(interval);
-    };
-  }, [reducedMotion, idleStopped, tabVisible, isTouchDevice, getLinkCenter, positionCardAt, triggerFlood]);
-
-  const handlePhrasePointerEnter = (e: React.PointerEvent<HTMLAnchorElement>, slug: string) => {
-    setIdleStopped(true);
-    const section = sectionRef.current;
-    const sRect = section?.getBoundingClientRect();
-    const localX = sRect ? e.clientX - sRect.left : 640;
-    const localY = sRect ? e.clientY - sRect.top : 380;
-
-    const wasInactive = activeSlug === null;
-    setActiveSlug(slug);
-    positionCardAt(localX, localY, slug, wasInactive);
-    triggerFlood(HERO_TINTS[slug] ?? BASE_CANVAS, localX, localY);
-  };
-
-  const handlePhrasePointerMove = (e: React.PointerEvent<HTMLAnchorElement>, slug: string) => {
-    if (reducedMotion || e.pointerType !== 'mouse') return;
-    const section = sectionRef.current;
-    if (!section) return;
-    const sRect = section.getBoundingClientRect();
-    positionCardAt(e.clientX - sRect.left, e.clientY - sRect.top, slug, false);
-  };
-
-  const handlePhraseFocus = (slug: string) => {
-    setIdleStopped(true);
-    const center = getLinkCenter(slug);
-    setActiveSlug(slug);
-    positionCardAt(center.x, center.y, slug, activeSlug === null);
-    triggerFlood(HERO_TINTS[slug] ?? BASE_CANVAS, center.x, center.y);
-  };
-
-  const handleDeactivate = () => {
-    setIdleStopped(true);
-    setActiveSlug(null);
-    triggerFlood(BASE_CANVAS, lastOriginRef.current.x, lastOriginRef.current.y);
-  };
-
-  const handleJumpToScene = (e: React.MouseEvent<HTMLAnchorElement>, slug: string) => {
-    e.preventDefault();
-    setIdleStopped(true);
-    const target = document.getElementById(`scene-${slug}`);
-    if (target) {
-      target.scrollIntoView({
-        behavior: reducedMotion ? 'auto' : 'smooth',
-        block: 'start',
-      });
+  const runAction = () => {
+    setPaused(true);
+    if (views) {
+      setSwapped((all) => ({ ...all, [project.slug]: !all[project.slug] }));
+      return;
     }
+    glideToId(`scene-${project.slug}`, reducedMotion);
   };
-
-  const fadedOpacity = activeSlug ? 0.22 : 1;
 
   return (
     <section
@@ -275,178 +202,128 @@ export function OpeningHero() {
       aria-label="Introduction"
       data-topbar-theme="light"
       data-topbar-transparent="true"
-      className="snap-scene-anchor relative flex min-h-[100svh] flex-col justify-between overflow-hidden px-5 pt-24 pb-8 sm:px-8 sm:pt-28 lg:px-12 lg:pb-10"
-      style={{ backgroundColor: baseColor, color: '#161513' }}
+      className="snap-scene-anchor relative flex min-h-[100svh] flex-col bg-[#F5F5F3] text-[#151412] lg:grid lg:h-[100svh] lg:grid-cols-[minmax(0,54fr)_minmax(0,46fr)]"
     >
-      {/* Radial clip-path colour flood expanding outward from pointer */}
-      {floodWave && !reducedMotion && (
-        <motion.div
-          key={floodWave.id}
-          aria-hidden="true"
-          initial={{ clipPath: `circle(0% at ${floodWave.x.toFixed(0)}px ${floodWave.y.toFixed(0)}px)` }}
-          animate={{ clipPath: `circle(155% at ${floodWave.x.toFixed(0)}px ${floodWave.y.toFixed(0)}px)` }}
-          transition={{ duration: 0.72, ease: EASE_OUT }}
-          onAnimationComplete={() => {
-            setBaseColor(floodWave.color);
-          }}
-          style={{ backgroundColor: floodWave.color }}
-          className="pointer-events-none absolute inset-0 z-0"
-        />
-      )}
-
-      {/* Giant Opening Sentence assembling phrase-by-phrase out of a mask (< 1.2s total) */}
-      <div className="relative z-10 my-auto mx-auto w-full max-w-[1360px] py-4 lg:py-8">
-        <h1 className="font-display text-[clamp(2.2rem,5.7vw,5.4rem)] leading-[1.09] font-semibold tracking-[-0.03em] text-[#161513]">
-          <span
-            className="transition-opacity duration-220 ease-out"
-            style={{ opacity: fadedOpacity }}
-          >
-            <MaskedWords text="I'm Chun Jie. I built " delay={0.04} settled={introDone} />
-          </span>
-
-          {FEATURED_PROJECTS.map((project, idx) => {
-            const isActive = activeSlug === project.slug;
-            const sep =
-              idx < FEATURED_PROJECTS.length - 2
-                ? ', '
-                : idx === FEATURED_PROJECTS.length - 2
-                  ? ' and '
-                  : '.';
-            const underlineColor = HERO_UNDERLINES[project.slug] ?? '#161513';
-            const phraseDelay = 0.14 + idx * 0.1;
-
+      <div className="page-edge-left flex flex-1 flex-col justify-between gap-8 pt-24 pr-5 pb-7 sm:pr-8 lg:pt-28 lg:pr-12 lg:pb-9">
+        <h1 className="font-display max-w-[17ch] text-[clamp(2.2rem,min(4.5vw,7.8svh),5.6rem)] leading-[1.16] font-light">
+          <MaskedWords text="I'm Chun Jie. I built " delay={0.08} settled={introDone} />
+          {FEATURED_PROJECTS.map((item, idx) => {
+            const last = FEATURED_PROJECTS.length - 1;
+            const sep = idx < last - 1 ? ', ' : idx === last - 1 ? ' and ' : '.';
+            const delay = 0.15 + idx * 0.06;
+            const isActive = idx === active;
             return (
-              <span key={project.slug}>
+              <span key={item.slug}>
                 <a
-                  ref={(el) => {
-                    linkRefs.current[project.slug] = el;
+                  href={`#scene-${item.slug}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    glideToId(`scene-${item.slug}`, reducedMotion);
                   }}
-                  href={`#scene-${project.slug}`}
-                  onClick={(e) => handleJumpToScene(e, project.slug)}
-                  onPointerEnter={(e) => handlePhrasePointerEnter(e, project.slug)}
-                  onPointerMove={(e) => handlePhrasePointerMove(e, project.slug)}
-                  onPointerLeave={handleDeactivate}
-                  onFocus={() => handlePhraseFocus(project.slug)}
-                  onBlur={handleDeactivate}
-                  className="press-tactile relative inline cursor-pointer rounded-sm transition-opacity duration-220 ease-out"
-                  style={{
-                    opacity: activeSlug ? (isActive ? 1 : 0.22) : 1,
-                    textDecorationLine: introDone ? 'underline' : 'none',
-                    textDecorationColor: isActive ? underlineColor : 'rgba(22, 21, 19, 0.26)',
-                    textDecorationThickness: isActive ? '0.07em' : '0.045em',
-                    textUnderlineOffset: '0.13em',
+                  onPointerEnter={(e) => {
+                    if (e.pointerType !== 'mouse') return;
+                    whenSettled(() => {
+                      setHeld(true);
+                      setActive(idx);
+                    });
                   }}
+                  onPointerLeave={() => whenSettled(() => setHeld(false))}
+                  onFocus={() => {
+                    setHeld(true);
+                    setActive(idx);
+                  }}
+                  onBlur={() => setHeld(false)}
+                  className={`phrase-line ${introDone ? 'is-ready' : ''} ${isActive ? 'is-active' : ''}`}
+                  style={{ '--phrase': VIEWS[item.slug]?.color ?? CHAT.color } as React.CSSProperties}
                 >
                   <MaskedWords
-                    text={project.heroPhrase}
-                    delay={phraseDelay}
+                    text={item.heroPhrase.replace(/^a /, 'a\u00A0')}
+                    delay={delay}
                     settled={introDone}
                   />
                 </a>
-                <span
-                  className="transition-opacity duration-220 ease-out"
-                  style={{ opacity: fadedOpacity }}
-                >
-                  <MaskedWords text={sep} delay={phraseDelay + 0.03} settled={introDone} />
-                </span>
+                <MaskedWords text={sep} delay={delay + 0.03} settled={introDone} />
               </span>
             );
           })}
         </h1>
 
-        {/* Mobile / Tablet preview stage directly below sentence */}
-        <div className="mt-8 flex min-h-[210px] items-center justify-start lg:hidden">
-          <AnimatePresence mode="wait">
-            {activeProject && (
-              <motion.div
-                key={activeProject.slug}
-                initial={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.9, y: 14 }}
-                animate={
-                  reducedMotion
-                    ? { opacity: 1 }
-                    : {
-                        opacity: 1,
-                        scale: 1,
-                        y: 0,
-                        rotate: HERO_TILTS[activeProject.slug] ?? 0,
-                      }
-                }
-                exit={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: 8 }}
-                transition={reducedMotion ? { duration: 0.14 } : SPRING_HEAVY}
-                className="overflow-hidden border shadow-[0_24px_48px_-16px_rgba(22,21,19,0.28)]"
-                style={{
-                  borderColor: `${activeProject.color.field}33`,
-                  backgroundColor: activeProject.color.field,
-                  borderRadius: isPortrait ? 20 : 12,
-                  width: isPortrait ? 116 : 280,
-                }}
-              >
-                <img
-                  src={activeProject.cover}
-                  alt={activeProject.images[0]?.alt ?? activeProject.title}
-                  width={isPortrait ? 900 : 2000}
-                  height={isPortrait ? 1948 : 1250}
-                  className="block h-auto w-full object-cover"
-                />
-              </motion.div>
-            )}
-          </AnimatePresence>
+        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2">
+          <p className="max-w-[34ch] text-[15px] leading-snug text-[#524E48] sm:text-[16px]">
+            {PROFILE_CONFIG.internshipLine}
+          </p>
+          <div className="flex items-center gap-6">
+            <a
+              href={`mailto:${PROFILE_CONFIG.email}`}
+              className="group press-tactile inline-flex min-h-[44px] items-center gap-2 text-[16px] font-medium"
+            >
+              <Mail className="h-4 w-4" aria-hidden="true" />
+              <span className="link-draw pb-0.5">Email me</span>
+            </a>
+            <button
+              type="button"
+              onClick={() => glideToId('scene-mylawatan', reducedMotion)}
+              className="group press-tactile inline-flex min-h-[44px] cursor-pointer items-center gap-2 text-[16px] font-medium"
+            >
+              <span className="link-draw pb-0.5">See the work</span>
+              <ArrowDown
+                className="h-4 w-4 transition-transform duration-300 ease-out group-hover:translate-y-0.5"
+                aria-hidden="true"
+              />
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Desktop pointer-following cover card anchored to full-hero absolute inset-0 layer */}
-      <div
-        className="pointer-events-none absolute inset-0 z-20 hidden lg:block"
-        style={{ perspective: '1200px' }}
-        aria-hidden="true"
+      <motion.div
+        initial={reducedMotion ? false : { clipPath: 'inset(100% 0% 0% 0%)' }}
+        animate={{ clipPath: 'inset(0% 0% 0% 0%)' }}
+        transition={{ duration: 1.15, delay: 0.16, ease: EASE_CURTAIN }}
+        className="relative h-[54svh] min-h-[370px] sm:h-[58svh] lg:h-[100svh]"
       >
-        <AnimatePresence>
-          {activeProject && (
-            <motion.div
-              key={activeProject.slug}
-              initial={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.82 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={
-                reducedMotion
-                  ? { opacity: 0 }
-                  : { opacity: 0, scale: 0.88, transition: { duration: 0.18, ease: EASE_OUT } }
-              }
-              transition={reducedMotion ? { duration: 0.15 } : SPRING_HEAVY}
-              style={{
-                x: cardX,
-                y: cardY,
-                rotateZ: reducedMotion ? 0 : cardTiltZ,
-                rotateY: reducedMotion ? 0 : cardRotateY,
-                width: isPortrait ? 188 : 344,
-                borderRadius: isPortrait ? 26 : 14,
-                backgroundColor: activeProject.color.field,
-                border: `2px solid ${activeProject.color.field}`,
-              }}
-              className="absolute top-0 left-0 overflow-hidden shadow-[0_34px_76px_-20px_rgba(22,21,19,0.36)] will-change-transform"
-            >
-              <img
-                src={activeProject.cover}
-                alt=""
-                width={isPortrait ? 900 : 2000}
-                height={isPortrait ? 1948 : 1250}
-                className="block h-auto w-full object-cover"
-              />
-            </motion.div>
+        <Curtain
+          active={active}
+          className="h-full w-full"
+          render={(index) => (
+            <Panel
+              project={FEATURED_PROJECTS[index]}
+              swapped={Boolean(swapped[FEATURED_PROJECTS[index].slug])}
+            />
           )}
-        </AnimatePresence>
-      </div>
+        />
 
-      {/* Quiet internship line in the bottom-left corner */}
-      <div className="relative z-10 mx-auto w-full max-w-[1360px]">
-        <motion.p
-          initial={reducedMotion ? false : { opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={reducedMotion ? { duration: 0 } : { duration: 0.55, delay: 0.68, ease: EASE_OUT }}
-          className="text-[14px] leading-snug text-[#57534E] sm:text-[15px]"
+        <div
+          className="absolute inset-x-4 bottom-4 z-20 flex items-center gap-3 rounded-2xl bg-[#151412] py-2.5 pr-2.5 pl-4 text-[#F5F5F3] sm:inset-x-6 sm:bottom-6 sm:pl-5 lg:inset-x-8 lg:bottom-8"
+          onPointerEnter={(e) => e.pointerType === 'mouse' && setHeld(true)}
+          onPointerLeave={() => setHeld(false)}
         >
-          {PROFILE_CONFIG.internshipLine}
-        </motion.p>
-      </div>
+          <div className="min-w-0 flex-1">
+            <p className="text-[15px] leading-tight font-medium">{project.title}</p>
+            <p className="mt-0.5 text-[13px] leading-snug text-[#F5F5F3]/78">{note}</p>
+          </div>
+          <button
+            type="button"
+            onClick={runAction}
+            {...(views ? { 'aria-pressed': isSwapped } : {})}
+            className="press-tactile inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-[#F5F5F3] px-4 text-[14px] font-medium text-[#151412] hover:bg-white"
+          >
+            {views ? (isSwapped ? 'Go back' : views.action) : CHAT.action}
+            {!views && <ArrowUpRight className="h-4 w-4" aria-hidden="true" />}
+          </button>
+          <button
+            type="button"
+            onClick={() => setPaused((p) => !p)}
+            aria-label={paused ? 'Play project previews' : 'Pause project previews'}
+            className="press-tactile inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#F5F5F3] hover:bg-white/12"
+          >
+            {paused ? (
+              <Play className="h-4 w-4 translate-x-[1px]" aria-hidden="true" />
+            ) : (
+              <Pause className="h-4 w-4" aria-hidden="true" />
+            )}
+          </button>
+        </div>
+      </motion.div>
     </section>
   );
 }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
 import { useMotionPreference } from '../hooks/useReducedMotionPreference';
+import { useScrolling } from '../lib/motion';
 
 interface ProjectVideoProps {
   src: string;
@@ -8,6 +9,8 @@ interface ProjectVideoProps {
   alt: string;
   className?: string;
   active?: boolean;
+  /** When set, the parent owns play/pause and shows its own button */
+  playing?: boolean;
 }
 
 export function ProjectVideo({
@@ -16,9 +19,11 @@ export function ProjectVideo({
   alt,
   className = '',
   active = true,
+  playing,
 }: ProjectVideoProps) {
   const { reducedMotion } = useMotionPreference();
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const scrolling = useScrolling();
   const [inView, setInView] = useState(false);
   const [userPaused, setUserPaused] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -51,7 +56,8 @@ export function ProjectVideo({
     const video = videoRef.current;
     if (!video) return;
 
-    const shouldPlay = active && inView && !userPaused && !reducedMotion;
+    const wantsPlay = playing ?? (!userPaused && !reducedMotion);
+    const shouldPlay = active && inView && !scrolling && wantsPlay;
     if (shouldPlay) {
       const promise = video.play();
       if (promise) {
@@ -61,7 +67,7 @@ export function ProjectVideo({
       video.pause();
       setIsPlaying(false);
     }
-  }, [active, inView, userPaused, reducedMotion]);
+  }, [active, inView, scrolling, playing, userPaused, reducedMotion]);
 
   const togglePlay = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
@@ -82,7 +88,7 @@ export function ProjectVideo({
   };
 
   return (
-    <div className={`relative overflow-hidden ${className}`}>
+    <div className={`group/video relative overflow-hidden ${className}`}>
       <video
         ref={videoRef}
         src={src}
@@ -96,14 +102,16 @@ export function ProjectVideo({
         onPause={() => setIsPlaying(false)}
         className="block h-full w-full object-cover"
       />
+      {playing === undefined && (
       <button
         type="button"
         onClick={togglePlay}
         aria-label={isPlaying ? 'Pause video' : 'Play video'}
-        className="absolute right-3 bottom-3 z-20 inline-flex h-12 w-12 items-center justify-center rounded-full border border-white/25 bg-[#161513]/85 text-[#F6F3EE] transition-transform duration-150 ease-out hover:scale-105 active:scale-95"
+        className="absolute right-3 bottom-3 z-20 inline-flex h-12 w-12 items-center justify-center rounded-full border border-white/25 bg-[#161513]/85 text-[#F5F5F3] transition-opacity duration-300 ease-out focus-visible:opacity-100 group-hover/video:opacity-100 [@media(hover:hover)]:opacity-0"
       >
         {isPlaying ? <Pause className="h-4 w-4" aria-hidden="true" /> : <Play className="h-4 w-4 translate-x-[1px]" aria-hidden="true" />}
       </button>
+      )}
     </div>
   );
 }

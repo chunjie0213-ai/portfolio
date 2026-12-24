@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { flushSync } from 'react-dom';
 import { FEATURED_PROJECTS, OTHER_PROJECTS } from '../data/portfolio.config';
+import { glideTo, glideToId, stopGlide } from '../lib/glide';
 import { useMotionPreference } from './useReducedMotionPreference';
 
 interface NavigateOptions {
@@ -121,13 +122,7 @@ export function RouterProvider({ children }: { children: ReactNode }) {
   const scrollToHash = useCallback(
     (targetHash: string, instant = false) => {
       window.requestAnimationFrame(() => {
-        const el = document.getElementById(targetHash);
-        if (el) {
-          el.scrollIntoView({
-            behavior: instant || reducedMotion ? 'auto' : 'smooth',
-            block: 'start',
-          });
-        }
+        glideToId(targetHash, instant || reducedMotion);
       });
     },
     [reducedMotion]
@@ -136,6 +131,7 @@ export function RouterProvider({ children }: { children: ReactNode }) {
   // Browser back / forward handler with exact scroll restoration
   useEffect(() => {
     const onPopState = (event: PopStateEvent) => {
+      stopGlide();
       if (currentKeyRef.current) {
         scrollPositionsRef.current.set(currentKeyRef.current, window.scrollY);
       }
@@ -184,7 +180,7 @@ export function RouterProvider({ children }: { children: ReactNode }) {
           }
           scrollToHash(targetHash);
         } else {
-          window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+          glideTo(0, reducedMotion);
         }
         return;
       }
@@ -199,6 +195,7 @@ export function RouterProvider({ children }: { children: ReactNode }) {
       currentKeyRef.current = nextKey;
 
       const commitUpdate = () => {
+        stopGlide();
         setIsPopNavigation(false);
         setPathname(targetPath);
         setHash(targetHash);

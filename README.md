@@ -8,6 +8,8 @@ Five projects get a full-screen scene you can play with and a short page of thei
 
 React 19, TypeScript, Vite and Tailwind CSS 4. Motion uses Framer Motion.
 
+The chatbot on the home page is the real trained network from [tarumt-ai-chatbot](https://github.com/chunjie0213-ai/tarumt-ai-chatbot), running in the browser (`src/lib/campusModel.ts`). A test compares its answers with the original model.
+
 ## Run it
 
 Needs Node.js 20.19 or newer.

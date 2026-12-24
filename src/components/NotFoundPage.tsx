@@ -6,13 +6,13 @@ export function NotFoundPage() {
 
   return (
     <main
-      data-topbar-field="#F6F3EE"
-      data-topbar-ink="#161513"
+      data-topbar-field="#F5F5F3"
+      data-topbar-ink="#151412"
       data-topbar-theme="light"
-      className="pb-safe flex min-h-[100svh] flex-col items-start justify-center bg-[#F6F3EE] px-5 pt-24 text-[#161513] sm:px-8 lg:px-12"
+      className="pb-safe page-edge-left page-edge-right flex min-h-[100svh] flex-col items-start justify-center bg-[#F5F5F3] pt-24 text-[#151412]"
     >
-      <div className="mx-auto w-full max-w-[1120px]">
-        <h1 className="font-display text-[clamp(2.4rem,6vw,5rem)] leading-[1.04] font-bold tracking-[-0.03em]">
+      <div className="w-full max-w-[1120px]">
+        <h1 className="font-display text-[clamp(2.4rem,6vw,5rem)] leading-[1.04] font-light ">
           Page not found.
         </h1>
         <div className="mt-8">
@@ -22,7 +22,7 @@ export function NotFoundPage() {
               e.preventDefault();
               navigate('/');
             }}
-            className="inline-flex min-h-[44px] items-center gap-2 border-b-[1.5px] border-[#161513] pb-0.5 text-[17px] font-medium text-[#161513] transition-opacity duration-200 hover:opacity-70"
+            className="inline-flex min-h-[44px] items-center gap-2 border-b-[1.5px] border-[#151412] pb-0.5 text-[17px] font-medium text-[#151412] transition-opacity duration-200 hover:opacity-70"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             <span>Back home</span>

@@ -1,0 +1,1484 @@
+[
+[
+"what do you know about what if i am late for badminton booking",
+"what do you know about what if ni am late for badminton booking",
+"facility_library_rules_booking",
+0.2794
+],
+[
+"fm cafe citc",
+"fm cafe citc",
+"facility_citc_location",
+0.9647
+],
+[
+"can we use the lounges for club recruitment",
+"can we use the lounges for club recruitment",
+"facility_arena_clubs_societies",
+0.963
+],
+[
+"mind telling me homework bot",
+"mind telling me homework bot",
+"creator",
+0.9101
+],
+[
+"do you know computer science lab",
+"do you know computer science lab",
+"facility_citc_general",
+0.7563
+],
+[
+"mind telling me gym 1 barbell bench press",
+"mind telling me gym 19 barbell bench press",
+"facility_clubhouse_gym1_equipment",
+0.7517
+],
+[
+"where can i find tarc library building",
+"where can ni find tarc library building",
+"facility_library_location",
+0.9691
+],
+[
+"arena parking details details",
+"arena parking details details",
+"facility_arena_parking",
+0.9725
+],
+[
+"play snooker booking",
+"play snooker booking",
+"facility_clubhouse_snooker",
+0.9777
+],
+[
+"how to tell me about where to study quietly",
+"how to tell me about where to study quietly",
+"facility_library_general",
+0.8676
+],
+[
+"i would like to know is there a digital clock at the arena entrance",
+"ni would like to know is there ya digital clock at the arena entrance",
+"facility_arena_location_hours",
+0.9624
+],
+[
+"do you know tell me about clubhouse snooker",
+"do you know tell me about clubhouse snooker",
+"facility_clubhouse",
+0.8348
+],
+[
+"ai developer",
+"ai developer",
+"creator",
+0.9527
+],
+[
+"campus stadium at tar umt",
+"campus stadium at tar umt",
+"facility_sports_complex",
+0.7737
+],
+[
+"what do you know about is there a football directory in the arena",
+"what do you know about is there ya football directory in the arena",
+"facility_arena_football_field",
+0.9644
+],
+[
+"where is the arena clinic located",
+"where is the arena clinic located",
+"facility_arena_medical_clinic",
+0.9447
+],
+[
+"where is where is citc",
+"where is where is citc",
+"facility_citc_general",
+0.7833
+],
+[
+"help me with tell me about attire for badminton court",
+"help me with tell me about attire for badminton court",
+"facility_sports_rules_attire",
+0.9795
+],
+[
+"i am looking for how to go to library",
+"ni am looking for how to go to library",
+"facility_library_location",
+0.8561
+],
+[
+"squash court",
+"squash court",
+"facility_clubhouse_squash_courts",
+0.8716
+],
+[
+"what is medical clinic near the shopee collection point",
+"what is medical clinic near the shopee collection point",
+"facility_arena_medical_clinic",
+0.9649
+],
+[
+"i wanna know tell me about how to go to library",
+"ni wanna know tell me about how to go to library",
+"facility_library_general",
+0.6517
+],
+[
+"can i book karaoke room",
+"can ni book karaoke room",
+"facility_clubhouse_karaoke_room",
+0.9472
+],
+[
+"how to review for exams",
+"how to review for exams",
+"facility_library_resources",
+0.9784
+],
+[
+"sports booking penalty",
+"sports booking penalty",
+"facility_sports_rules_booking",
+0.9179
+],
+[
+"i would like to know info on snooker",
+"ni would like to know info on snooker",
+"facility_clubhouse_snooker",
+0.9335
+],
+[
+"what is can i print in the library",
+"what is can ni print in the library",
+"facility_library_general",
+0.8045
+],
+[
+"snooker hours",
+"snooker hours",
+"facility_clubhouse_snooker",
+0.9832
+],
+[
+"i am wondering about how to book snooker table",
+"ni am wondering about how to book snooker table",
+"facility_clubhouse_snooker",
+0.9611
+],
+[
+"give me details on student organization headquarters",
+"give me details on student organization headquarters",
+"facility_arena_clubs_societies",
+0.968
+],
+[
+"tell me about library info",
+"tell me about library info",
+"facility_library_general",
+0.7748
+],
+[
+"sp foyer rules",
+"sp foyer rules",
+"facility_clubhouse_sp_foyer",
+0.5239
+],
+[
+"your background",
+"your background",
+"creator",
+0.9057
+],
+[
+"i need to know what time does squash court open",
+"ni need to know what time does squash court open",
+"facility_clubhouse_squash_courts",
+0.7711
+],
+[
+"i have a question about tell me about how to review for exams",
+"ni have ya question about tell me about how to review for exams",
+"facility_library_resources",
+0.9821
+],
+[
+"do i need to leave door unlocked in citc information",
+"do ni need to leave door unlocked in citc information",
+"facility_citc_rules",
+0.974
+],
+[
+"tar umt arena medical clinic guide",
+"tar umt arena medical clinic guide",
+"facility_arena_medical_clinic",
+0.9525
+],
+[
+"i wanna know library computers",
+"ni wanna know library computers",
+"facility_library_hardware",
+0.9713
+],
+[
+"is there a swimming pool",
+"is there ya swimming pool",
+"facility_clubhouse_swimming_pool",
+0.9581
+],
+[
+"do you have info on can i sleep in library",
+"do you have info on can ni sleep in library",
+"facility_library_spaces",
+0.926
+],
+[
+"can you tell me about karaoke room opening hours",
+"can you tell me about karaoke room opening hours",
+"facility_clubhouse_karaoke_room",
+0.9515
+],
+[
+"library service counter check in",
+"library service counter check in",
+"facility_library_rules_booking",
+0.949
+],
+[
+"what time does squash court open info",
+"what time does squash court open info",
+"facility_clubhouse_squash_courts",
+0.9376
+],
+[
+"i am wondering about sports complex booking",
+"ni am wondering about sports complex booking",
+"facility_sports_location",
+0.9772
+],
+[
+"please tell me do i need to book discussion room",
+"please tell me do ni need to book discussion room",
+"facility_library_booking",
+0.9371
+],
+[
+"can you tell me about clubhouse snooker",
+"can you tell me about clubhouse snooker",
+"facility_clubhouse_snooker",
+0.6643
+],
+[
+"any info about where to sing karaoke",
+"any info about where to sing karaoke",
+"facility_clubhouse_karaoke_room",
+0.9273
+],
+[
+"tell me about west campus sports arena",
+"tell me about west campus sports arena",
+"facility_sports_arena",
+0.9557
+],
+[
+"what do you know about drink shops in the arena",
+"what do you know about drink shops in the arena",
+"facility_arena_food_beverage",
+0.9787
+],
+[
+"i need to know tell me about library location",
+"ni need to know tell me about library location",
+"facility_library_location",
+0.7337
+],
+[
+"i have a question about tell me about the swimming pool",
+"ni have ya question about tell me about the swimming pool",
+"facility_clubhouse_swimming_pool",
+0.9368
+],
+[
+"computer science lab",
+"computer science lab",
+"facility_citc_general",
+0.4988
+],
+[
+"clubhouse guest room",
+"clubhouse guest room",
+"facility_clubhouse_karaoke_room",
+0.8998
+],
+[
+"do you have info on tell me about quiet study area",
+"do you have info on tell me about quiet study area",
+"facility_library_general",
+0.9281
+],
+[
+"i am curious about free sports court",
+"ni am curious about free sports court",
+"facility_sports_outdoor",
+0.8641
+],
+[
+"do you know are there private meeting rooms in the arena hub",
+"do you know are there private meeting rooms in the arena hub",
+"facility_arena_meeting_rooms",
+0.963
+],
+[
+"gym 1 barbell bench press info",
+"gym 19 barbell bench press info",
+"facility_clubhouse_gym1_equipment",
+0.8218
+],
+[
+"i wanna know clinic near the arena track and field",
+"ni wanna know clinic near the arena track and field",
+"facility_arena_medical_clinic",
+0.9558
+],
+[
+"how do i library discussion room rules booking",
+"how do ni library discussion room rules booking",
+"facility_library_rules_booking",
+0.8374
+],
+[
+"are there spaces for smes in the recreational hub",
+"are there spaces for smes in the recreational hub",
+"facility_arena_coworking_space",
+0.8082
+],
+[
+"is there any info about university community running track in the arena",
+"is there any info about university community running track in the arena",
+"facility_arena_running_track",
+0.9533
+],
+[
+"where is is there parking at tarumt arena",
+"where is is there parking at tarumt arena",
+"facility_arena_parking",
+0.9645
+],
+[
+"i wanna know citc room time limit",
+"ni wanna know citc room time limit",
+"facility_citc_booking_rules",
+0.947
+],
+[
+"where to borrow badminton racket",
+"where to borrow badminton racket",
+"facility_sports_rules_equipment",
+0.9757
+],
+[
+"could you tell me is gym 3 open",
+"could you tell me is gym 3 open",
+"facility_sports_location",
+0.8851
+],
+[
+"what are forget towel gym",
+"what are forget towel gym",
+"facility_sports_rules_attire",
+0.9642
+],
+[
+"i need info on book badminton court",
+"ni need info on book badminton court",
+"facility_sports_complex",
+0.9553
+],
+[
+"do you have info on karaoke room booking",
+"do you have info on karaoke room booking",
+"facility_clubhouse_karaoke_room",
+0.9398
+],
+[
+"tell me about cancel citc discussion room info",
+"tell me about cancel citc discussion room info",
+"facility_citc_booking_rules",
+0.9659
+],
+[
+"tell me about i am looking for info on gym 3",
+"tell me about ni am looking for info on gym 3",
+"facility_sports_gym3_equipment",
+0.948
+],
+[
+"can you explain is there a professional meeting space in the arena",
+"can you explain is there ya professional meeting space in the arena",
+"facility_arena_meeting_rooms",
+0.9351
+],
+[
+"could you tell me can i wear basketball shoes for badminton",
+"could you tell me can ni wear basketball shoes for badminton",
+"facility_sports_rules",
+0.9558
+],
+[
+"i wanna know does the arena have a track for staff",
+"ni wanna know does the arena have ya track for staff",
+"facility_arena_running_track",
+0.8756
+],
+[
+"what can you tell me about tell me about can i drink water in citc",
+"what can you tell me about tell me about can ni drink water in citc",
+"facility_citc_rules",
+0.9683
+],
+[
+"can you tell me about snooker cue rental",
+"can you tell me about snooker cue rental",
+"facility_sports_equipment_rental",
+0.958
+],
+[
+"give me details on where to use free pc",
+"give me details on where to use free pc",
+"facility_citc_general",
+0.9389
+],
+[
+"pls tell me where to chill in library",
+"pls tell me where to chill in library",
+"facility_library_spaces",
+0.967
+],
+[
+"where is does the arena have a regular schedule",
+"where is does the arena have ya regular schedule",
+"facility_arena_location_hours",
+0.9377
+],
+[
+"can you explain tell me about citc projector room",
+"can you explain tell me about citc projector room",
+"facility_citc_discussion_room",
+0.9814
+],
+[
+"can i wear jeans in sports complex booking",
+"can ni wear jeans in sports complex booking",
+"facility_sports_rules",
+0.9465
+],
+[
+"what is cyber centre",
+"what is cyber centre",
+"facility_citc_location",
+0.7679
+],
+[
+"pls tell me is the arena pitching hall near the shops",
+"pls tell me is the arena pitching hall near the shops",
+"facility_arena_pitching_hall",
+0.977
+],
+[
+"i wanna know any medical clinic in the new arena",
+"ni wanna know any medical clinic in the new arena",
+"facility_arena_medical_clinic",
+0.9597
+],
+[
+"bot info",
+"bot info",
+"creator",
+0.8949
+],
+[
+"i am trying to find how to book sports facilities",
+"ni am trying to find how to book sports facilities",
+"facility_sports_complex",
+0.9557
+],
+[
+"what are clubhouse squash",
+"what are clubhouse squash",
+"facility_clubhouse_squash_courts",
+0.919
+],
+[
+"i am curious about clubhouse guest room",
+"ni am curious about clubhouse guest room",
+"facility_clubhouse_karaoke_room",
+0.9536
+],
+[
+"tell me about how to early book library room at tar umt",
+"tell me about how to early book library room at tar umt",
+"facility_library_rules_booking",
+0.9359
+],
+[
+"what can you tell me about penalty for breaking gym equipment",
+"what can you tell me about penalty for breaking gym equipment",
+"facility_sports_rules",
+0.9497
+],
+[
+"who to call if a student is acting violently at tar umt",
+"who to call if ya student is acting violently at tar umt",
+"facility_security_services",
+0.9132
+],
+[
+"mind telling me taekwondo tarumt",
+"mind telling me taekwondo tarumt",
+"facility_clubhouse_sp_foyer",
+0.9861
+],
+[
+"i need to know where to find a meeting space in the arena",
+"ni need to know where to find ya meeting space in the arena",
+"facility_arena_meeting_rooms",
+0.9137
+],
+[
+"snooker hours in tarumt",
+"snooker hours in tarumt",
+"facility_clubhouse_snooker",
+0.9748
+],
+[
+"how do i contact the indoor court manager",
+"how do ni contact the indoor court manager",
+"facility_arena_indoor_courts",
+0.8988
+],
+[
+"communication technology centre in tarumt",
+"communication technology centre in tarumt",
+"facility_citc_general",
+0.9124
+],
+[
+"i need info on tell me about how to go to library",
+"ni need info on tell me about how to go to library",
+"facility_library_location",
+0.605
+],
+[
+"is there any info about can i do artwork in library",
+"is there any info about can ni do artwork in library",
+"facility_library_rules_usage",
+0.9314
+],
+[
+"is there a coworking space near the arena food outlets location",
+"is there ya coworking space near the arena food outlets location",
+"facility_arena_coworking_space",
+0.9706
+],
+[
+"what can you tell me about communication technology centre",
+"what can you tell me about communication technology centre",
+"facility_citc_general",
+0.8439
+],
+[
+"any info about tell me about tun tan siew sin library",
+"any info about tell me about tun tan siew sin library",
+"facility_library_general",
+0.6393
+],
+[
+"tell me about how to early book library room",
+"tell me about how to early book library room",
+"facility_library_rules_booking",
+0.9422
+],
+[
+"i am curious about play snooker",
+"ni am curious about play snooker",
+"facility_clubhouse_snooker",
+0.968
+],
+[
+"i am curious about university community running track in the arena",
+"ni am curious about university community running track in the arena",
+"facility_arena_running_track",
+0.9523
+],
+[
+"is food allowed in citc room",
+"is food allowed in citc room",
+"facility_citc_rules",
+0.9733
+],
+[
+"is there a tv in the arena lounge in tarumt",
+"is there ya tv in the arena lounge in tarumt",
+"facility_arena_student_lounges",
+0.9704
+],
+[
+"parking lot security contact",
+"parking lot security contact",
+"facility_security_services",
+0.9695
+],
+[
+"sign out",
+"sign out",
+"goodbye",
+0.9884
+],
+[
+"i am looking for indoor sports hall in the arena",
+"ni am looking for indoor sports hall in the arena",
+"facility_arena_indoor_courts",
+0.9511
+],
+[
+"i would like to know is there a security post near the canteen",
+"ni would like to know is there ya security post near the canteen",
+"facility_security_services",
+0.7862
+],
+[
+"how do i tarcapp citc booking",
+"how do ni tarcapp citc booking",
+"facility_citc_discussion_room",
+0.9458
+],
+[
+"i would like to know do  need to bring my own equipment",
+"ni would like to know do need to bring my own equipment",
+"facility_sports_equipment_rental",
+0.9835
+],
+[
+"i want to kow free seating library",
+"ni want to know free seating library",
+"facility_library_spaces",
+0.9307
+],
+[
+"could you tell me contat info for arena meeting room booking",
+"could you tell me contact info for arena meeting room booking",
+"facility_arena_meeting_rooms",
+0.9344
+],
+[
+"do you have inf on library discussion room booking",
+"do you have info on library discussion room booking",
+"facility_library_rules_booking",
+0.3049
+],
+[
+"play squash in cluhouse location",
+"play squash in clubhouse location",
+"facility_clubhouse",
+0.7871
+],
+[
+"i am wondering about tell me about an i drink water in citc",
+"ni am wondering about tell me about an ni drink water in citc",
+"facility_citc_rules",
+0.8203
+],
+[
+"mind telling me library ebook accss",
+"mind telling me library ebook access",
+"facility_library_resources",
+0.9571
+],
+[
+"no eatng in gym",
+"no eating in gym",
+"facility_sports_rules_equipment",
+0.9847
+],
+[
+"give me details on can we use the loungesfor club recruitment",
+"give me details on can we use the lounges club recruitment",
+"facility_arena_clubs_societies",
+0.9573
+],
+[
+"i need to know here is the lounge nearest to the bus stop",
+"ni need to know here is the lounge nearest to the bus stop",
+"facility_arena_student_lounges",
+0.9758
+],
+[
+"i am looking for do i need a booking to se the arena gallery",
+"ni am looking for do ni need ya booking to use the arena gallery",
+"facility_arena_meeting_rooms",
+0.2767
+],
+[
+"tell me aboutwhere to play basketball",
+"tell me where to play basketball",
+"facility_sports_outdoor",
+0.4948
+],
+[
+"is citc soundproof informaion",
+"is citc soundproof information",
+"facility_citc_discussion_room",
+0.977
+],
+[
+"i am looking forany athletics track in the arena building",
+"ni am looking formal athletics track in the arena building",
+"facility_arena_running_track",
+0.9567
+],
+[
+"i want to know does the arena have a language club rom",
+"ni want to know does the arena have ya language club room",
+"facility_arena_clubs_societies",
+0.9638
+],
+[
+"what are clubouse pool",
+"what are clubhouse pool",
+"facility_clubhouse_swimming_pool",
+0.8817
+],
+[
+"pls tell me do  need to lock library room",
+"pls tell me do need to lock library room",
+"facility_library_rules_checkout",
+0.974
+],
+[
+"librarypc available",
+"library available",
+"facility_library_hardware",
+0.942
+],
+[
+"can i play soccerat the arena",
+"can ni play soccer the arena",
+"facility_arena_football_field",
+0.9497
+],
+[
+"i want to know info on swimming ool",
+"ni want to know info on swimming pool",
+"facility_clubhouse_swimming_pool",
+0.9842
+],
+[
+"what to do before leavig library room information",
+"what to do before leaving library room information",
+"facility_library_rules_checkout",
+0.9834
+],
+[
+"ho do i is the shopee point near the stadium",
+"who do ni is the shopee point near the stadium",
+"facility_arena_shopee_collection",
+0.9678
+],
+[
+"i ave a question about parking at arena",
+"ni have ya question about parking at arena",
+"facility_arena_parking",
+0.9602
+],
+[
+"how clean are the rena student lounges",
+"how clean are the arena student lounges",
+"facility_arena_student_lounges",
+0.9603
+],
+[
+"what happens if i miss sports boking rules",
+"what happens if ni miss sports booking rules",
+"facility_sports_rules_booking",
+0.9204
+],
+[
+"where to rint documents",
+"where to print documents",
+"facility_citc_general",
+0.6845
+],
+[
+"mind telling e book badminton court",
+"mind telling we book badminton court",
+"facility_sports_complex",
+0.9628
+],
+[
+"where is where is the sorts complex",
+"where is where is the sports complex",
+"facility_sports_location",
+0.876
+],
+[
+"what can you tell me about itcentre",
+"what can you tell me about centre",
+"facility_citc_general",
+0.5075
+],
+[
+"can outsiders use sport facilities rules",
+"can outsiders use sports facilities rules",
+"facility_sports_rules_booking",
+0.9514
+],
+[
+"what can you tell me about tell me about three ay block sports booking",
+"what can you tell me about tell me about three may block sports booking",
+"facility_sports_rules_booking",
+0.881
+],
+[
+"y bot",
+"yo bot",
+"greeting",
+0.9845
+],
+[
+"what do you kno about how to find the pitching hall in the arena",
+"what do you know about how to find the pitching hall in the arena",
+"facility_arena_pitching_hall",
+0.9707
+],
+[
+"spfoyer schedule",
+"foyer schedule",
+"facility_clubhouse_sp_foyer",
+0.982
+],
+[
+"i am trying to ind sports complex facilities",
+"ni am trying to mind sports complex facilities",
+"facility_sports_location",
+0.9687
+],
+[
+"is there any info about what ca i do in discussion room",
+"is there any info about what car ni do in discussion room",
+"facility_library_rules_usage",
+0.945
+],
+[
+"i need to kno discussion room checkout rules",
+"ni need to know discussion room checkout rules",
+"facility_library_rules_checkout",
+0.9503
+],
+[
+"hello arumt",
+"hello tarumt",
+"greeting",
+0.9643
+],
+[
+"may i know cani print in the library",
+"may ni know can print in the library",
+"facility_library_general",
+0.7215
+],
+[
+"where is the clinic in the recrational hub",
+"where is the clinic in the recreational hub",
+"facility_arena_medical_clinic",
+0.9801
+],
+[
+"my i know gym 1 strength machines",
+"my ni know gym 19 strength machines",
+"facility_sports_gym3_equipment",
+0.6437
+],
+[
+"who are the food partners in th arena",
+"who are the food partners in the arena",
+"facility_arena_food_beverage",
+0.9873
+],
+[
+"how to use karaoke rom hours",
+"how to use karaoke room hours",
+"facility_sports_equipment_rental",
+0.7143
+],
+[
+"i need info n karaoke room",
+"ni need info on karaoke room",
+"facility_clubhouse_karaoke_room",
+0.962
+],
+[
+"could you tell me library room extension rles",
+"could you tell me library room extension rules",
+"facility_library_rules_booking",
+0.9437
+],
+[
+"whee to find books in library",
+"where to find books in library",
+"facility_library_resources",
+0.9873
+],
+[
+"gym  cable crossover",
+"gym cable crossover",
+"facility_sports_gym3_equipment",
+0.6328
+],
+[
+"i would like to know tun an siew sin library",
+"ni would like to know tun an siew sin library",
+"facility_library_general",
+0.633
+],
+[
+"arena indoor all",
+"arena indoor all",
+"facility_arena_indoor_courts",
+0.8501
+],
+[
+"i need to kno squash court opening hours",
+"ni need to know squash court opening hours",
+"facility_clubhouse_squash_courts",
+0.9574
+],
+[
+"six-storey arena club room detals",
+"sixstorey arena club room details",
+"facility_arena_clubs_societies",
+0.9572
+],
+[
+"tell me abou where to find club registration forms",
+"tell me about where to find club registration forms",
+"facility_arena_clubs_societies",
+0.9676
+],
+[
+"i am trying to find locate te society hub in the arena",
+"ni am trying to find locate the society hub in the arena",
+"facility_arena_clubs_societies",
+0.9594
+],
+[
+"how to report a proble in the club room",
+"how to report ya problem in the club room",
+"facility_arena_clubs_societies",
+0.9637
+],
+[
+"i am wndering about tell me about can i book library pc room",
+"ni am wondering about tell me about can ni book library pc room",
+"facility_library_booking",
+0.9284
+],
+[
+"tell me about where to find the arena pitching all",
+"tell me about where to find the arena pitching all",
+"facility_arena_pitching_hall",
+0.2215
+],
+[
+"do you know can i join a sciety in the arena",
+"do you know can ni join ya society in the arena",
+"facility_arena_clubs_societies",
+0.9659
+],
+[
+"block m compute lab",
+"block my computer lab",
+"facility_citc_general",
+0.9205
+],
+[
+"i need to kno book futsal court",
+"ni need to know book futsal court",
+"facility_sports_arena",
+0.914
+],
+[
+"what cn you tell me about citc helpdesk",
+"what can you tell me about citc helpdesk",
+"facility_citc_general",
+0.6274
+],
+[
+"i would lik to know play sports without booking",
+"ni would like to know play sports without booking",
+"facility_sports_outdoor",
+0.9632
+],
+[
+"what can yo tell me about soccer skills training at the arena",
+"what can yo tell me about soccer skills training at the arena",
+"facility_arena_football_field",
+0.9324
+],
+[
+"whereto discuss in citc",
+"where discuss in citc",
+"facility_citc_discussion_room",
+0.9578
+],
+[
+"tel me about library room reservation in tarumt",
+"tell me about library room reservation in tarumt",
+"facility_library_booking",
+0.8375
+],
+[
+"what can you tell meabout tell me about can i wear my uniform in futsal court",
+"what can you tell about tell me about can ni wear my uniform in futsal court",
+"facility_sports_rules",
+0.9582
+],
+[
+"borrow table tennisracket",
+"borrow table tennis",
+"facility_sports_equipment_rental",
+0.9731
+],
+[
+"i am trying to find how to go o library",
+"ni am trying to find how to go yo library",
+"facility_library_location",
+0.6745
+],
+[
+"book library room loction",
+"book library room location",
+"facility_library_booking",
+0.6833
+],
+[
+"aoy",
+"may",
+"facility_arena_meeting_rooms",
+0.062
+],
+[
+"i need info on when is karaoke oom open",
+"ni need info on when is karaoke room open",
+"facility_clubhouse_karaoke_room",
+0.9632
+],
+[
+"i am curious about gym  strength machines",
+"ni am curious about gym strength machines",
+"facility_clubhouse_gym1_equipment",
+0.6402
+],
+[
+"resere discussion room",
+"reserve discussion room",
+"facility_library_booking",
+0.9768
+],
+[
+"where can i find arena parking detais",
+"where can ni find arena parking details",
+"facility_arena_parking",
+0.9715
+],
+[
+"amazing tanks",
+"amazing thanks",
+"thanks",
+0.9337
+],
+[
+"blockm computer lab booking",
+"block computer lab booking",
+"facility_citc_general",
+0.9337
+],
+[
+"wat are outdoor basketball court",
+"what are outdoor basketball court",
+"facility_sports_outdoor",
+0.9785
+],
+[
+"hw to eco-shop opening hours in the arena",
+"how to ecoshop opening hours in the arena",
+"facility_arena_food_beverage",
+0.95
+],
+[
+"tellme about pc lab",
+"tell about pc lab",
+"facility_citc_location",
+0.8763
+],
+[
+"please tell me tell me about no eaing in gym",
+"please tell me tell me about no eating in gym",
+"facility_sports_rules_equipment",
+0.9771
+],
+[
+"report a allen tree on the road hours",
+"report ya fallen tree on the road hours",
+"facility_security_services",
+0.9812
+],
+[
+"borrow snookerball",
+"borrow snooker",
+"facility_sports_equipment_rental",
+0.9601
+],
+[
+"what are can i park at the aena",
+"what are can ni park at the arena",
+"facility_arena_parking",
+0.8571
+],
+[
+"i want to kno can i use the gallery for a club exhibition",
+"ni want to know can ni use the gallery for ya club exhibition",
+"facility_arena_coworking_space",
+0.9226
+],
+[
+"can i study wihout booking location",
+"can ni study without booking location",
+"facility_library_spaces",
+0.9674
+],
+[
+"ca i know where to chill in library",
+"car ni know where to chill in library",
+"facility_library_spaces",
+0.9734
+],
+[
+"help me with wher to find the arena pitching hall",
+"help me with where to find the arena pitching hall",
+"facility_arena_pitching_hall",
+0.943
+],
+[
+"how to get a ky for the meeting rooms",
+"how to get ya key for the meeting rooms",
+"facility_arena_coworking_space",
+0.9328
+],
+[
+"find the pitching hll in the recreational hub",
+"find the pitching hall in the recreational hub",
+"facility_arena_pitching_hall",
+0.9728
+],
+[
+"may i know does the arena pitchin hall have a sound system",
+"may ni know does the arena pitching hall have ya sound system",
+"facility_arena_pitching_hall",
+0.9263
+],
+[
+"help me with maxmum hours library discussion room",
+"help me with maximum hours library discussion room",
+"facility_library_rules_booking",
+0.9634
+],
+[
+"do you have info on tell me about gymnasium locaton",
+"do you have info on tell me about gymnasium location",
+"facility_sports_complex",
+0.9504
+],
+[
+"where are the library printers informaion",
+"where are the library printers information",
+"facility_library_hardware",
+0.9786
+],
+[
+"need a roomin library info",
+"need ya room library info",
+"facility_library_booking",
+0.7944
+],
+[
+"can you tell me aout can i wear my uniform in yoga room",
+"can you tell me about can ni wear my uniform in yoga room",
+"facility_sports_rules",
+0.9543
+],
+[
+"i need to know tell me about librar room terms of use",
+"ni need to know tell me about library room terms of use",
+"facility_library_rules_usage",
+0.9438
+],
+[
+"where to find the arena pithing hall",
+"where to find the arena pitching hall",
+"facility_arena_pitching_hall",
+0.9176
+],
+[
+"how t book citc room",
+"how ty book citc room",
+"facility_citc_discussion_room",
+0.9718
+],
+[
+"lg press gym 3",
+"log press gym 3",
+"facility_sports_gym3_equipment",
+0.8123
+],
+[
+"ta a",
+"ta ya",
+"goodbye",
+0.9902
+],
+[
+"i am curious about is bsketball free to play",
+"ni am curious about is basketball free to play",
+"facility_sports_outdoor",
+0.9647
+],
+[
+"how many treadmlls in gym 1",
+"how many treadmills in gym 19",
+"facility_sports_gym3_equipment",
+0.6495
+],
+[
+"help me with arena paring",
+"help me with arena parking",
+"facility_arena_parking",
+0.9472
+],
+[
+"how to borrow return books automaticaly info",
+"how to borrow return books automatically info",
+"facility_library_hardware",
+0.9584
+],
+[
+"swimming pool opening hours in tarmt",
+"swimming pool opening hours in tarumt",
+"facility_clubhouse_swimming_pool",
+0.9256
+],
+[
+"dake",
+"wake",
+"greeting",
+0.8936
+],
+[
+"club house gym1",
+"club house gym",
+"facility_clubhouse",
+0.6542
+],
+[
+"could you explain citc extensin",
+"could you explain citc extension",
+"facility_citc_booking_rules",
+0.9498
+],
+[
+"i am looking for when is the librry open",
+"ni am looking for when is the library open",
+"facility_library_location",
+0.9674
+],
+[
+"what is wat happens if i break library rules",
+"what is what happens if ni break library rules",
+"facility_library_rules_usage",
+0.8592
+],
+[
+"how many treadmills in gym 3 in tarmt",
+"how many treadmills in gym 3 in tarumt",
+"facility_sports_gym3_equipment",
+0.7871
+],
+[
+"where is the swiming pool",
+"where is the swimming pool",
+"facility_sports_location",
+0.9272
+],
+[
+"Tell me about CITC computer labs",
+"tell me about citc computer labs",
+"facility_citc_general",
+0.9075
+],
+[
+"where is the library",
+"where is the library",
+"facility_library_location",
+0.4939
+],
+[
+"What is the stock price today?",
+"what is the stop practice today",
+"goodbye",
+0.5588
+],
+[
+"can i borow a badmintn raket",
+"can ni borrow ya badminton racket",
+"facility_sports_rules_equipment",
+0.9807
+],
+[
+"",
+"",
+"greeting",
+0.7957
+],
+[
+"zzz qqq",
+"zzz qqq",
+"greeting",
+0.7957
+],
+[
+"Café opening?? hours!",
+"cafe opening hours",
+"facility_library_general",
+0.1737
+],
+[
+"library library library",
+"library library library",
+"facility_library_location",
+0.619
+],
+[
+"who won the world cup",
+"who on the world up",
+"creator",
+0.3475
+],
+[
+"how do i cook rice",
+"how do ni book nice",
+"facility_sports_location",
+0.6859
+],
+[
+"what is the meaning of life",
+"what is the ending of like",
+"goodbye",
+0.1801
+],
+[
+"is it going to rain",
+"is it going to main",
+"goodbye",
+0.9197
+],
+[
+"best phone to buy",
+"best phone to buy",
+"facility_arena_food_beverage",
+0.5578
+],
+[
+"can i swim at night",
+"can ni swim at night",
+"goodbye",
+0.5109
+],
+[
+"when does the libary close",
+"when does the library close",
+"facility_library_location",
+0.9467
+],
+[
+"is there a gym",
+"is there ya gym",
+"facility_arena_indoor_courts",
+0.3047
+],
+[
+"where can i park my car",
+"where can ni park my car",
+"facility_arena_parking",
+0.5335
+],
+[
+"where can i eat",
+"where can ni eat",
+"facility_citc_rules",
+0.1606
+],
+[
+"how to book discusion room",
+"how to book discussion room",
+"facility_library_booking",
+0.9559
+],
+[
+"can i sing karaoke",
+"can ni sing karaoke",
+"facility_clubhouse_karaoke_room",
+0.9306
+],
+[
+"do i need to pay to rent a racket",
+"do ni need to play to rent ya racket",
+"facility_sports_rules_equipment",
+0.3349
+],
+[
+"who are you",
+"who are you",
+"creator",
+0.9444
+],
+[
+"what is my exam result",
+"what is my exam rest",
+"facility_library_spaces",
+0.5821
+],
+[
+"where can i print my asignment",
+"where can ni print my assignment",
+"facility_citc_general",
+0.2277
+],
+[
+"weather today",
+"water today",
+"facility_sports_rules_equipment",
+0.3077
+],
+[
+"play music",
+"play music",
+"facility_sports_location",
+0.3133
+]
+]

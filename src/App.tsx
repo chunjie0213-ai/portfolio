@@ -29,7 +29,7 @@ const shouldEnableAnalytics =
 
 const LIGHT_TONE: TopBarTone = {
   ink: '#161513',
-  field: '#F6F3EE',
+  field: '#F5F5F3',
   isDark: false,
   transparent: true,
 };
@@ -145,7 +145,7 @@ function PortfolioApp() {
         setTopBarTone(LIGHT_TONE);
         return;
       }
-      const field = active.dataset.topbarField || '#F6F3EE';
+      const field = active.dataset.topbarField || '#F5F5F3';
       const ink = active.dataset.topbarInk || '#161513';
       const isDark = active.dataset.topbarTheme === 'dark';
       const transparent = active.dataset.topbarTransparent === 'true';
@@ -174,7 +174,7 @@ function PortfolioApp() {
   }, [featuredWork, isHome, pathname]);
 
   return (
-    <div className="relative min-h-[100svh] bg-[#F6F3EE] text-[#161513]">
+    <div className="relative min-h-[100svh] bg-[#F5F5F3] text-[#161513]">
       <TopBar tone={topBarTone} />
 
       {featuredWork ? (

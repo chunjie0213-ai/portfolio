@@ -1,64 +1,37 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowUpRight, Check, Copy } from 'lucide-react';
+import { ArrowUp, ArrowUpRight, Check, Copy } from 'lucide-react';
 import { PROFILE_CONFIG } from '../data/portfolio.config';
 import { useMotionPreference } from '../hooks/useReducedMotionPreference';
+import { glideTo } from '../lib/glide';
 import { SPRING_TACTILE } from '../lib/motion';
-import { Magnetic } from './MotionPrimitives';
+
+function formatKlTime(): string {
+  try {
+    return new Intl.DateTimeFormat('en-MY', {
+      timeZone: PROFILE_CONFIG.timezone,
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true,
+    }).format(new Date());
+  } catch {
+    return 'MYT';
+  }
+}
 
 export function ContactSection() {
-  const { reducedMotion, isTouchDevice } = useMotionPreference();
+  const { reducedMotion } = useMotionPreference();
   const [copied, setCopied] = useState(false);
+  const [klTime, setKlTime] = useState<string>(() => formatKlTime());
   const timerRef = useRef<number | null>(null);
-  const letterRefs = useRef<Array<HTMLSpanElement | null>>([]);
-  const rafRef = useRef<number>(0);
-  const pointerXRef = useRef<number | null>(null);
-
-  const emailChars = Array.from(PROFILE_CONFIG.email);
 
   useEffect(() => {
+    const id = window.setInterval(() => setKlTime(formatKlTime()), 30000);
     return () => {
+      window.clearInterval(id);
       if (timerRef.current) window.clearTimeout(timerRef.current);
-      if (rafRef.current) window.cancelAnimationFrame(rafRef.current);
     };
   }, []);
-
-  // Apply gentle Gaussian wave lift across email letters via direct transform (zero React state per frame)
-  const applyLetterWave = () => {
-    rafRef.current = 0;
-    const px = pointerXRef.current;
-
-    letterRefs.current.forEach((span) => {
-      if (!span) return;
-      if (px === null) {
-        span.style.transform = 'translate3d(0, 0px, 0)';
-        return;
-      }
-      const rect = span.getBoundingClientRect();
-      const center = rect.left + rect.width / 2;
-      const dist = Math.abs(px - center);
-      const sigma = 74;
-      const lift = Math.exp(-(dist * dist) / (2 * sigma * sigma)) * 11;
-      span.style.transform =
-        lift > 0.2 ? `translate3d(0, ${(-lift).toFixed(2)}px, 0)` : 'translate3d(0, 0px, 0)';
-    });
-  };
-
-  const handleEmailPointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
-    if (reducedMotion || isTouchDevice || e.pointerType !== 'mouse') return;
-    pointerXRef.current = e.clientX;
-    if (!rafRef.current) {
-      rafRef.current = window.requestAnimationFrame(applyLetterWave);
-    }
-  };
-
-  const handleEmailPointerLeave = () => {
-    if (reducedMotion || isTouchDevice) return;
-    pointerXRef.current = null;
-    if (!rafRef.current) {
-      rafRef.current = window.requestAnimationFrame(applyLetterWave);
-    }
-  };
 
   const handleCopy = async () => {
     try {
@@ -81,53 +54,51 @@ export function ContactSection() {
   return (
     <footer
       id="contact"
-      data-topbar-field="#F6F3EE"
-      data-topbar-ink="#161513"
-      data-topbar-theme="light"
-      className="snap-section-end pb-safe relative z-20 bg-[#F6F3EE] px-5 pt-20 text-[#161513] sm:px-8 lg:px-12 lg:pt-28"
+      data-topbar-field="#151412"
+      data-topbar-ink="#F5F5F3"
+      data-topbar-theme="dark"
+      className="snap-section-start pb-safe page-edge-left page-edge-right relative z-20 bg-[#151412] flex flex-col pt-24 text-[#F5F5F3] lg:min-h-[100svh] lg:pt-28"
     >
-      <div className="mx-auto max-w-[1360px] border-t border-[#161513]/14 pt-14 lg:pt-20">
-        <div className="flex flex-col items-start gap-8">
+      <div className="flex w-full flex-1 flex-col">
+        {/* Top architectural availability & local time strip */}
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5">
+            <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#34D399]" />
+            <span className="text-[16px]">{PROFILE_CONFIG.internshipLine}</span>
+          </div>
+          <span className="text-[16px] text-[#C6C0B6] tabular-nums">
+            {klTime} in Kuala Lumpur
+          </span>
+        </div>
+
+        {/* Center hero email bookend */}
+        <div className="my-auto py-20">
           <button
             type="button"
             onClick={handleCopy}
-            onPointerMove={handleEmailPointerMove}
-            onPointerLeave={handleEmailPointerLeave}
             aria-label={copied ? 'Email address copied' : `Copy ${PROFILE_CONFIG.email}`}
-            className="group press-tactile flex max-w-full cursor-pointer flex-col items-start gap-3 text-left"
+            className="group press-tactile flex max-w-full cursor-pointer flex-col items-start gap-4 text-left"
           >
-            <span
-              aria-hidden="true"
-              className="font-display break-all text-[clamp(1.6rem,6.4vw,5.4rem)] leading-[1.06] font-bold tracking-[-0.035em] text-[#161513] sm:break-normal"
-            >
-              {emailChars.map((ch, idx) => (
-                <span
-                  key={idx}
-                  ref={(el) => {
-                    letterRefs.current[idx] = el;
-                  }}
-                  style={{
-                    transition: 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
-                  }}
-                  className="inline-block will-change-transform"
-                >
-                  {ch}
-                </span>
-              ))}
+            <span className="font-display link-draw-always break-all pb-1 text-[clamp(1.65rem,5.7vw,5.75rem)] leading-[1.06] font-light text-[#F5F5F3] sm:break-normal">
+              {PROFILE_CONFIG.email}
             </span>
 
             <span
               aria-live="polite"
-              className="inline-flex min-h-[32px] items-center gap-2 text-[15px] font-medium transition-colors duration-200"
-              style={{ color: copied ? '#1B6540' : '#57534E' }}
+              className="inline-flex min-h-[36px] items-center gap-2 rounded-full border px-4 py-1.5 text-[14px] font-medium transition-colors duration-200"
+              style={{
+                borderColor: copied ? '#34D399' : 'rgba(245,241,234,0.22)',
+                backgroundColor: copied ? 'rgba(52,211,153,0.14)' : 'transparent',
+                color: copied ? '#6EE7B7' : '#F5F5F3',
+              }}
             >
               {copied ? (
                 <motion.span
                   key="copied"
-                  initial={reducedMotion ? false : { opacity: 0, scale: 0.85, y: 4 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  initial={reducedMotion ? false : { opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
                   transition={reducedMotion ? { duration: 0.1 } : SPRING_TACTILE}
-                  className="inline-flex items-center gap-2 font-semibold"
+                  className="inline-flex items-center gap-2"
                 >
                   <Check className="h-4 w-4" aria-hidden="true" />
                   <span>Copied</span>
@@ -135,17 +106,19 @@ export function ContactSection() {
               ) : (
                 <span className="inline-flex items-center gap-2">
                   <Copy className="h-4 w-4" aria-hidden="true" />
-                  <span>Click to copy</span>
+                  <span>Copy email</span>
                 </span>
               )}
             </span>
           </button>
+        </div>
 
-          <nav aria-label="Contact links" className="flex flex-wrap items-center gap-x-8 gap-y-2 pt-2">
-            <Magnetic strength={0.2}>
+        {/* Links + back-to-top bar */}
+        <div className="flex flex-wrap items-center justify-between gap-6 border-t border-[#F5F5F3]/14 pt-6">
+          <nav aria-label="Contact links" className="flex flex-wrap items-center gap-x-7 gap-y-2">
               <a
                 href={`mailto:${PROFILE_CONFIG.email}`}
-                className="group press-tactile inline-flex min-h-[44px] items-center gap-1.5 text-[16px] font-medium text-[#161513] sm:text-[17px]"
+                className="group press-tactile inline-flex min-h-[44px] items-center gap-1.5 text-[16px] font-medium text-[#F5F5F3]"
               >
                 <span className="link-draw pb-0.5">Email</span>
                 <ArrowUpRight
@@ -153,13 +126,11 @@ export function ContactSection() {
                   aria-hidden="true"
                 />
               </a>
-            </Magnetic>
-            <Magnetic strength={0.2}>
               <a
                 href={PROFILE_CONFIG.linkedinUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group press-tactile inline-flex min-h-[44px] items-center gap-1.5 text-[16px] font-medium text-[#161513] sm:text-[17px]"
+                className="group press-tactile inline-flex min-h-[44px] items-center gap-1.5 text-[16px] font-medium text-[#F5F5F3]"
               >
                 <span className="link-draw pb-0.5">LinkedIn</span>
                 <ArrowUpRight
@@ -167,13 +138,11 @@ export function ContactSection() {
                   aria-hidden="true"
                 />
               </a>
-            </Magnetic>
-            <Magnetic strength={0.2}>
               <a
                 href={PROFILE_CONFIG.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group press-tactile inline-flex min-h-[44px] items-center gap-1.5 text-[16px] font-medium text-[#161513] sm:text-[17px]"
+                className="group press-tactile inline-flex min-h-[44px] items-center gap-1.5 text-[16px] font-medium text-[#F5F5F3]"
               >
                 <span className="link-draw pb-0.5">GitHub</span>
                 <ArrowUpRight
@@ -181,13 +150,25 @@ export function ContactSection() {
                   aria-hidden="true"
                 />
               </a>
-            </Magnetic>
           </nav>
 
-          <p className="pt-8 text-[13px] leading-relaxed text-[#57534E]">
-            {PROFILE_CONFIG.demoNote}
-          </p>
+          <button
+            type="button"
+            onClick={() => glideTo(0, reducedMotion)}
+            className="group press-tactile inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-[#F5F5F3]/20 px-4 text-[14px] font-medium text-[#F5F5F3] transition-colors hover:border-[#F5F5F3] hover:bg-[#F5F5F3] hover:text-[#151412]"
+          >
+            <span>Back to top</span>
+            <ArrowUp
+              className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5"
+              aria-hidden="true"
+            />
+          </button>
         </div>
+
+        {/* Truthful mock-data disclosure */}
+        <p className="mt-8 text-[13px] leading-relaxed text-[#C6C0B6]">
+          {PROFILE_CONFIG.demoNote}
+        </p>
       </div>
     </footer>
   );

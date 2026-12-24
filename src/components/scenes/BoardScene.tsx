@@ -6,7 +6,7 @@ import {
   useSpring,
   useTransform,
 } from 'framer-motion';
-import { MoveHorizontal } from 'lucide-react';
+import { Crosshair, MoveHorizontal, ScanLine } from 'lucide-react';
 import { BOARD_FAULTS, type FeaturedProject } from '../../data/portfolio.config';
 import { useMotionPreference } from '../../hooks/useReducedMotionPreference';
 import { EASE_OUT, SPRING_FOLLOW, SPRING_TACTILE } from '../../lib/motion';
@@ -17,6 +17,9 @@ const BOARD_W = 1440;
 const BOARD_H = 900;
 const BOARD_ASPECT = BOARD_W / BOARD_H; // 1.6
 
+/** The sweep stops just before the edge, so its handle stays easy to grab */
+const SCAN_END = 95;
+
 interface CoverBox {
   left: number;
   top: number;
@@ -24,33 +27,41 @@ interface CoverBox {
   height: number;
 }
 
+interface MissPing {
+  id: number;
+  x: number;
+  y: number;
+}
+
 interface BoardInspectorProps {
   mode: 'cover' | 'contain-band';
   autoSweepActive?: boolean;
   initialScan?: number;
   className?: string;
+  /** Hunt mode lets the visitor try spotting the 5 real faults before running the YOLOv8 scan */
+  huntMode?: boolean;
+  foundFlags?: boolean[];
+  onSpotFault?: (faultIndex: number) => void;
+  onMissSpot?: () => void;
+  revealSignal?: number;
 }
 
-/**
- * Signature HRIPCB optical board inspector.
- * - On arrival, sweeps automatically across the whole board in ~2.5s, snapping in all 5 faults,
- *   then rests with all five visible.
- * - On desktop mouse move (no pressing required!), the optical beam and copper-lighting band
- *   follow the pointer smoothly via MotionValue + spring (zero per-frame React setState).
- * - On phones/touch, sweeps on arrival and can be tapped to replay the sweep; keyboard ARIA slider preserved.
- */
 export function BoardInspector({
   mode,
   autoSweepActive = true,
   initialScan = 0,
   className = '',
+  huntMode = false,
+  foundFlags,
+  onSpotFault,
+  onMissSpot,
+  revealSignal = 0,
 }: BoardInspectorProps) {
   const { reducedMotion } = useMotionPreference();
 
   const rawScan = useMotionValue<number>(reducedMotion ? 100 : initialScan);
   const smoothScan = useSpring(rawScan, SPRING_FOLLOW);
 
-  // Derived compositor-only MotionValues (zero React re-renders!)
   const inspectedClip = useTransform(
     smoothScan,
     (v) => `inset(0 ${Math.max(0, 100 - v).toFixed(2)}% 0 0)`
@@ -66,6 +77,7 @@ export function BoardInspector({
     BOARD_FAULTS.map((f) => (reducedMotion ? true : f.cx <= initialScan))
   );
   const [pulseCount, setPulseCount] = useState<number[]>(() => BOARD_FAULTS.map(() => 0));
+  const [missPings, setMissPings] = useState<MissPing[]>([]);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const sliderRef = useRef<HTMLDivElement | null>(null);
@@ -75,26 +87,47 @@ export function BoardInspector({
     BOARD_FAULTS.map((f) => (reducedMotion ? true : f.cx <= initialScan))
   );
   const pointerTouchRef = useRef<{ x: number; y: number; moved: boolean } | null>(null);
+  const missIdRef = useRef(1);
 
   const runFullSweep = useCallback(() => {
     if (reducedMotion) {
       rawScan.jump(100);
+      smoothScan.jump(100);
+      setRevealedFlags(BOARD_FAULTS.map(() => true));
       return;
     }
     sweepAnimRef.current?.stop();
     rawScan.jump(0);
     smoothScan.jump(0);
-    // Reset flags cleanly at sweep start
     prevFlagsRef.current = BOARD_FAULTS.map(() => false);
     setRevealedFlags(BOARD_FAULTS.map(() => false));
 
-    sweepAnimRef.current = animate(rawScan, 100, {
-      duration: 2.5,
+    sweepAnimRef.current = animate(rawScan, SCAN_END, {
+      duration: 2.3,
       ease: EASE_OUT,
     });
   }, [rawScan, smoothScan, reducedMotion]);
 
-  // Run automatic 2.5s sweep once when scene arrives in view
+  // Enter hunt mode: park beam at 0 and clear scan boxes so visitor hunts on the raw board
+  useEffect(() => {
+    if (huntMode && !reducedMotion) {
+      sweepAnimRef.current?.stop();
+      rawScan.jump(0);
+      smoothScan.jump(0);
+      prevFlagsRef.current = BOARD_FAULTS.map(() => false);
+      setRevealedFlags(BOARD_FAULTS.map(() => false));
+      setMissPings([]);
+    }
+  }, [huntMode, reducedMotion, rawScan, smoothScan]);
+
+  // Triggered when user clicks "Show me"
+  useEffect(() => {
+    if (revealSignal > 0) {
+      runFullSweep();
+    }
+  }, [revealSignal, runFullSweep]);
+
+  // Automatic 2.3s sweep once when scene arrives in view (unless in hunt mode)
   useEffect(() => {
     if (reducedMotion) {
       sweepAnimRef.current?.stop();
@@ -104,14 +137,14 @@ export function BoardInspector({
       return;
     }
 
-    if (autoSweepActive && !hasSweptRef.current) {
+    if (autoSweepActive && !huntMode && !hasSweptRef.current) {
       hasSweptRef.current = true;
       const timer = window.setTimeout(() => {
         runFullSweep();
       }, 240);
       return () => window.clearTimeout(timer);
     }
-  }, [autoSweepActive, reducedMotion, runFullSweep, rawScan, smoothScan]);
+  }, [autoSweepActive, huntMode, reducedMotion, runFullSweep, rawScan, smoothScan]);
 
   useEffect(() => {
     return () => {
@@ -119,7 +152,6 @@ export function BoardInspector({
     };
   }, []);
 
-  // Measure rendered image geometry in 'cover' mode so fault boxes stay pixel-accurate
   useEffect(() => {
     const el = containerRef.current;
     if (!el || mode !== 'cover') {
@@ -160,9 +192,9 @@ export function BoardInspector({
     return () => ro.disconnect();
   }, [mode]);
 
-  // Subscribe to smoothScan only to update discrete fault lock-ins (at most 5 state flips) + ARIA value
   useEffect(() => {
     const unsub = smoothScan.on('change', (val) => {
+      if (huntMode) return;
       const prev = prevFlagsRef.current;
       let changed = false;
       const newlyHit: number[] = [];
@@ -176,8 +208,7 @@ export function BoardInspector({
       });
 
       if (sliderRef.current) {
-        const rounded = Math.round(val);
-        sliderRef.current.setAttribute('aria-valuenow', String(rounded));
+        sliderRef.current.setAttribute('aria-valuenow', String(Math.round(val)));
       }
 
       if (changed) {
@@ -191,32 +222,62 @@ export function BoardInspector({
       }
     });
     return () => unsub();
-  }, [smoothScan, reducedMotion]);
+  }, [smoothScan, reducedMotion, huntMode]);
 
-  const clientXToPct = useCallback(
-    (clientX: number) => {
+  const clientToBoardPct = useCallback(
+    (clientX: number, clientY: number) => {
       const el = containerRef.current;
-      if (!el) return 100;
+      if (!el) return { x: 0, y: 0 };
       const rect = el.getBoundingClientRect();
       const imgLeft = mode === 'cover' && coverBox ? rect.left + coverBox.left : rect.left;
+      const imgTop = mode === 'cover' && coverBox ? rect.top + coverBox.top : rect.top;
       const imgWidth = mode === 'cover' && coverBox ? coverBox.width : rect.width;
-      if (imgWidth <= 0) return 100;
-      return Math.max(0, Math.min(100, ((clientX - imgLeft) / imgWidth) * 100));
+      const imgHeight = mode === 'cover' && coverBox ? coverBox.height : rect.height;
+      return {
+        x: imgWidth > 0 ? Math.max(0, Math.min(100, ((clientX - imgLeft) / imgWidth) * 100)) : 0,
+        y: imgHeight > 0 ? Math.max(0, Math.min(100, ((clientY - imgTop) / imgHeight) * 100)) : 0,
+      };
     },
     [mode, coverBox]
   );
 
-  // Direct mouse following without pressing! (No dragging required)
+  const handleHuntClick = (clientX: number, clientY: number) => {
+    const { x, y } = clientToBoardPct(clientX, clientY);
+    let hitIdx = -1;
+    let bestDist = Infinity;
+    BOARD_FAULTS.forEach((f, idx) => {
+      const dx = x - f.cx;
+      const dy = (y - f.cy) * (BOARD_H / BOARD_W);
+      const dist = Math.hypot(dx, dy);
+      if (dist <= 5.6 && dist < bestDist) {
+        bestDist = dist;
+        hitIdx = idx;
+      }
+    });
+
+    if (hitIdx >= 0) {
+      onSpotFault?.(hitIdx);
+      setPulseCount((counts) => counts.map((c, idx) => (idx === hitIdx ? c + 1 : c)));
+    } else {
+      onMissSpot?.();
+      const id = missIdRef.current++;
+      setMissPings((prev) => [...prev.slice(-3), { id, x, y }]);
+      window.setTimeout(() => {
+        setMissPings((prev) => prev.filter((p) => p.id !== id));
+      }, 900);
+    }
+  };
+
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (reducedMotion) return;
+    if (reducedMotion || huntMode) return;
 
     if (e.pointerType === 'mouse') {
+      if (e.buttons !== 1) return;
       sweepAnimRef.current?.stop();
-      rawScan.set(clientXToPct(e.clientX));
+      rawScan.set(clientToBoardPct(e.clientX, e.clientY).x);
       return;
     }
 
-    // Optional bonus touch drag if user intentionally drags horizontally
     const st = pointerTouchRef.current;
     if (st) {
       const dx = Math.abs(e.clientX - st.x);
@@ -224,23 +285,27 @@ export function BoardInspector({
       if (dx > 8 && dx > dy) {
         st.moved = true;
         sweepAnimRef.current?.stop();
-        rawScan.set(clientXToPct(e.clientX));
+        rawScan.set(clientToBoardPct(e.clientX, e.clientY).x);
       }
     }
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (huntMode) {
+      handleHuntClick(e.clientX, e.clientY);
+      return;
+    }
     if (e.pointerType === 'mouse') {
       sweepAnimRef.current?.stop();
-      rawScan.set(clientXToPct(e.clientX));
+      rawScan.set(clientToBoardPct(e.clientX, e.clientY).x);
       return;
     }
     pointerTouchRef.current = { x: e.clientX, y: e.clientY, moved: false };
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (huntMode) return;
     if (e.pointerType !== 'mouse' && pointerTouchRef.current) {
-      // On phones/touch, tapping the board re-runs the smooth 2.5s inspection sweep!
       if (!pointerTouchRef.current.moved) {
         runFullSweep();
       }
@@ -249,6 +314,7 @@ export function BoardInspector({
   };
 
   const handleSliderKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (huntMode) return;
     const stepSize = e.shiftKey ? 15 : 5;
     sweepAnimRef.current?.stop();
     const cur = rawScan.get();
@@ -281,6 +347,10 @@ export function BoardInspector({
           inset: 0,
         };
 
+  const effectiveFlags = huntMode
+    ? BOARD_FAULTS.map((_, i) => Boolean(foundFlags?.[i]))
+    : revealedFlags;
+
   return (
     <div
       ref={containerRef}
@@ -291,10 +361,11 @@ export function BoardInspector({
         pointerTouchRef.current = null;
       }}
       style={{ touchAction: 'pan-y' }}
-      className={`relative select-none overflow-hidden bg-[#04230F] cursor-ew-resize ${className}`}
+      className={`relative select-none overflow-hidden bg-[#04230F] ${
+        huntMode ? 'cursor-crosshair' : 'cursor-ew-resize'
+      } ${className}`}
     >
       <div style={overlayStyle}>
-        {/* Untouched raw PCB (right side of beam) */}
         <img
           src={BOARD_IMAGE_SRC}
           alt="Raw green circuit board photograph before fault inspection"
@@ -304,25 +375,25 @@ export function BoardInspector({
           className="pointer-events-none block h-full w-full object-fill"
         />
 
-        {/* Inspected optical pass (left side of beam) */}
-        <motion.div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-          style={{ clipPath: inspectedClip }}
-        >
-          <img
-            src={BOARD_IMAGE_SRC}
-            alt=""
-            width={BOARD_W}
-            height={BOARD_H}
-            draggable={false}
-            style={{ filter: 'contrast(1.13) saturate(1.12) brightness(1.06)' }}
-            className="block h-full w-full object-fill"
-          />
-        </motion.div>
+        {!huntMode && (
+          <motion.div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{ clipPath: inspectedClip }}
+          >
+            <img
+              src={BOARD_IMAGE_SRC}
+              alt=""
+              width={BOARD_W}
+              height={BOARD_H}
+              draggable={false}
+              style={{ filter: 'contrast(1.13) saturate(1.12) brightness(1.06)' }}
+              className="block h-full w-full object-fill"
+            />
+          </motion.div>
+        )}
 
-        {/* Soft copper & solder illumination fading smoothly around the optical beam (no hard seam) */}
-        {!reducedMotion && (
+        {!reducedMotion && !huntMode && (
           <motion.div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 will-change-transform"
@@ -338,16 +409,27 @@ export function BoardInspector({
               width={BOARD_W}
               height={BOARD_H}
               draggable={false}
-              style={{ filter: 'brightness(1.38) contrast(1.24) saturate(1.2)' }}
+              style={{ filter: 'brightness(1.36) contrast(1.22) saturate(1.18)' }}
               className="block h-full w-full object-fill opacity-80"
             />
           </motion.div>
         )}
 
+        {/* Temporary subtle rings on missed guesses in Hunt Mode */}
+        {huntMode &&
+          missPings.map((ping) => (
+            <span
+              key={ping.id}
+              aria-hidden="true"
+              style={{ left: `${ping.x}%`, top: `${ping.y}%` }}
+              className="pointer-events-none absolute h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#FFC629]/85"
+            />
+          ))}
+
         {/* Five real YOLOv8s fault boxes from BOARD_FAULTS */}
         <div className="pointer-events-none absolute inset-0">
           {BOARD_FAULTS.map((fault, i) => {
-            const revealed = revealedFlags[i];
+            const revealed = effectiveFlags[i];
             const placeBelow = i === 3 || i === 4;
 
             return (
@@ -396,82 +478,162 @@ export function BoardInspector({
           })}
         </div>
 
-        {/* Vertical Optical Divider Beam + Lit Edge + Focusable ARIA Slider Handle */}
-        <motion.div
-          style={{ left: beamLeft }}
-          className="absolute inset-y-0 z-20 -translate-x-1/2"
-        >
-          {/* Soft optical light skirt around the laser beam that illuminates nearby copper traces */}
-          {!reducedMotion && (
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 left-1/2 w-[110px] -translate-x-1/2"
-              style={{
-                background:
-                  'linear-gradient(90deg, transparent 0%, rgba(25,245,155,0.06) 34%, rgba(233,255,240,0.22) 50%, rgba(25,245,155,0.06) 66%, transparent 100%)',
-                mixBlendMode: 'screen',
-              }}
-            />
-          )}
-
-          {/* Crisp 2px optical beam */}
-          <div className="pointer-events-none relative mx-auto h-full w-[2px] bg-[#19F59B] shadow-[0_0_0_1px_rgba(4,35,15,0.55)]" />
-
-          {/* Focusable ARIA slider handle below fault band so it never covers boxes or scores */}
-          <div
-            ref={sliderRef}
-            data-divider-handle="true"
-            role="slider"
-            tabIndex={0}
-            aria-label="Move circuit board inspection divider"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={reducedMotion ? 100 : initialScan}
-            aria-valuetext={`${revealedFlags.filter(Boolean).length} of ${BOARD_FAULTS.length} faults revealed`}
-            onKeyDown={handleSliderKeyDown}
-            className="press-tactile absolute top-[79%] left-1/2 flex h-[52px] w-[52px] -translate-x-1/2 -translate-y-1/2 cursor-ew-resize items-center justify-center rounded-full border-2 border-[#19F59B] bg-[#04230F]/94 text-[#E9FFF0] shadow-[0_12px_28px_rgba(0,0,0,0.55)] transition-transform duration-150 ease-out hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E9FFF0]"
+        {/* Optical Divider Beam (hidden cleanly while visitor is hunting faults) */}
+        {!huntMode && (
+          <motion.div
+            style={{ left: beamLeft }}
+            className="absolute inset-y-0 z-20 -translate-x-1/2"
           >
-            <MoveHorizontal className="h-5 w-5 text-[#19F59B]" aria-hidden="true" />
-          </div>
-        </motion.div>
+            {!reducedMotion && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 left-1/2 w-[110px] -translate-x-1/2"
+                style={{
+                  background:
+                    'linear-gradient(90deg, transparent 0%, rgba(25,245,155,0.06) 34%, rgba(233,255,240,0.22) 50%, rgba(25,245,155,0.06) 66%, transparent 100%)',
+                  mixBlendMode: 'screen',
+                }}
+              />
+            )}
+
+            <div className="pointer-events-none relative mx-auto h-full w-[2px] bg-[#19F59B] shadow-[0_0_0_1px_rgba(4,35,15,0.55)]" />
+
+            <div
+              ref={sliderRef}
+              data-divider-handle="true"
+              role="slider"
+              tabIndex={0}
+              aria-label="Move circuit board inspection divider"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={reducedMotion ? 100 : initialScan}
+              aria-valuetext={`${revealedFlags.filter(Boolean).length} of ${BOARD_FAULTS.length} faults revealed`}
+              onKeyDown={handleSliderKeyDown}
+              className="press-tactile absolute top-[79%] left-1/2 flex h-[52px] w-[52px] -translate-x-1/2 -translate-y-1/2 cursor-ew-resize items-center justify-center rounded-full border-2 border-[#19F59B] bg-[#04230F]/94 text-[#E9FFF0] shadow-[0_12px_28px_rgba(0,0,0,0.55)] transition-transform duration-150 ease-out hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E9FFF0]"
+            >
+              <MoveHorizontal className="h-5 w-5 text-[#19F59B]" aria-hidden="true" />
+            </div>
+          </motion.div>
+        )}
       </div>
     </div>
   );
 }
 
 export function BoardScene({ project, index }: { project: FeaturedProject; index: number }) {
+  const { reducedMotion } = useMotionPreference();
+  const [huntMode, setHuntMode] = useState(false);
+  const [foundFlags, setFoundFlags] = useState<boolean[]>(() => BOARD_FAULTS.map(() => false));
+  const [huntFeedback, setHuntFeedback] = useState<string>('Click where the copper looks wrong.');
+  const [revealSignal, setRevealSignal] = useState(0);
+
+  const startHunt = () => {
+    setHuntMode(true);
+    setFoundFlags(BOARD_FAULTS.map(() => false));
+    setHuntFeedback('Click where the copper looks wrong.');
+  };
+
+  const revealAll = () => {
+    setHuntMode(false);
+    setRevealSignal((n) => n + 1);
+  };
+
+  const handleSpotFault = (idx: number) => {
+    setFoundFlags((prev) => {
+      if (prev[idx]) return prev;
+      const next = prev.map((v, i) => (i === idx ? true : v));
+      const total = next.filter(Boolean).length;
+      setHuntFeedback(
+        total === BOARD_FAULTS.length
+          ? 'All five found.'
+          : `Yes. ${total} of ${BOARD_FAULTS.length} found.`
+      );
+      return next;
+    });
+  };
+
+  const handleMiss = () => {
+    setHuntFeedback('Not there. Look for extra or broken copper.');
+  };
+
   return (
     <SceneStage project={project} index={index}>
       {({ hasArrived, viewTransitionName, copyColumn }) => (
         <div className="relative flex min-h-[100svh] w-full flex-col justify-between overflow-x-clip bg-[#04230F]">
-          {/* Desktop (>=1024px): full-bleed raw board fills the entire scene */}
+          {/* Desktop full-bleed optical PCB inspector */}
           <div
             className="hidden lg:block lg:absolute lg:inset-0"
             style={{ viewTransitionName }}
           >
-            <BoardInspector mode="cover" autoSweepActive={hasArrived} className="h-full w-full" />
+            <BoardInspector
+              mode="cover"
+              autoSweepActive={hasArrived}
+              huntMode={huntMode}
+              foundFlags={foundFlags}
+              onSpotFault={handleSpotFault}
+              onMissSpot={handleMiss}
+              revealSignal={revealSignal}
+              className="h-full w-full"
+            />
           </div>
 
-          {/* Top scrim on desktop so headline/line/link sit cleanly above the fault band */}
+          {/* Top scrim on desktop so headline + HUD sit cleanly above fault band */}
           <div
             aria-hidden="true"
-            className="pointer-events-none hidden lg:block lg:absolute lg:inset-x-0 lg:top-0 lg:z-10 lg:h-[44%]"
+            className="pointer-events-none hidden lg:block lg:absolute lg:inset-x-0 lg:top-0 lg:z-10 lg:h-[52%]"
             style={{
               background:
-                'linear-gradient(180deg, rgba(4,35,15,0.94) 0%, rgba(4,35,15,0.78) 58%, rgba(4,35,15,0) 100%)',
+                'linear-gradient(180deg, #04230F 0%, rgba(4,35,15,0.96) 60%, rgba(4,35,15,0) 100%)',
             }}
           />
 
-          {/* Editorial Title + Line + Look closer aligned with other scenes */}
-          <div className="pointer-events-none relative z-20 mx-auto w-full max-w-[1456px] px-5 pt-24 pb-6 sm:px-8 lg:px-12 lg:pt-24">
-            <div className="pointer-events-auto max-w-[680px]">{copyColumn}</div>
+          {/* Editorial Copy + Signature Moment HUD ("Spot faults yourself" challenge) */}
+          <div className="page-edge-left page-edge-right pointer-events-none relative z-20 flex w-full flex-col justify-between gap-5 pt-22 pb-5 lg:flex-row lg:items-start lg:pt-24">
+            <div className="pointer-events-auto max-w-[760px]">{copyColumn}</div>
+
+            {!reducedMotion && (
+              <div className="pointer-events-auto flex w-full max-w-[390px] flex-col gap-2.5 rounded-2xl border border-[#19F59B]/28 bg-[#031B0C]/92 p-3.5 text-[#E9FFF0] shadow-[0_24px_50px_-24px_rgba(0,0,0,0.75)] backdrop-blur-md">
+                                <p className="text-[17px] leading-snug text-[#E9FFF0]" aria-live="polite">
+                  {huntMode
+                    ? huntFeedback
+                    : 'Five faults on this board. Can you find them without the AI?'}
+                </p>
+
+                <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                  {!huntMode ? (
+                    <button
+                      type="button"
+                      onClick={startHunt}
+                      className="press-tactile inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full bg-[#19F59B] px-4 py-1.5 text-[13px] font-semibold text-[#04230F] transition-colors hover:bg-[#52FBB4] lg:min-h-[34px]"
+                    >
+                      <Crosshair className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Let me try</span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={revealAll}
+                      className="press-tactile inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full bg-[#19F59B] px-4 py-1.5 text-[13px] font-semibold text-[#04230F] transition-colors hover:bg-[#52FBB4] lg:min-h-[34px]"
+                    >
+                      <ScanLine className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Show me</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
 
-          {/* Mobile & Tablet (<1024px): full-width 16:10 board so all 5 faults remain unclipped */}
+          {/* Mobile & Tablet (<1024px): full-width 16:10 board */}
           <div className="relative z-10 my-auto w-full px-0 pb-12 lg:hidden">
             <BoardInspector
               mode="contain-band"
               autoSweepActive={hasArrived}
+              huntMode={huntMode}
+              foundFlags={foundFlags}
+              onSpotFault={handleSpotFault}
+              onMissSpot={handleMiss}
+              revealSignal={revealSignal}
               className="aspect-[16/10] w-full"
             />
           </div>

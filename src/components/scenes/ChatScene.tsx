@@ -1,258 +1,230 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
-import { RotateCcw } from 'lucide-react';
-import { CHAT_REPLAY, type FeaturedProject } from '../../data/portfolio.config';
+import { motion } from 'framer-motion';
+import { ArrowUp, RotateCcw } from 'lucide-react';
+import { CHAT_OPENING, type FeaturedProject } from '../../data/portfolio.config';
 import { useMotionPreference } from '../../hooks/useReducedMotionPreference';
-import { SPRING_FOLLOW, SPRING_TACTILE } from '../../lib/motion';
-import { Magnetic } from '../MotionPrimitives';
+import { loadCampusModel } from '../../lib/campusModel';
+import { SPRING_TACTILE } from '../../lib/motion';
 import { SceneStage } from '../SceneStage';
 
-interface ReplayStep {
-  pairIndex: number;
-  role: 'user' | 'bot';
-  fullText: string;
-  confidence?: number;
+interface Message {
+  id: number;
+  from: 'visitor' | 'bot';
+  text: string;
+  note?: string;
 }
 
-const STEPS: ReplayStep[] = CHAT_REPLAY.flatMap((pair, pairIndex) => [
-  { pairIndex, role: 'user', fullText: pair.question },
-  { pairIndex, role: 'bot', fullText: pair.answer, confidence: pair.confidence },
-]);
+const PROMPTS = ['where can i sing karoke', 'where to colect shopee parcel', 'play some music'];
+
+/** The first answer plays by itself. A test checks that the model really gives it. */
+const OPENING: Message[] = [
+  { id: -2, from: 'visitor', text: CHAT_OPENING.question },
+  { id: -1, from: 'bot', text: CHAT_OPENING.answer, note: CHAT_OPENING.note },
+];
+
+const pause = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
 
 export function ChatScene({ project, index }: { project: FeaturedProject; index: number }) {
   return (
     <SceneStage project={project} index={index} isLightField>
-      {({ isInView, hasArrived, viewTransitionName, copyColumn }) => (
-        <ChatInner
-          isInView={isInView}
-          hasArrived={hasArrived}
-          viewTransitionName={viewTransitionName}
-          copyColumn={copyColumn}
-        />
+      {({ isInView, viewTransitionName, copyColumn }) => (
+        <Chat isInView={isInView} viewTransitionName={viewTransitionName} copyColumn={copyColumn} />
       )}
     </SceneStage>
   );
 }
 
-interface ChatInnerProps {
+interface ChatProps {
   isInView: boolean;
-  hasArrived: boolean;
   viewTransitionName?: string;
   copyColumn: React.ReactNode;
 }
 
-function ChatInner({
-  isInView,
-  hasArrived,
-  viewTransitionName,
-  copyColumn,
-}: ChatInnerProps) {
+function Chat({ isInView, viewTransitionName, copyColumn }: ChatProps) {
   const { reducedMotion } = useMotionPreference();
-  const isInViewRef = useRef(isInView);
-  isInViewRef.current = isInView;
+  const boxRef = useRef<HTMLDivElement | null>(null);
+  const nextId = useRef(1);
+  const [messages, setMessages] = useState<Message[]>(reducedMotion ? OPENING : []);
+  const [thinking, setThinking] = useState(false);
+  const [draft, setDraft] = useState('');
+  const started = useRef(reducedMotion);
 
-  const [runId, setRunId] = useState(0);
-  const [completedCount, setCompletedCount] = useState<number>(() =>
-    reducedMotion ? STEPS.length : 0
-  );
-  const [activeCharCount, setActiveCharCount] = useState<number>(0);
-  const [isThinking, setIsThinking] = useState(false);
-
-  // Subtle spatial depth toward pointer (MotionValues + springs, zero per-frame setState)
-  const rawX = useMotionValue(0);
-  const rawY = useMotionValue(0);
-  const smoothX = useSpring(rawX, SPRING_FOLLOW);
-  const smoothY = useSpring(rawY, SPRING_FOLLOW);
-
-  const userX = useTransform(smoothX, (v) => v * 1.15);
-  const userY = useTransform(smoothY, (v) => v * 1.15);
-  const botX = useTransform(smoothX, (v) => v * 0.65);
-  const botY = useTransform(smoothY, (v) => v * 0.65);
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (reducedMotion || e.pointerType !== 'mouse') return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-    const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-    rawX.set(nx * 9);
-    rawY.set(ny * 6);
-  };
-
-  const handlePointerLeave = () => {
-    rawX.set(0);
-    rawY.set(0);
-  };
-
-  // Run honest replay once when scene arrives (or when Replay clicked), pausing automatically if tab hides
   useEffect(() => {
-    if (reducedMotion) {
-      setCompletedCount(STEPS.length);
-      setActiveCharCount(0);
-      setIsThinking(false);
-      return;
-    }
-
-    if (!hasArrived && runId === 0) return;
-
-    let cancelled = false;
-    const timers: number[] = [];
-
-    const wait = (ms: number) =>
-      new Promise<void>((resolve) => {
-        const tick = () => {
-          if (cancelled) return resolve();
-          if (document.visibilityState !== 'visible' || !isInViewRef.current) {
-            const retry = window.setTimeout(tick, 220);
-            timers.push(retry);
-            return;
-          }
-          resolve();
-        };
-        const id = window.setTimeout(tick, ms);
-        timers.push(id);
-      });
-
-    const runSequence = async () => {
-      setCompletedCount(0);
-      setActiveCharCount(0);
-      setIsThinking(false);
-
-      for (let i = 0; i < STEPS.length; i++) {
-        if (cancelled) return;
-        const step = STEPS[i];
-
-        if (step.role === 'bot') {
-          setIsThinking(true);
-          await wait(460);
-          if (cancelled) return;
-          setIsThinking(false);
-        } else {
-          await wait(i === 0 ? 180 : 420);
-          if (cancelled) return;
-        }
-
-        const chunk = step.role === 'user' ? 2 : 5;
-        const tickMs = step.role === 'user' ? 26 : 18;
-
-        for (let c = chunk; c <= step.fullText.length + chunk; c += chunk) {
-          if (cancelled) return;
-          setActiveCharCount(Math.min(c, step.fullText.length));
-          await wait(tickMs);
-        }
-
-        if (cancelled) return;
-        setCompletedCount(i + 1);
-        setActiveCharCount(0);
+    if (!isInView || started.current) return;
+    const timers = [
+      window.setTimeout(() => {
+        started.current = true;
+        setMessages([OPENING[0]]);
+        setThinking(true);
+      }, 500),
+      window.setTimeout(() => {
+        setThinking(false);
+        setMessages((all) => (all.length === 1 ? OPENING : all));
+      }, 1500),
+    ];
+    return () => {
+      timers.forEach((id) => window.clearTimeout(id));
+      if (started.current) {
+        setThinking(false);
+        setMessages((all) => (all.length === 1 ? OPENING : all));
       }
     };
+  }, [isInView]);
 
-    runSequence();
+  useEffect(() => {
+    const box = boxRef.current;
+    box?.scrollTo({ top: box.scrollHeight, behavior: reducedMotion ? 'auto' : 'smooth' });
+  }, [messages, thinking, reducedMotion]);
 
-    return () => {
-      cancelled = true;
-      timers.forEach((id) => window.clearTimeout(id));
-    };
-  }, [hasArrived, runId, reducedMotion]);
-
-  const handleReplay = useCallback(() => {
-    setRunId((n) => n + 1);
+  const add = useCallback((message: Omit<Message, 'id'>) => {
+    const id = nextId.current++;
+    setMessages((all) => [...all, { ...message, id }]);
   }, []);
 
-  const activeStepIndex = completedCount < STEPS.length ? completedCount : -1;
+  const ask = async (question: string) => {
+    const text = question.trim();
+    if (!text || thinking) return;
+    started.current = true;
+    setDraft('');
+    add({ from: 'visitor', text });
+    setThinking(true);
+    try {
+      const [answer] = await Promise.all([loadCampusModel(), pause(reducedMotion ? 0 : 420)]);
+      const reply = answer(text);
+      const fixed = reply.fixes
+        .filter(({ from }) => from.length > 2)
+        .map(({ from, to }) => `Fixed "${from}" to "${to}". `)
+        .join('');
+      const sure = `${Math.round(reply.confidence * 100)}% sure`;
+      add({
+        from: 'bot',
+        text: reply.text,
+        note: reply.sure ? `${fixed}${sure}.` : `Only ${sure}, so it asks again.`,
+      });
+    } catch {
+      add({ from: 'bot', text: 'The model did not load. Check your connection and ask again.' });
+    } finally {
+      setThinking(false);
+    }
+  };
 
   return (
-    <div
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
-      className="relative flex min-h-[100svh] w-full items-center px-5 py-20 sm:px-8 lg:h-[100svh] lg:px-12 lg:py-16"
-    >
-      <div className="mx-auto grid w-full max-w-[1360px] grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
-        {/* Editorial Copy */}
-        <div className="lg:col-span-5 lg:pr-4">{copyColumn}</div>
-
-        {/* Large Honest Chat Replay with directional pop-in & subtle pointer depth */}
-        <div className="flex flex-col gap-5 lg:col-span-7" style={{ viewTransitionName }}>
-          <div
-            aria-live="off"
-            className="flex min-h-[300px] flex-col justify-start gap-4 sm:gap-5 lg:min-h-[430px] lg:justify-center"
-          >
-            {STEPS.map((step, i) => {
-              const isDone = i < completedCount;
-              const isCurrent =
-                i === activeStepIndex &&
-                (activeCharCount > 0 || (isThinking && step.role === 'bot'));
-              if (!isDone && !isCurrent) return null;
-
-              const visibleText = isDone
-                ? step.fullText
-                : step.fullText.slice(0, activeCharCount);
-              const isUser = step.role === 'user';
-
-              return (
-                <motion.div
-                  key={`${runId}-${i}`}
-                  style={{
-                    x: reducedMotion ? 0 : isUser ? userX : botX,
-                    y: reducedMotion ? 0 : isUser ? userY : botY,
-                  }}
-                  className={`flex w-full ${isUser ? 'justify-end' : 'justify-start'}`}
-                >
-                  <motion.div
-                    initial={
-                      reducedMotion
-                        ? false
-                        : {
-                            opacity: 0,
-                            x: isUser ? 26 : -26,
-                            y: 12,
-                            scale: 0.91,
-                          }
-                    }
-                    animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
-                    transition={reducedMotion ? { duration: 0.1 } : SPRING_TACTILE}
-                    className={`max-w-[90%] rounded-[24px] px-5 py-4 sm:max-w-[82%] sm:px-6 sm:py-5 ${
-                      isUser
-                        ? 'origin-bottom-right rounded-br-[6px] bg-[#17171A] text-[#F6F3EE] shadow-[0_18px_36px_-18px_rgba(23,23,26,0.34)]'
-                        : 'origin-bottom-left rounded-bl-[6px] border border-[#17171A]/10 bg-white text-[#17171A] shadow-[0_18px_40px_-18px_rgba(23,23,26,0.18)]'
-                    }`}
-                  >
-                    {isCurrent && isThinking && step.role === 'bot' ? (
-                      <div className="flex h-7 items-center gap-1.5 px-1" aria-label="Typing">
-                        <span className="chat-dot h-2 w-2 rounded-full bg-[#2F7D55]" />
-                        <span className="chat-dot chat-dot-2 h-2 w-2 rounded-full bg-[#2F7D55]" />
-                        <span className="chat-dot chat-dot-3 h-2 w-2 rounded-full bg-[#2F7D55]" />
-                      </div>
-                    ) : (
-                      <>
-                        <p className="text-[16px] leading-[1.52] sm:text-[18px]">
-                          {visibleText}
-                        </p>
-                        {isDone && step.confidence !== undefined && (
-                          <p className="tabular-nums mt-2.5 text-[13px] font-medium text-[#2F7D55]">
-                            {step.confidence}% confident
-                          </p>
-                        )}
-                      </>
-                    )}
-                  </motion.div>
-                </motion.div>
-              );
-            })}
+    <div className="page-edge-left page-edge-right relative flex min-h-[100svh] w-full items-center pt-24 pb-12 lg:h-[100svh] lg:pt-20 lg:pb-10">
+      <div className="grid w-full grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
+        <div className="flex flex-col gap-7 lg:col-span-5">
+          {copyColumn}
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Questions to try">
+            {PROMPTS.map((prompt) => (
+              <button
+                key={prompt}
+                type="button"
+                onClick={() => ask(prompt)}
+                onPointerEnter={() => void loadCampusModel().catch(() => undefined)}
+                className="press-tactile min-h-[44px] cursor-pointer rounded-full border border-[#17171A]/20 px-4 text-[15px] text-[#17171A] hover:border-[#17171A] hover:bg-[#17171A] hover:text-white"
+              >
+                {prompt}
+              </button>
+            ))}
           </div>
+        </div>
 
-          {/* Honest Replay button */}
-          <div className="flex items-center justify-start">
-            <Magnetic strength={0.2}>
+        <div className="lg:col-span-7" style={{ viewTransitionName }}>
+          <div className="overflow-hidden rounded-2xl bg-white shadow-[0_36px_90px_-34px_rgba(23,23,26,0.28)]">
+            <div className="flex min-h-[52px] items-center justify-between gap-4 border-b border-[#17171A]/10 pr-2 pl-5 sm:pl-6">
+              <p className="text-[15px] font-medium text-[#17171A]">
+                My real model, in your browser
+              </p>
               <button
                 type="button"
-                onClick={handleReplay}
-                className="press-tactile inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#17171A]/20 bg-white px-5 py-2.5 text-[15px] font-medium text-[#17171A] transition-colors duration-200 hover:border-[#17171A] hover:bg-[#17171A] hover:text-[#F6F3EE]"
+                onClick={() => {
+                  started.current = true;
+                  setMessages([]);
+                }}
+                aria-label="Clear the chat"
+                className="press-tactile inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#524E48] hover:bg-[#17171A]/6 hover:text-[#17171A]"
               >
                 <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                <span>Replay</span>
               </button>
-            </Magnetic>
+            </div>
+
+            <div
+              ref={boxRef}
+              aria-live="polite"
+              role="log"
+              aria-label="Chat"
+              className="flex h-[340px] flex-col gap-4 overflow-y-auto p-5 sm:p-6 lg:h-[min(440px,50svh)]"
+            >
+              {messages.map((message) => {
+                const mine = message.from === 'visitor';
+                return (
+                  <motion.div
+                    key={message.id}
+                    initial={reducedMotion ? false : { opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={SPRING_TACTILE}
+                    className={`max-w-[88%] sm:max-w-[80%] ${mine ? 'self-end' : 'self-start'}`}
+                  >
+                    <p
+                      className={`rounded-[20px] px-4 py-3 text-[16px] leading-[1.5] break-words sm:px-5 ${
+                        mine
+                          ? 'rounded-br-[6px] bg-[#17171A] text-white'
+                          : 'rounded-bl-[6px] bg-[#ECEAE4] text-[#17171A]'
+                      }`}
+                    >
+                      {message.text}
+                    </p>
+                    {message.note && (
+                      <p className="mt-1.5 px-1 text-[13px] text-[#226241]">{message.note}</p>
+                    )}
+                  </motion.div>
+                );
+              })}
+              {thinking && (
+                <div
+                  className="flex h-11 w-fit items-center gap-1.5 self-start rounded-[20px] rounded-bl-[6px] bg-[#ECEAE4] px-5"
+                  role="status"
+                  aria-label="Typing"
+                >
+                  <span className="chat-dot h-2 w-2 rounded-full bg-[#226241]" />
+                  <span className="chat-dot chat-dot-2 h-2 w-2 rounded-full bg-[#226241]" />
+                  <span className="chat-dot chat-dot-3 h-2 w-2 rounded-full bg-[#226241]" />
+                </div>
+              )}
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void ask(draft);
+              }}
+              className="flex items-center gap-2 border-t border-[#17171A]/10 p-2.5 sm:p-3"
+            >
+              <label htmlFor="campus-question" className="sr-only">
+                Ask about the campus
+              </label>
+              <input
+                id="campus-question"
+                type="text"
+                value={draft}
+                maxLength={160}
+                autoComplete="off"
+                onChange={(e) => setDraft(e.target.value)}
+                onFocus={() => void loadCampusModel().catch(() => undefined)}
+                placeholder="Ask about the campus"
+                className="min-h-[48px] min-w-0 flex-1 rounded-full bg-[#ECEAE4] px-5 text-[16px] text-[#17171A] placeholder:text-[#524E48]"
+              />
+              <button
+                type="submit"
+                aria-label="Send"
+                className="press-tactile inline-flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#17171A] text-white hover:bg-[#226241]"
+              >
+                <ArrowUp className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </form>
           </div>
+          <p className="mt-3 text-[13px] text-[#524E48]">
+            Nothing you type leaves this page. Campus details may be out of date.
+          </p>
         </div>
       </div>
     </div>
