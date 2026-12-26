@@ -7,11 +7,12 @@ import { EASE_OUT, useSettled, useTabVisible } from '../../lib/motion';
 import { Curtain } from '../Curtain';
 import { ProjectVideo } from '../ProjectVideo';
 import { SceneStage } from '../SceneStage';
+import { MarketWorld } from '../worlds/MarketWorld';
 
 /** Three rules the server keeps, acted out step by step on the vendor side */
 const RULES = [
-  { label: 'Refund an order', steps: ['Order is paid', 'Handover pauses', 'Stock goes back'] },
-  { label: 'Scan a pass twice', steps: ['First scan works', 'Same pass again', 'Server blocks it'] },
+  { label: 'Refund', steps: ['Order is paid', 'Handover pauses', 'Stock goes back'] },
+  { label: 'Reuse a pass', steps: ['First scan works', 'Same pass again', 'Server blocks it'] },
   { label: 'Open another outlet', steps: ['Manager signs in', 'Own outlet opens', 'Others stay shut'] },
 ];
 
@@ -45,6 +46,12 @@ export function PostcardsScene({ project, index }: { project: FeaturedProject; i
   );
   const activeSlide = slides[current] ?? slides[0];
 
+  /** Another screen has nothing to do with the rule on show, so its steps make way for the caption */
+  const show = (i: number) => {
+    setCurrent(i);
+    if (i !== vendorIndex) setRule(null);
+  };
+
   const selectRule = (ruleIdx: number) => {
     const next = ruleIdx === rule ? null : ruleIdx;
     setRule(next);
@@ -65,13 +72,15 @@ export function PostcardsScene({ project, index }: { project: FeaturedProject; i
             running={playing && !reducedMotion && !held && isInView && tabVisible}
             onDone={() => setCurrent((i) => (i + 1) % slides.length)}
           />
-          <div className="page-edge-left page-edge-right grid min-h-[100svh] w-full grid-cols-1 content-center items-center gap-8 pt-24 pb-10 lg:h-[100svh] lg:grid-cols-[minmax(0,4.5fr)_minmax(0,7.5fr)] lg:gap-12 lg:pt-22 lg:pb-8">
+          {/* Five stalls for the five screens: the one you are looking at is open */}
+          <MarketWorld active={isInView} still={reducedMotion} step={current} />
+          <div className="page-edge-left page-edge-right grid min-h-[100svh] w-full grid-cols-1 content-center items-center gap-8 pt-24 pb-[62vw] sm:pb-[52vw] lg:h-[100svh] lg:grid-cols-[minmax(0,4.5fr)_minmax(0,7.5fr)] lg:gap-12 lg:pt-22 lg:pb-[18.4vw]">
             {/* Left column on shared baseline grid */}
-            <div className="flex flex-col gap-7 lg:gap-8">
+            <div className="flex flex-col gap-7 lg:gap-8 short:gap-3">
               {copyColumn}
 
               <ul
-                className="-ml-3.5 grid grid-cols-2 justify-items-start gap-x-2 gap-y-1 lg:-ml-4 lg:flex lg:flex-col"
+                className="-ml-3.5 grid grid-cols-2 justify-items-start gap-x-2 gap-y-1 lg:-ml-4 lg:flex lg:flex-col short:gap-y-0"
                 aria-label="MYLawatan screens"
               >
                 {slides.map(({ label }, i) => {
@@ -83,22 +92,22 @@ export function PostcardsScene({ project, index }: { project: FeaturedProject; i
                         aria-pressed={isActive}
                         onClick={() => {
                           setPlaying(false);
-                          setCurrent(i);
+                          show(i);
                         }}
                         onPointerEnter={(e) => {
                           if (e.pointerType !== 'mouse') return;
                           whenSettled(() => {
                             setHeld(true);
-                            setCurrent(i);
+                            show(i);
                           });
                         }}
                         onPointerLeave={() => whenSettled(() => setHeld(false))}
                         onFocus={() => {
                           setHeld(true);
-                          setCurrent(i);
+                          show(i);
                         }}
                         onBlur={() => setHeld(false)}
-                        className={`press-tactile flex min-h-[44px] cursor-pointer items-center gap-3 rounded-full px-3.5 text-left text-[15px] transition-colors duration-200 lg:min-h-[40px] lg:w-fit lg:px-4 lg:text-[17px] ${
+                        className={`press-tactile flex min-h-[44px] cursor-pointer items-center gap-3 rounded-full px-3.5 text-left text-[15px] transition-colors duration-200 lg:min-h-[40px] lg:w-fit lg:px-4 lg:text-[17px] short:min-h-[34px] short:text-[15px] ${
                           isActive
                             ? 'glass-control font-medium text-[#1D1D1F]'
                             : 'text-[#515154] hover:text-[#1D1D1F]'
@@ -107,7 +116,7 @@ export function PostcardsScene({ project, index }: { project: FeaturedProject; i
                         <span
                           aria-hidden="true"
                           className={`h-1.5 w-1.5 rounded-full transition-opacity duration-200 ${
-                            isActive ? 'bg-[#9A4A12] opacity-100' : 'bg-[#1D1D1F]/25'
+                            isActive ? 'bg-[#8F430E] opacity-100' : 'bg-[#1D1D1F]/25'
                           }`}
                         />
                         <span>{label}</span>
@@ -130,7 +139,7 @@ export function PostcardsScene({ project, index }: { project: FeaturedProject; i
                 onPointerEnter={(e) => e.pointerType === 'mouse' && setHeld(true)}
                 onPointerLeave={() => setHeld(false)}
                 style={{ viewTransitionName }}
-                className="relative aspect-[16/10] w-full max-w-[min(100%,calc(55svh*1.6))] overflow-hidden rounded-[20px] bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.07),0_16px_40px_-28px_rgba(0,0,0,0.22)]"
+                className="relative aspect-[16/10] w-full max-w-[min(100%,calc(42svh*1.6))] overflow-hidden rounded-[20px] bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.07),0_16px_40px_-28px_rgba(0,0,0,0.22)]"
               >
                 <Curtain
                   active={current}
@@ -169,8 +178,37 @@ export function PostcardsScene({ project, index }: { project: FeaturedProject; i
               </div>
 
               {/* Caption + glass Play/Pause button flush on the right margin */}
-              <div className="mt-3 flex w-full max-w-[min(100%,calc(55svh*1.6))] items-center justify-between gap-4">
-                <p className="text-[15px] text-[#515154]">{activeSlide.image.caption}</p>
+              <div className="mt-2.5 flex w-full max-w-[min(100%,calc(42svh*1.6))] items-center justify-between gap-4">
+                {/* The caption makes room for the three steps of the rule you try */}
+                <div className="flex min-h-[40px] flex-1 items-center" aria-live="polite">
+                  {rule === null ? (
+                    <p className="text-[15px] text-[#515154]">{activeSlide.image.caption}</p>
+                  ) : (
+                <ol className="grid flex-1 grid-cols-3 gap-3">
+                  {RULES[rule].steps.map((step, i) => (
+                      <li key={`${rule}-${step}`} className="relative pt-3 text-[14px] leading-snug sm:text-[15px]">
+                        <motion.span
+                          aria-hidden="true"
+                          className={`absolute inset-x-0 top-0 h-[2px] origin-left rounded-full ${
+                            i === 2 ? 'bg-[#8F430E]' : 'bg-[#1D1D1F]/14'
+                          }`}
+                          initial={reducedMotion ? false : { scaleX: 0 }}
+                          animate={{ scaleX: 1 }}
+                          transition={{ duration: 0.42, delay: i * 0.42, ease: EASE_OUT }}
+                        />
+                        <motion.span
+                          className={`block ${i === 2 ? 'font-medium text-[#8F430E]' : 'text-[#515154]'}`}
+                          initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: 0.42, delay: i * 0.42 + 0.14, ease: EASE_OUT }}
+                        >
+                          {step}
+                        </motion.span>
+                      </li>
+                    ))}
+                </ol>
+                  )}
+                </div>
                 <button
                   type="button"
                   onClick={() => setPlaying((p) => !p)}
@@ -186,7 +224,7 @@ export function PostcardsScene({ project, index }: { project: FeaturedProject; i
               </div>
 
               {/* Interactive glass rule buttons */}
-              <div className="mt-4 w-full max-w-[min(100%,calc(55svh*1.6))]">
+              <div className="mt-1.5 w-full max-w-[min(100%,calc(42svh*1.6))]">
                 <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Try a server rule">
                   <span className="mr-1 w-full text-[15px] text-[#1D1D1F] sm:w-auto">
                     Try to break it:
@@ -199,7 +237,7 @@ export function PostcardsScene({ project, index }: { project: FeaturedProject; i
                         type="button"
                         aria-pressed={isSelected}
                         onClick={() => selectRule(i)}
-                        className={`press-tactile min-h-[44px] cursor-pointer rounded-full px-4 text-[14px] font-medium transition-colors duration-200 lg:min-h-[40px] ${
+                        className={`press-tactile min-h-[44px] cursor-pointer rounded-full px-4 text-[14px] font-medium transition-colors duration-200 lg:min-h-[40px] lg:px-3 min-[1400px]:px-4 ${
                           isSelected
                             ? 'bg-[#1D1D1F] text-[#F5F5F7]'
                             : 'glass-control text-[#1D1D1F]'
@@ -210,31 +248,6 @@ export function PostcardsScene({ project, index }: { project: FeaturedProject; i
                     );
                   })}
                 </div>
-
-                <ol className="mt-3.5 grid min-h-[76px] grid-cols-3 gap-3 sm:min-h-[58px]" aria-live="polite">
-                  {rule !== null &&
-                    RULES[rule].steps.map((step, i) => (
-                      <li key={`${rule}-${step}`} className="relative pt-3 text-[14px] leading-snug sm:text-[16px]">
-                        <motion.span
-                          aria-hidden="true"
-                          className={`absolute inset-x-0 top-0 h-[2px] origin-left rounded-full ${
-                            i === 2 ? 'bg-[#9A4A12]' : 'bg-[#1D1D1F]/14'
-                          }`}
-                          initial={reducedMotion ? false : { scaleX: 0 }}
-                          animate={{ scaleX: 1 }}
-                          transition={{ duration: 0.42, delay: i * 0.42, ease: EASE_OUT }}
-                        />
-                        <motion.span
-                          className={`block ${i === 2 ? 'font-medium text-[#9A4A12]' : 'text-[#515154]'}`}
-                          initial={reducedMotion ? false : { opacity: 0, y: 8 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ duration: 0.42, delay: i * 0.42 + 0.14, ease: EASE_OUT }}
-                        >
-                          {step}
-                        </motion.span>
-                      </li>
-                    ))}
-                </ol>
               </div>
             </motion.div>
           </div>

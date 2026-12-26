@@ -44,9 +44,9 @@ const VIEWS: Record<string, { color: string; action: string; short: string; firs
     color: '#A8480B',
     action: 'See the vendor side',
     short: 'Vendor side',
-    first: { src: '/projects/mylawatan-home.webp', note: 'What visitors see', bg: '#FFFFFF' },
+    first: { src: '/shots/mylawatan-home.webp', note: 'What visitors see', bg: '#FFFFFF' },
     second: {
-      src: '/projects/mylawatan-vendor-portal.webp',
+      src: '/shots/mylawatan-vendor-portal.webp',
       note: 'The vendor portal I built (mock data)',
       bg: '#FFFFFF',
     },
@@ -55,20 +55,20 @@ const VIEWS: Record<string, { color: string; action: string; short: string; firs
     color: '#0F766E',
     action: 'See the monthly view',
     short: 'Monthly',
-    first: { src: '/projects/mysumber-home.webp', note: 'Customer home (mock data)' },
-    second: { src: '/projects/mysumber-water-usage.webp', note: 'Monthly water use (mock data)' },
+    first: { src: '/shots/mysumber-home.webp', note: 'Customer home (mock data)' },
+    second: { src: '/shots/mysumber-water-usage.webp', note: 'Monthly water use (mock data)' },
   },
   'ecosec-constructguard': {
     color: '#1F4FA3',
     action: 'See the risk page',
     short: 'Risk page',
     first: {
-      src: '/projects/constructguard-energy.webp',
+      src: '/shots/constructguard-energy.webp',
       note: 'Where the energy goes (mock data)',
       bg: '#FFFFFF',
     },
     second: {
-      src: '/projects/constructguard-security.webp',
+      src: '/shots/constructguard-security.webp',
       note: 'What needs fixing first (mock data)',
       bg: '#FFFFFF',
     },
@@ -77,9 +77,9 @@ const VIEWS: Record<string, { color: string; action: string; short: string; firs
     color: '#0B7A41',
     action: 'Scan the board',
     short: 'Scan it',
-    first: { src: '/projects/hripcb-pcb-raw.webp', note: 'Five faults are hiding here', bg: '#FFFFFF' },
+    first: { src: '/shots/hripcb-pcb-raw.webp', note: 'Five faults are hiding here', bg: '#FFFFFF' },
     second: {
-      src: '/projects/hripcb-pcb-yolo-real.webp',
+      src: '/shots/hripcb-pcb-yolo-real.webp',
       note: 'Found by a real YOLOv8 run',
       bg: '#FFFFFF',
     },
@@ -87,10 +87,10 @@ const VIEWS: Record<string, { color: string; action: string; short: string; firs
 };
 
 const CHAT = {
-  color: '#2A7049',
+  color: '#6A4BA3',
   action: 'Talk to it',
   first: {
-    src: '/projects/chatbot-desktop-ui.webp',
+    src: '/shots/chatbot-desktop-ui.webp',
     note: 'The real model runs on this page',
     bg: '#FFFFFF',
   },
@@ -136,7 +136,7 @@ function Panel({ project, swapped }: { project: FeaturedProject; swapped: boolea
               return (
                 <div
                   className="flex h-full w-full items-center justify-center"
-                  style={{ backgroundColor: v.bg ?? project.color.field }}
+                  style={{ backgroundColor: v.bg ?? '#FFFFFF' }}
                 >
                   <img
                     src={v.src}
@@ -266,7 +266,7 @@ export function OpeningHero() {
 
         <div className="flex flex-col gap-4">
           <p className="text-[15px] leading-snug text-balance text-[#515154] sm:text-[16px]">
-            {PROFILE_CONFIG.internshipLine.replace('Jun to Nov 2027.', 'Jun\u00A0to\u00A0Nov\u00A02027.')}
+            {PROFILE_CONFIG.internshipLine.replace('Jun to Oct 2027.', 'Jun\u00A0to\u00A0Oct\u00A02027.')}
           </p>
           <div className="flex flex-wrap items-center gap-3">
             <button

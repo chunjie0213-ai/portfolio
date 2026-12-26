@@ -25,6 +25,8 @@ export interface ModelText {
 export interface CampusReply {
   text: string;
   topic: string;
+  /** Place of the topic among the 50 outputs, from 0 */
+  topicId: number;
   /** 0 to 1 */
   confidence: number;
   sure: boolean;
@@ -174,6 +176,7 @@ export function createCampusModel(buffer: ArrayBuffer, text: ModelText): CampusM
     return {
       text: sure ? answers[pickAnswer(answers.length)] : UNSURE,
       topic: text.topics[top],
+      topicId: top,
       confidence,
       sure,
       read,

@@ -112,7 +112,7 @@ export function RouterProvider({ children }: { children: ReactNode }) {
   // Warm image cache gently after initial paint
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      const urls = new Set<string>(['/projects/hripcb-pcb-raw.webp']);
+      const urls = new Set<string>(['/shots/hripcb-pcb-raw.webp']);
       FEATURED_PROJECTS.forEach((p) => {
         urls.add(p.cover);
         p.images.forEach((img) => urls.add(img.src));

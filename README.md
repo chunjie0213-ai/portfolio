@@ -36,7 +36,7 @@ No environment variables are needed.
 |---|---|
 | `src/data/portfolio.config.ts` | Profile text and all project content |
 | `src/components/` | Pages and interface components |
-| `public/projects/`, `public/demos/` | Screenshots of the real apps and short silent recordings |
+| `public/shots/`, `public/demos/` | Screenshots of the real apps and short silent recordings |
 | `scripts/portfolio-config.test.mjs` | The checks run by `npm test` |
 | `vercel.json`, `public/_redirects` | Routing and cache settings for Vercel, Netlify or Cloudflare Pages |
 

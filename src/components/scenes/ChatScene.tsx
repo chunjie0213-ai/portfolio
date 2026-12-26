@@ -6,6 +6,7 @@ import { useMotionPreference } from '../../hooks/useReducedMotionPreference';
 import { loadCampusModel } from '../../lib/campusModel';
 import { SPRING_TACTILE } from '../../lib/motion';
 import { SceneStage } from '../SceneStage';
+import { TopicWorld } from '../worlds/TopicWorld';
 
 interface Message {
   id: number;
@@ -21,6 +22,19 @@ const OPENING: Message[] = [
   { id: -2, from: 'visitor', text: CHAT_OPENING.question },
   { id: -1, from: 'bot', text: CHAT_OPENING.answer, note: CHAT_OPENING.note },
 ];
+
+interface Topic {
+  id: number;
+  name: string;
+}
+
+/** "facility_citc_discussion_room" reads as "CITC discussion room" */
+const topicName = (raw: string) =>
+  raw
+    .replace(/^facility_/, '')
+    .replace(/_/g, ' ')
+    .replace(/citc/, 'CITC')
+    .replace(/gym(\d)/, 'gym $1');
 
 const pause = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
 
@@ -47,6 +61,7 @@ function Chat({ isInView, viewTransitionName, copyColumn }: ChatProps) {
   const [messages, setMessages] = useState<Message[]>(reducedMotion ? OPENING : []);
   const [thinking, setThinking] = useState(false);
   const [draft, setDraft] = useState('');
+  const [topic, setTopic] = useState<Topic | null>(reducedMotion ? CHAT_OPENING.topic : null);
   const started = useRef(reducedMotion);
 
   useEffect(() => {
@@ -60,6 +75,7 @@ function Chat({ isInView, viewTransitionName, copyColumn }: ChatProps) {
       window.setTimeout(() => {
         setThinking(false);
         setMessages((all) => (all.length === 1 ? OPENING : all));
+        setTopic(CHAT_OPENING.topic);
       }, 1500),
     ];
     return () => {
@@ -67,6 +83,7 @@ function Chat({ isInView, viewTransitionName, copyColumn }: ChatProps) {
       if (started.current) {
         setThinking(false);
         setMessages((all) => (all.length === 1 ? OPENING : all));
+        setTopic((now) => now ?? CHAT_OPENING.topic);
       }
     };
   }, [isInView]);
@@ -78,7 +95,7 @@ function Chat({ isInView, viewTransitionName, copyColumn }: ChatProps) {
     const latest = asked?.[asked.length - 1];
     if (!box) return;
     const top = latest
-      ? latest.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - 20
+      ? latest.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - 14
       : 0;
     box.scrollTo({ top, behavior: reducedMotion ? 'auto' : 'smooth' });
   }, [messages, thinking, reducedMotion]);
@@ -94,6 +111,7 @@ function Chat({ isInView, viewTransitionName, copyColumn }: ChatProps) {
     started.current = true;
     setDraft('');
     add({ from: 'visitor', text });
+    setTopic(null);
     setThinking(true);
     try {
       const [answer] = await Promise.all([loadCampusModel(), pause(reducedMotion ? 0 : 420)]);
@@ -102,6 +120,7 @@ function Chat({ isInView, viewTransitionName, copyColumn }: ChatProps) {
         .filter(({ from }) => from.length > 2)
         .map(({ from, to }) => `Fixed "${from}" to "${to}". `)
         .join('');
+      setTopic(reply.sure ? { id: reply.topicId, name: topicName(reply.topic) } : null);
       const sure = `${Math.round(reply.confidence * 100)}% sure`;
       add({
         from: 'bot',
@@ -116,25 +135,46 @@ function Chat({ isInView, viewTransitionName, copyColumn }: ChatProps) {
   };
 
   return (
-    <div className="page-edge-left page-edge-right relative flex min-h-[100svh] w-full items-center pt-24 pb-12 lg:h-[100svh] lg:pt-22 lg:pb-8">
+    <div className="page-edge-left page-edge-right relative flex min-h-[100svh] w-full items-center pt-24 pb-[62vw] sm:pb-[52vw] lg:h-[100svh] lg:pt-22 lg:pb-[14vw]">
+      <TopicWorld active={isInView} still={reducedMotion} picked={topic?.id ?? null} />
       <div className="grid w-full grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
         {/* Left column: shared baseline grid, single-line title from 1280 up */}
         <div className="flex flex-col gap-7 lg:col-span-5 lg:gap-8">
           {copyColumn}
+          {/* The 50 balls on this page are the 50 topics the model chooses from */}
+          <p className="flex min-h-[3em] max-w-[34ch] items-start gap-2.5 text-[15px] leading-[1.5] text-[#515154]">
+            <span
+              aria-hidden="true"
+              className={`mt-[0.45em] h-2.5 w-2.5 shrink-0 rounded-full transition-colors duration-500 ${
+                topic ? 'bg-[#6A4BA3]' : 'bg-[#6A4BA3]/25'
+              }`}
+            />
+            <span>
+              {topic
+                ? `The model picked topic ${topic.id + 1} of 50: ${topic.name}.`
+                : '50 balls, 50 topics. Ask, and one lights up.'}
+            </span>
+          </p>
         </div>
 
         {/* Right column: conversation, then suggestions, then the box to type in */}
         <div className="flex flex-col gap-3.5 lg:col-span-7" style={{ viewTransitionName }}>
           <div className="glass-panel overflow-hidden rounded-[24px]">
             <div className="flex min-h-[52px] items-center justify-between gap-4 border-b border-[#1D1D1F]/10 pr-2.5 pl-5 sm:pl-6">
-              <p className="text-[15px] font-medium text-[#1D1D1F]">
-                My real model, in your browser
-              </p>
+              <div className="py-2.5">
+                <p className="text-[15px] font-medium text-[#1D1D1F]">
+                  My real model, in your browser
+                </p>
+                <p className="text-[13px] leading-snug text-[#515154]">
+                  Nothing you type leaves this page. Campus details may be out of date.
+                </p>
+              </div>
               <button
                 type="button"
                 onClick={() => {
                   started.current = true;
                   setMessages([]);
+                  setTopic(null);
                 }}
                 aria-label="Clear the chat"
                 className="glass-inset press-tactile inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#515154] hover:text-[#1D1D1F] lg:h-9 lg:w-9"
@@ -149,7 +189,7 @@ function Chat({ isInView, viewTransitionName, copyColumn }: ChatProps) {
               aria-live="polite"
               role="log"
               aria-label="Chat"
-              className="flex h-[300px] flex-col gap-4 overflow-y-auto bg-white p-5 sm:p-6 lg:h-[min(390px,45svh)]"
+              className="flex h-[300px] flex-col gap-4 overflow-y-auto bg-white p-5 sm:p-6 lg:h-[min(330px,34svh)] short:gap-2.5 short:px-5 short:py-3.5"
             >
               {messages.map((message) => {
                 const mine = message.from === 'visitor';
@@ -160,19 +200,19 @@ function Chat({ isInView, viewTransitionName, copyColumn }: ChatProps) {
                     initial={reducedMotion ? false : { opacity: 0, y: 14 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={SPRING_TACTILE}
-                    className={`max-w-[88%] sm:max-w-[80%] ${mine ? 'self-end' : 'self-start'}`}
+                    className={`max-w-[88%] sm:max-w-[80%] short:max-w-[90%] ${mine ? 'self-end' : 'self-start'}`}
                   >
                     <p
-                      className={`rounded-[20px] px-4 py-3 text-[15px] leading-[1.5] break-words sm:px-5 sm:text-[16px] ${
+                      className={`rounded-[20px] px-4 py-3 text-[15px] leading-[1.5] break-words sm:px-5 sm:text-[16px] short:py-2.5 short:text-[15px] ${
                         mine
-                          ? 'rounded-br-[6px] bg-[#2F7D55] text-white'
+                          ? 'rounded-br-[6px] bg-[#6A4BA3] text-white'
                           : 'rounded-bl-[6px] bg-[#E9E9EB] text-[#1D1D1F]'
                       }`}
                     >
                       {message.text}
                     </p>
                     {message.note && (
-                      <p className="mt-1.5 px-1 text-[13px] text-[#226241]">{message.note}</p>
+                      <p className="mt-1.5 px-1 text-[13px] text-[#553A88]">{message.note}</p>
                     )}
                   </motion.div>
                 );
@@ -183,9 +223,9 @@ function Chat({ isInView, viewTransitionName, copyColumn }: ChatProps) {
                   role="status"
                   aria-label="Typing"
                 >
-                  <span className="chat-dot h-2 w-2 rounded-full bg-[#226241]" />
-                  <span className="chat-dot chat-dot-2 h-2 w-2 rounded-full bg-[#226241]" />
-                  <span className="chat-dot chat-dot-3 h-2 w-2 rounded-full bg-[#226241]" />
+                  <span className="chat-dot h-2 w-2 rounded-full bg-[#553A88]" />
+                  <span className="chat-dot chat-dot-2 h-2 w-2 rounded-full bg-[#553A88]" />
+                  <span className="chat-dot chat-dot-3 h-2 w-2 rounded-full bg-[#553A88]" />
                 </div>
               )}
             </div>
@@ -229,16 +269,12 @@ function Chat({ isInView, viewTransitionName, copyColumn }: ChatProps) {
               <button
                 type="submit"
                 aria-label="Send"
-                className="press-tactile inline-flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#2F7D55] text-white hover:bg-[#226241]"
+                className="press-tactile inline-flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#6A4BA3] text-white hover:bg-[#553A88]"
               >
                 <ArrowUp className="h-5 w-5" aria-hidden="true" />
               </button>
             </form>
           </div>
-
-          <p className="text-[13px] text-[#515154]">
-            Nothing you type leaves this page. Campus details may be out of date.
-          </p>
         </div>
       </div>
     </div>

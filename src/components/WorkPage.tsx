@@ -8,6 +8,7 @@ import { EASE_OUT } from '../lib/motion';
 import { MaskReveal } from './MotionPrimitives';
 import { ProjectVideo } from './ProjectVideo';
 import { BoardInspector } from './scenes/BoardScene';
+import { WorkWorld } from './WorkWorld';
 
 interface WorkPageProps {
   project: FeaturedProject;
@@ -43,15 +44,18 @@ export function WorkPage({ project }: WorkPageProps) {
 
   return (
     <main
-      data-field={project.color.field}
+      data-world={project.slug}
       className="relative min-h-[100svh] w-full overflow-x-clip"
       style={{
         backgroundColor: project.color.field,
         color: '#1D1D1F',
       }}
     >
-
-      <article className="page-edge-left page-edge-right relative z-10 pt-24 pb-20 lg:pt-28 lg:pb-24">
+      {/* Opening: the project's own set fills the window, with the title on its wall */}
+      <div data-wall="" className="page-edge-left page-edge-right relative z-0 min-h-[92svh] pt-24 pb-[46vw] lg:pt-28 lg:pb-[20vw]">
+        <div className="absolute inset-0 -z-10">
+          <WorkWorld key={project.slug} project={project} />
+        </div>
         {/* Glass Back button */}
         <div className="mb-8">
           <a
@@ -93,16 +97,20 @@ export function WorkPage({ project }: WorkPageProps) {
           </MaskReveal>
           <MaskReveal delay={0.14}>
             <p
-              className="mt-5 max-w-[44ch] text-[20px] leading-[1.42] sm:text-[24px]"
+              className="mt-5 max-w-[44ch] text-[20px] lg:max-w-[27ch] leading-[1.42] sm:text-[24px]"
               style={{ color: '#1D1D1F' }}
             >
               {project.line}
             </p>
           </MaskReveal>
         </header>
+      </div>
+
+      {/* The work itself lies on a white sheet over the foot of the set */}
+      <article className="page-edge-left page-edge-right relative z-10 -mt-6 rounded-t-[24px] bg-[#FCFCFD] pt-8 pb-20 lg:pt-12 lg:pb-24">
 
         {/* Top visual (sharp, opaque, whole) */}
-        <div className="mt-10 lg:mt-14" style={{ viewTransitionName: visualTransitionName }}>
+        <div style={{ viewTransitionName: visualTransitionName }}>
           {project.scene === 'board' ? (
             <div
               className="overflow-hidden rounded-[22px] border"
@@ -160,7 +168,8 @@ export function WorkPage({ project }: WorkPageProps) {
         {/* 2. What I did + 3. Proof */}
         <section
           aria-label="Project details"
-          className="glass-panel mt-12 grid grid-cols-1 gap-10 rounded-[26px] p-6 sm:p-8 lg:mt-16 lg:grid-cols-12 lg:gap-12 lg:p-10"
+          className="mt-12 grid grid-cols-1 gap-10 rounded-[26px] p-6 sm:p-8 lg:mt-16 lg:grid-cols-12 lg:gap-12 lg:p-10"
+          style={{ backgroundColor: project.color.field }}
         >
           <div className="flex flex-col gap-5 lg:col-span-5">
             <span className="text-[16px]">My contribution</span>

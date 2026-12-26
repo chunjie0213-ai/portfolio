@@ -12,6 +12,7 @@ import { SPRING_HEAVY, useTabVisible } from '../../lib/motion';
 import { Curtain } from '../Curtain';
 import { GlassSegmented } from '../GlassSegmented';
 import { SceneStage } from '../SceneStage';
+import { WaterWorld } from '../worlds/WaterWorld';
 
 const SCREEN_SPEC = [
   { file: 'mysumber-home.webp', label: 'Home' },
@@ -76,6 +77,7 @@ function PhoneInner({
   const [isFocused, setIsFocused] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [paused, setPaused] = useState(false);
+  const [use, setUse] = useState(46);
 
   const turnYaw = useMotionValue<number>(reducedMotion ? 0 : -36);
   const dragYawRaw = useMotionValue<number>(0);
@@ -206,7 +208,9 @@ function PhoneInner({
   const currentScreen = screens[activeIndex] ?? screens[0];
 
   return (
-    <div className="page-edge-left page-edge-right relative flex min-h-[100svh] w-full items-center pt-24 pb-10 lg:h-[100svh] lg:pt-22 lg:pb-8">
+    <div className="page-edge-left page-edge-right relative flex min-h-[100svh] w-full items-center pt-24 pb-24 lg:h-[100svh] lg:pt-22 lg:pb-8">
+      {/* The page holds the water: the slider moves the surface */}
+      <WaterWorld active={isInView} still={reducedMotion} level={use} odd={use > ODD_THRESHOLD} />
       <div className="grid w-full grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
         {/* Left column on shared baseline grid */}
         <div className="flex flex-col gap-7 lg:col-span-6 lg:gap-8">
@@ -237,7 +241,7 @@ function PhoneInner({
             </button>
           </div>
 
-          <UsageCheck onStateChange={handleUsageStateChange} />
+          <UsageCheck use={use} setUse={setUse} onStateChange={handleUsageStateChange} />
         </div>
 
         {/* Right 3D Sculpted Phone Stage */}
@@ -356,8 +360,15 @@ const STATE_LEVEL = 58;
 const ODD_THRESHOLD = 80;
 
 /** Drag water use past the state line -> Home chart; past odd threshold -> Admin anomaly queue. */
-function UsageCheck({ onStateChange }: { onStateChange: (isOdd: boolean) => void }) {
-  const [use, setUse] = useState(46);
+function UsageCheck({
+  use,
+  setUse,
+  onStateChange,
+}: {
+  use: number;
+  setUse: (value: number) => void;
+  onStateChange: (isOdd: boolean) => void;
+}) {
   const lastOddRef = useRef<boolean | null>(null);
   const odd = use > ODD_THRESHOLD;
   const above = use > STATE_LEVEL;

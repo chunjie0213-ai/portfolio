@@ -8,7 +8,7 @@ import { Curtain } from './Curtain';
 import { MaskReveal } from './MotionPrimitives';
 
 const MONTHS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
-const isFree = (month: number) => month >= 5 && month <= 10; // Jun to Nov
+const isFree = (month: number) => month >= 5 && month <= 9; // Jun to Oct
 
 /** Past to future: two results, then the free months */
 const ROWS = [
