@@ -63,7 +63,7 @@ export function ContactSection() {
           <div className="flex items-start gap-2.5">
             <span aria-hidden="true" className="mt-[0.5em] h-2 w-2 shrink-0 rounded-full bg-[#34B65A]" />
             <span className="text-[16px]">
-              {PROFILE_CONFIG.internshipLine.replace('Jun to Nov 2027.', 'Jun\u00A0to\u00A0Nov\u00A02027.')}
+              {PROFILE_CONFIG.internshipLine.replace('Jun to Oct 2027.', 'Jun\u00A0to\u00A0Oct\u00A02027.')}
             </span>
           </div>
           <span className="text-[16px] text-[#515154] tabular-nums">

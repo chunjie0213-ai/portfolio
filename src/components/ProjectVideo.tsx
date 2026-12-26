@@ -42,7 +42,7 @@ export function ProjectVideo({
 
     const observer = new IntersectionObserver(
       (entries) => {
-        const entry = entries[0];
+        const entry = entries[entries.length - 1];
         setInView(Boolean(entry?.isIntersecting && entry.intersectionRatio >= 0.3));
       },
       { threshold: [0, 0.3, 0.6] }

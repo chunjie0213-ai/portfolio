@@ -12,7 +12,7 @@ import path from 'node:path';
 
 const ROOT_DIR = path.resolve(import.meta.dirname, '..');
 const DEMOS_DIR = path.join(ROOT_DIR, 'public', 'demos');
-const PROJECTS_DIR = path.join(ROOT_DIR, 'public', 'projects');
+const PROJECTS_DIR = path.join(ROOT_DIR, 'public', 'shots');
 
 async function captureOgCover(browser, ogUrl) {
   const outPath = path.join(ROOT_DIR, 'public', 'og-cover.png');
@@ -46,7 +46,7 @@ async function main() {
     if (ogUrl) {
       await captureOgCover(browser, ogUrl);
     } else {
-      console.log('[record-demos] Verified local screenshots in public/projects/ and demos in public/demos/.');
+      console.log('[record-demos] Verified local screenshots in public/shots/ and demos in public/demos/.');
       console.log('[record-demos] Pass --og-url http://127.0.0.1:4173 to capture public/og-cover.png.');
     }
   } finally {

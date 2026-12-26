@@ -6,6 +6,7 @@ import { EASE_OUT, SPRING_HEAVY } from '../../lib/motion';
 import { Curtain } from '../Curtain';
 import { GlassSegmented } from '../GlassSegmented';
 import { SceneStage } from '../SceneStage';
+import { SiteWorld } from '../worlds/SiteWorld';
 
 /** Energy (where duty multipliers live), then Security (where pending approvals live). */
 const VIEWS = [
@@ -40,13 +41,15 @@ export function MonitorScene({ project, index }: { project: FeaturedProject; ind
 
   return (
     <SceneStage project={project} index={index}>
-      {({ hasArrived, viewTransitionName, copyColumn }) => (
-        <div className="page-edge-left page-edge-right grid min-h-[100svh] w-full grid-cols-1 content-center items-center gap-8 pt-24 pb-10 lg:h-[100svh] lg:grid-cols-[minmax(0,4.5fr)_minmax(0,7.5fr)] lg:gap-12 lg:pt-22 lg:pb-8">
+      {({ isInView, hasArrived, viewTransitionName, copyColumn }) => (
+        <div className="relative [--clear:100%] [--shot:50svh] lg:[--clear:calc(48.5vw-max(3rem,(100vw-1560px)/2))] short:[--shot:46svh] page-edge-left page-edge-right grid min-h-[100svh] w-full grid-cols-1 content-center items-center gap-8 pt-24 pb-[62vw] sm:pb-[52vw] lg:h-[100svh] lg:grid-cols-[minmax(0,4.5fr)_minmax(0,7.5fr)] lg:gap-12 lg:pt-22 lg:pb-[13vw]">
+          {/* Nobody on duty: dusk falls and the lights stay on, which is the wasted energy */}
+          <SiteWorld active={isInView} still={reducedMotion} offDuty={offDuty} />
           {/* Left column on shared baseline grid: situation (duty) -> result (risk) -> action (fix) -> decision (approve) */}
-          <div className="flex flex-col gap-7 lg:gap-8">
+          <div className="flex flex-col gap-6 short:gap-3">
             {copyColumn}
 
-            <div className="glass-panel max-w-[440px] rounded-[22px] p-5">
+            <div className="glass-panel max-w-[440px] rounded-[22px] p-5 short:px-5 short:py-3">
               {/* 1. Situation: duty switch */}
               <div className="flex items-center justify-between gap-4">
                 <p id="duty-label" className="text-[16px] font-medium">
@@ -78,7 +81,7 @@ export function MonitorScene({ project, index }: { project: FeaturedProject; ind
               </div>
 
               {/* 2. Result: risk bar & plain explanation */}
-              <div className="mt-4 h-2 overflow-hidden rounded-full bg-[#1D1D1F]/8" aria-hidden="true">
+              <div className="mt-4 h-2 short:mt-2 overflow-hidden rounded-full bg-[#1D1D1F]/8" aria-hidden="true">
                 <motion.div
                   className="h-full w-full origin-left rounded-full"
                   initial={false}
@@ -89,14 +92,14 @@ export function MonitorScene({ project, index }: { project: FeaturedProject; ind
                   transition={reducedMotion ? { duration: 0 } : SPRING_HEAVY}
                 />
               </div>
-              <p className="mt-3 min-h-[3em] text-[15px] leading-[1.48] text-[#515154]" aria-live="polite">
+              <p className="mt-2.5 min-h-[3em] short:mt-2 short:min-h-0 text-[15px] leading-[1.48] text-[#515154]" aria-live="polite">
                 {offDuty
                   ? 'Same problem, higher risk. Nobody is there to stop it.'
                   : 'A problem now gets its normal score.'}
               </p>
 
               {/* 3 & 4. Action (fix) -> Decision (approve / stop) */}
-              <div className="mt-3 flex min-h-[44px] flex-wrap items-center gap-2" aria-live="polite">
+              <div className="mt-3 short:mt-2 flex min-h-[44px] flex-wrap items-center gap-2" aria-live="polite">
                 {fix === 'idle' && (
                   <button
                     type="button"
@@ -139,12 +142,13 @@ export function MonitorScene({ project, index }: { project: FeaturedProject; ind
                 )}
               </div>
 
-              <p className="mt-3 text-[13px] text-[#515154]">
+              <p className="mt-3 text-[13px] short:mt-2 text-[#515154]">
                 A small demo of the rules, not live data.
               </p>
             </div>
           </div>
 
+          {/* The picture stops short of the crane (--clear), so the crane is always seen whole */}
           {/* Right column: whole 16:10 screenshot + glass Energy/Security segmented control flush to right margin */}
           <motion.div
             initial={reducedMotion ? false : { y: 20 }}
@@ -154,7 +158,7 @@ export function MonitorScene({ project, index }: { project: FeaturedProject; ind
           >
             <div
               style={{ viewTransitionName }}
-              className="relative aspect-[16/10] w-full max-w-[min(100%,calc(62svh*1.6))] overflow-hidden rounded-[20px] bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.07),0_16px_40px_-28px_rgba(0,0,0,0.22)]"
+              className="relative aspect-[16/10] w-full max-w-[min(100%,calc(var(--shot)*1.6),var(--clear))] overflow-hidden rounded-[20px] bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.07),0_16px_40px_-28px_rgba(0,0,0,0.22)]"
             >
               <Curtain
                 active={view}
@@ -177,7 +181,7 @@ export function MonitorScene({ project, index }: { project: FeaturedProject; ind
               />
             </div>
 
-            <div className="mt-4 flex w-full max-w-[min(100%,calc(62svh*1.6))] flex-wrap items-center justify-between gap-x-6 gap-y-3">
+            <div className="mt-4 flex w-full max-w-[min(100%,calc(var(--shot)*1.6),var(--clear))] flex-wrap items-center justify-between gap-x-6 gap-y-3">
               <p className="text-[15px] text-[#515154]">{activeScreen.image.caption}</p>
               <GlassSegmented
                 id="constructguard-screens"

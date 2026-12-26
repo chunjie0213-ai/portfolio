@@ -5,7 +5,7 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/((?!assets/|demos/|projects/|model/|_vercel/|og-cover\\.png|favicon\\.svg|_redirects).*)",
+      "source": "/((?!assets/|demos/|shots/|model/|_vercel/|og-cover\\.png|favicon\\.svg|_redirects).*)",
       "destination": "/index.html"
     }
   ],
@@ -13,13 +13,13 @@
     {
       "source": "/demos/(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
       ]
     },
     {
-      "source": "/projects/(.*)",
+      "source": "/shots/(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
       ]
     },
     {

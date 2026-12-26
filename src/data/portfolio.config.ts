@@ -25,10 +25,10 @@ export interface FeaturedProject {
   facts: [string, string, string];
   stack: string[];
   /**
-   * Page colours stay near white on purpose, as on apple.com: going from black to white between
-   * screens hurts the eyes. Colour comes from the product picture; `tile` is a pale tint behind it.
+   * Each project has its own pale page colour, taken from its subject, and a drawing in components/worlds.
+   * All five are equally light, so moving between them never hurts the eyes.
    */
-  color: { field: '#FBFBFD' | '#F5F5F7'; accent: string; tile: string };
+  color: { field: string; accent: string; tile: string };
   cover: string;
   video?: { src: string; poster: string; alt: string };
   images: ProjectImage[];
@@ -46,8 +46,8 @@ export interface OtherProject {
 
 export const PROFILE_CONFIG = {
   name: 'Tan Chun Jie',
-  internshipWindow: 'Jun to Nov 2027',
-  internshipLine: 'Looking for a 5-month software internship, Jun to Nov 2027.',
+  internshipWindow: 'Jun to Oct 2027',
+  internshipLine: 'Looking for a 5-month software internship, Jun to Oct 2027.',
   bio: 'I like turning ideas into something people can click.',
   studyLine: 'Software Engineering at TAR UMT, Kuala Lumpur. Graduating November 2027.',
   locationLabel: 'Kuala Lumpur, Malaysia',
@@ -66,7 +66,7 @@ const shot = (
   caption: string,
   width = 2000,
   height = 1250
-): ProjectImage => ({ src: `/projects/${file}.webp`, alt, caption, width, height });
+): ProjectImage => ({ src: `/shots/${file}.webp`, alt, caption, width, height });
 
 /** Things people use first (a site, a phone app, a dashboard), then the AI work */
 export const FEATURED_PROJECTS: FeaturedProject[] = [
@@ -85,11 +85,11 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
       'The server blocks a pass from being used twice.',
     ],
     stack: ['Next.js', 'Supabase', 'Stripe'],
-    color: { field: '#FBFBFD', accent: '#9A4A12', tile: '#F2EAE1' },
-    cover: '/projects/mylawatan-home.webp',
+    color: { field: '#EDD3BA', accent: '#843C0A', tile: '#EDD3BA' },
+    cover: '/shots/mylawatan-home.webp',
     video: {
       src: '/demos/mylawatan.mp4',
-      poster: '/projects/mylawatan-map.webp',
+      poster: '/shots/mylawatan-map.webp',
       alt: 'The Explore page: the Penang postcard opens from the map and flips over',
     },
     images: [
@@ -117,8 +117,8 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
       'The AI key stays on the server, never in the app.',
     ],
     stack: ['Flutter', 'Supabase', 'Groq'],
-    color: { field: '#F5F5F7', accent: '#0F766E', tile: '#DFEEEB' },
-    cover: '/projects/mysumber-home.webp',
+    color: { field: '#D4E1DE', accent: '#0B665F', tile: '#D4E1DE' },
+    cover: '/shots/mysumber-home.webp',
     images: [
       shot('mysumber-home', 'mySumber customer home with a water trend chart', 'Customer home (mock data)', 900, 1948),
       shot('mysumber-water-usage', 'mySumber monthly water usage', 'Monthly water use (mock data)', 900, 1948),
@@ -141,11 +141,11 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
       'A hackathon prototype. All the data is simulated.',
     ],
     stack: ['React', 'FastAPI', 'Python'],
-    color: { field: '#FBFBFD', accent: '#2A5BA8', tile: '#E3E9F3' },
-    cover: '/projects/constructguard-energy.webp',
+    color: { field: '#CFD8E5', accent: '#1B3F7A', tile: '#CFD8E5' },
+    cover: '/shots/constructguard-energy.webp',
     video: {
       src: '/demos/ecosec-constructguard.mp4',
-      poster: '/projects/constructguard-energy.webp',
+      poster: '/shots/constructguard-energy.webp',
       alt: 'Moving from the energy page to the security page in ConstructGuard',
     },
     images: [
@@ -169,8 +169,8 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
       'Extra contrast made my results worse, so I reported that too.',
     ],
     stack: ['Python', 'YOLOv8', 'OpenCV'],
-    color: { field: '#F5F5F7', accent: '#1E7A48', tile: '#E0ECE4' },
-    cover: '/projects/hripcb-pcb-yolo-real.webp',
+    color: { field: '#CFDBCE', accent: '#1A6B3F', tile: '#CFDBCE' },
+    cover: '/shots/hripcb-pcb-yolo-real.webp',
     images: [
       shot('hripcb-detection', 'Detection results in the HRIPCB Lab app', 'A real run: five faults in four seconds'),
       shot('hripcb-dashboard', 'HRIPCB Lab dashboard', 'All 179 team results in one place'),
@@ -192,8 +192,8 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
       'When it is unsure, it asks you to rephrase.',
     ],
     stack: ['Python', 'TensorFlow', 'Tkinter'],
-    color: { field: '#FBFBFD', accent: '#2F7D55', tile: '#E8E8ED' },
-    cover: '/projects/chatbot-desktop-ui.webp',
+    color: { field: '#D8D4E8', accent: '#553A88', tile: '#D8D4E8' },
+    cover: '/shots/chatbot-desktop-ui.webp',
     images: [
       shot('chatbot-desktop-ui', 'The chatbot window answering two campus questions', 'The desktop app', 1324, 900),
     ],
@@ -201,7 +201,7 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
   },
 ];
 
-/** Real answers from the app, copied from the screenshot in public/projects/chatbot-desktop-ui.webp */
+/** Real answers from the app, copied from the screenshot in public/shots/chatbot-desktop-ui.webp */
 export const CHAT_REPLAY = [
   {
     question: 'where is the swiming pool',
@@ -223,11 +223,13 @@ export const CHAT_OPENING = {
   answer:
     'The following rooms MUST be booked in advance: Discussion Room, Discussion Room with PC, Individual Study Room, and Presentation Room. Please note: most discussion rooms have a strictly enforced MINIMUM head count (usually 3 or 4 people) to prevent single-person hogging!',
   note: 'Fixed "discusion" to "discussion". 96% sure.',
+  /** Place among the 50 topics, from 0 */
+  topic: { id: 26, name: 'library booking' },
 } as const;
 
 /**
  * Real YOLOv8s detections on one HRIPCB test image. Centre and size are percentages
- * of public/projects/hripcb-pcb-raw.webp (1440 x 900).
+ * of public/shots/hripcb-pcb-raw.webp (1440 x 900).
  */
 export const BOARD_FAULTS = [
   { cx: 31.81, cy: 60.28, w: 3.82, h: 3.71, score: 0.73 },
@@ -244,7 +246,7 @@ export const OTHER_PROJECTS: OtherProject[] = [
     title: 'TrueBites',
     line: 'Melaka food map fed by food videos. No longer maintained.',
     stack: 'React, Whisper',
-    image: '/projects/truebites-discovery.webp',
+    image: '/shots/truebites-discovery.webp',
     url: 'https://github.com/chunjie0213-ai/TrueBites',
   },
   {
@@ -252,7 +254,7 @@ export const OTHER_PROJECTS: OtherProject[] = [
     title: 'HomeZ',
     line: 'An appliance shop. I built accounts and login.',
     stack: 'PHP, MySQL',
-    image: '/projects/homez-storefront.webp',
+    image: '/shots/homez-storefront.webp',
     url: 'https://github.com/chunjie0213-ai/homez-ecommerce',
   },
   {
@@ -260,7 +262,7 @@ export const OTHER_PROJECTS: OtherProject[] = [
     title: 'Obesity Level Prediction',
     line: 'Four models, one dataset. I built the decision tree.',
     stack: 'scikit-learn',
-    image: '/projects/obesity-lumina-ui.webp',
+    image: '/shots/obesity-lumina-ui.webp',
     url: 'https://github.com/chunjie0213-ai/obesity-level-prediction',
   },
   {
@@ -268,7 +270,7 @@ export const OTHER_PROJECTS: OtherProject[] = [
     title: 'TAR UMT Library',
     line: 'A console library system on hand-written data structures.',
     stack: 'Java',
-    image: '/projects/library-cli-real.webp',
+    image: '/shots/library-cli-real.webp',
     url: 'https://github.com/chunjie0213-ai/TARUMT-Library-System',
   },
 ];

@@ -11,8 +11,9 @@ import { BOARD_FAULTS, type FeaturedProject } from '../../data/portfolio.config'
 import { useMotionPreference } from '../../hooks/useReducedMotionPreference';
 import { EASE_OUT, SPRING_FOLLOW, SPRING_TACTILE } from '../../lib/motion';
 import { SceneStage } from '../SceneStage';
+import { BoardWorld } from '../worlds/BoardWorld';
 
-const BOARD_IMAGE_SRC = '/projects/hripcb-pcb-raw.webp';
+const BOARD_IMAGE_SRC = '/shots/hripcb-pcb-raw.webp';
 const BOARD_W = 1440;
 const BOARD_H = 900;
 const BOARD_ASPECT = BOARD_W / BOARD_H; // 1.6
@@ -44,6 +45,8 @@ interface BoardInspectorProps {
   onSpotFault?: (faultIndex: number) => void;
   onMissSpot?: () => void;
   revealSignal?: number;
+  /** How many faults show right now, found by hand or by the scan */
+  onCount?: (count: number) => void;
 }
 
 export function BoardInspector({
@@ -56,6 +59,7 @@ export function BoardInspector({
   onSpotFault,
   onMissSpot,
   revealSignal = 0,
+  onCount,
 }: BoardInspectorProps) {
   const { reducedMotion } = useMotionPreference();
 
@@ -354,6 +358,11 @@ export function BoardInspector({
   const effectiveFlags = huntMode
     ? BOARD_FAULTS.map((_, i) => Boolean(foundFlags?.[i]))
     : revealedFlags;
+  const shownCount = effectiveFlags.filter(Boolean).length;
+
+  useEffect(() => {
+    onCount?.(shownCount);
+  }, [shownCount, onCount]);
 
   return (
     <div
@@ -534,6 +543,7 @@ function BoardInner({
     'Five faults on this board. Can you find them without the AI?'
   );
   const [revealSignal, setRevealSignal] = useState(0);
+  const [found, setFound] = useState(0);
 
   // If nobody touches it for ~6 seconds while in view, run the scan automatically (not under reduced motion)
   useEffect(() => {
@@ -579,10 +589,12 @@ function BoardInner({
   };
 
   return (
-    <div className="page-edge-left page-edge-right relative flex min-h-[100svh] w-full flex-col justify-center gap-7 pt-24 pb-10 lg:h-[100svh] lg:pt-22 lg:pb-8">
-      {/* Copy on the left margin, the question on the right margin, the board under both */}
-      <div className="flex w-full flex-col justify-between gap-6 lg:flex-row lg:items-end">
-        <div className="max-w-[680px]">{copyColumn}</div>
+    <div className="page-edge-left page-edge-right relative grid min-h-[100svh] w-full grid-cols-1 content-center items-center gap-8 pt-24 pb-[62vw] sm:pb-[52vw] lg:h-[100svh] lg:grid-cols-[minmax(0,4.5fr)_minmax(0,7.5fr)] lg:gap-12 lg:pt-22 lg:pb-[16vw]">
+      {/* One light on the board below comes on for every fault found */}
+      <BoardWorld active={isInView} still={reducedMotion} found={found} />
+
+      <div className="flex flex-col gap-7 lg:gap-8">
+        {copyColumn}
 
         <div className="glass-panel flex w-full max-w-[390px] flex-col gap-3 rounded-[22px] p-5">
           <p className="text-[16px] leading-snug" aria-live="polite">
@@ -615,35 +627,24 @@ function BoardInner({
         </div>
       </div>
 
-      {/* Desktop: a wide window onto the board; every fault stays inside it */}
-      <div
-        className="hidden min-h-0 w-full flex-1 overflow-hidden rounded-[24px] shadow-[0_16px_40px_-28px_rgba(0,0,0,0.22)] lg:block"
-        style={{ viewTransitionName }}
-      >
-        <BoardInspector
-          mode="cover"
-          autoSweepActive={false}
-          huntMode={huntMode}
-          foundFlags={foundFlags}
-          onSpotFault={handleSpotFault}
-          onMissSpot={handleMiss}
-          revealSignal={revealSignal}
-          className="h-full w-full"
-        />
-      </div>
-
-      {/* Phones and tablets: the whole 16:10 board */}
-      <div className="w-full overflow-hidden rounded-[18px] lg:hidden">
-        <BoardInspector
-          mode="contain-band"
-          autoSweepActive={false}
-          huntMode={huntMode}
-          foundFlags={foundFlags}
-          onSpotFault={handleSpotFault}
-          onMissSpot={handleMiss}
-          revealSignal={revealSignal}
-          className="aspect-[16/10] w-full"
-        />
+      {/* The whole 16:10 board, so every fault is inside the frame */}
+      <div className="flex w-full justify-end">
+        <div
+          className="w-full max-w-[min(100%,calc(54svh*1.6))] overflow-hidden rounded-[20px] shadow-[0_16px_40px_-28px_rgba(0,0,0,0.22)]"
+          style={{ viewTransitionName }}
+        >
+          <BoardInspector
+            mode="contain-band"
+            autoSweepActive={false}
+            huntMode={huntMode}
+            foundFlags={foundFlags}
+            onSpotFault={handleSpotFault}
+            onMissSpot={handleMiss}
+            revealSignal={revealSignal}
+            onCount={setFound}
+            className="aspect-[16/10] w-full"
+          />
+        </div>
       </div>
     </div>
   );

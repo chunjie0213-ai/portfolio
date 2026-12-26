@@ -35,7 +35,7 @@ export function GlassSegmented({
     <div
       role="group"
       aria-label={label}
-      className={`glass-control inline-flex items-center rounded-full p-1 ${className}`}
+      className={`glass-control glass-track inline-flex items-center rounded-full p-1 ${className}`}
     >
       {options.map((opt, i) => {
         const isActive = i === activeIndex;

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { PROFILE_CONFIG } from '../data/portfolio.config';
 import { useRouter } from '../hooks/useRouter';
 
@@ -8,6 +9,31 @@ import { useRouter } from '../hooks/useRouter';
  */
 export function TopBar() {
   const { pathname, navigate } = useRouter();
+  const barRef = useRef<HTMLElement | null>(null);
+
+  // Which surface is behind the menu: a project's coloured wall, or a white page?
+  useEffect(() => {
+    let timer = 0;
+    const look = () => {
+      timer = 0;
+      // At the page's edge, where the menu itself is never in the way
+      const behind = document.elementFromPoint(4, 38);
+      if (barRef.current) {
+        barRef.current.dataset.on = behind?.closest('[data-wall]') ? 'wall' : 'page';
+      }
+    };
+    const schedule = () => {
+      if (!timer) timer = window.setTimeout(look, 90);
+    };
+    schedule();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
+  }, [pathname]);
 
   const handleHome = (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
@@ -30,7 +56,7 @@ export function TopBar() {
   };
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-50">
+    <header ref={barRef} className="pointer-events-none fixed inset-x-0 top-0 z-50">
       <nav
         aria-label="Primary"
         className="page-edge-left page-edge-right flex h-16 w-full items-center justify-between lg:h-[76px]"

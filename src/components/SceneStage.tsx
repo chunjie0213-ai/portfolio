@@ -57,7 +57,8 @@ export function SceneStage({ project, index, children }: SceneStageProps) {
 
     const observer = new IntersectionObserver(
       (entries) => {
-        const entry = entries[0];
+        // A busy page can deliver several entries at once; only the last one is still true
+        const entry = entries[entries.length - 1];
         const visible = Boolean(entry?.isIntersecting && entry.intersectionRatio >= 0.35);
         setIsInView(visible);
         if (visible) {
@@ -189,11 +190,11 @@ export function SceneStage({ project, index, children }: SceneStageProps) {
   );
 
   const copyColumn = (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4 short:gap-2">
       {titleElement}
       <MaskReveal active={hasArrived} delay={0.13}>
         <p
-          className="max-w-[34ch] text-[17px] leading-[1.48] sm:text-[19px] xl:text-[21px]"
+          className="max-w-[34ch] text-[17px] leading-[1.48] sm:text-[19px] xl:text-[21px] short:text-[18px]"
           style={{ color: '#1D1D1F' }}
         >
           {project.line}
@@ -215,7 +216,8 @@ export function SceneStage({ project, index, children }: SceneStageProps) {
       <section
         ref={outerRef}
         data-scene-stack="true"
-        data-field={project.color.field}
+        data-world={project.slug}
+        data-wall=""
         aria-label={project.title}
         className={reducedMotion ? 'relative w-full' : 'relative w-full lg:sticky lg:top-0'}
         style={{

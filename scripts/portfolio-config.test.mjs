@@ -80,7 +80,7 @@ test('every image and video in the data exists, and every shipped one is used', 
     assert.ok(fs.statSync(full).size > 5000, `File too small: ${src}`);
   }
   const allSource = visibleSources.join('\n');
-  for (const folder of ['projects', 'demos']) {
+  for (const folder of ['shots', 'demos']) {
     for (const file of fs.readdirSync(path.join(rootDir, 'public', folder))) {
       const src = `/${folder}/${file}`;
       assert.ok(
@@ -89,6 +89,19 @@ test('every image and video in the data exists, and every shipped one is used', 
       );
     }
   }
+});
+
+test('every project has its own set, with a picture for each state', () => {
+  const sets = path.join(rootDir, 'public', 'sets');
+  const wanted = [
+    'market', 'site-0', 'site-1', 'board', 'topic', 'water-plate', 'water-gauge', 'water-0', 'water-1',
+    ...[0, 1, 2, 3, 4].flatMap((i) => [`market-${i}`, `board-${i}`]),
+    ...Array.from({ length: 50 }, (_, i) => `topic-${i}`),
+  ].map((name) => `${name}.webp`);
+  assert.deepEqual(fs.readdirSync(sets).sort(), wanted.sort());
+  const total = wanted.reduce((sum, file) => sum + fs.statSync(path.join(sets, file)).size, 0);
+  assert.ok(total < 1_600_000, 'the sets must stay light');
+  assert.equal(new Set(FEATURED_PROJECTS.map((p) => p.color.field)).size, 5, 'no two pages share a colour');
 });
 
 test('images have alt text and a size', () => {
@@ -172,10 +185,17 @@ test('no stock AI phrases or em dashes in the copy', () => {
 });
 
 test('contact details and internship window are correct', () => {
-  assert.equal(PROFILE_CONFIG.internshipWindow, 'Jun to Nov 2027');
+  assert.equal(PROFILE_CONFIG.internshipWindow, 'Jun to Oct 2027');
   assert.match(PROFILE_CONFIG.internshipLine, /5-month/);
   assert.equal(PROFILE_CONFIG.linkedinUrl, 'https://www.linkedin.com/in/tanchunjie-profile');
   assert.equal(PROFILE_CONFIG.githubUrl, 'https://github.com/chunjie0213-ai');
+});
+
+test('replaced pictures reach returning visitors', () => {
+  const { headers } = JSON.parse(read('vercel.json'));
+  for (const { source, headers: list } of headers) {
+    assert.doesNotMatch(JSON.stringify(list), /immutable/, `${source}: these file names are reused`);
+  }
 });
 
 test('new-tab links are safe', () => {
@@ -205,7 +225,7 @@ test('deployment files, share image and favicon are in place', () => {
   assert.ok(fs.existsSync(path.join(rootDir, 'public', 'favicon.svg')));
   assert.equal(read('public', '_redirects').trim(), '/* /index.html 200');
   const vercel = read('vercel.json');
-  for (const part of ['projects/', '_vercel/', 'og-cover']) assert.ok(vercel.includes(part));
+  for (const part of ['shots/', '_vercel/', 'og-cover']) assert.ok(vercel.includes(part));
   assert.ok(read('.gitignore').includes('.vercel/'));
   const html = read('index.html');
   assert.ok(html.includes('https://tanchunjie.vercel.app/og-cover.png'));
@@ -255,6 +275,10 @@ test('the chatbot in the browser gives the same answers as the original model', 
   }
   const opening = answer(CHAT_OPENING.question, () => 0);
   assert.equal(opening.text, CHAT_OPENING.answer);
+  assert.equal(opening.topicId, CHAT_OPENING.topic.id);
+  assert.equal(opening.topic, `facility_${CHAT_OPENING.topic.name.replace(' ', '_')}`);
+  assert.equal(text.topics.length, 50, 'the page draws one dot per topic');
+  assert.equal(answer(CHAT_REPLAY[0].question, () => 0).topicId, 41, 'WorkWorld lights this topic');
   const [{ from, to }] = opening.fixes;
   assert.equal(CHAT_OPENING.note, `Fixed "${from}" to "${to}". ${Math.round(opening.confidence * 100)}% sure.`);
   assert.doesNotMatch(JSON.stringify(text.answers), /\+?\d[\d -]{8,}\d|@|https?:/, 'no phone numbers, emails or links');
@@ -275,4 +299,10 @@ test('the order of things follows a reason', () => {
   // Skills sums up every project, so it comes after all of them
   const app = read('src', 'App.tsx');
   assert.ok(app.indexOf('<AlsoBuilt />') < app.indexOf('<SkillsSection />'));
+});
+
+test('scroll observers trust the newest entry, so a busy page never leaves a title hidden', () => {
+  for (const file of ['src/components/SceneStage.tsx', 'src/components/ProjectVideo.tsx']) {
+    assert.doesNotMatch(read(...file.split('/')), /entries\[0\]/, file);
+  }
 });
