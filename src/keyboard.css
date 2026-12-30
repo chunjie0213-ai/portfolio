@@ -1,0 +1,112 @@
+/* Let the real desk receive the first keystroke, even during the opening. */
+.desk .rise { pointer-events: none; }
+.desk .hold { transition: opacity .35s, transform .15s cubic-bezier(.3,1.6,.5,1), box-shadow .15s; }
+.desk .hold:hover { transform: translateY(1px); }
+.desk .hold:active { transform: translateY(4px); transition-duration: .045s; }
+.desk .hold:focus-visible { outline-color: #ffc531; }
+
+.desk .names { font-weight: 700; top: calc(var(--mid) - var(--u) * 4.02); }
+.names a { display: flex; align-items: center; gap: .55em; }
+.names b {
+  display: grid; place-items: center; width: 1.6em; height: 1.6em;
+  border: 1.5px solid; border-radius: .35em; font-size: .88em;
+  transition: transform .18s cubic-bezier(.2,1.6,.5,1);
+}
+.names [data-match] b { background: #ffc531; color: #101f48; border-color: #ffc531; transform: translateY(2px); }
+.desk .names [data-dim] { opacity: .6; }
+.desk .used { display: flex; align-items: center; gap: .75em; line-height: 1.28; }
+.used > span { animation: none; }
+.used button { font-size: .85em; text-decoration: underline; text-underline-offset: .24em; min-height: 36px; }
+.used button:hover { color: #ffc531; }
+@media (min-width: 701px) {
+  .desk { height: max(calc(100svh - 36px), calc(var(--mid) + var(--u) * 3.55 + 64px)); }
+  .desk .used { right: calc(50% - var(--u) * 7.75 + 252px); min-height: 36px; }
+  .used b { margin-right: .15em; }
+  .used b:first-child { margin-right: .55em; }
+  .desk .intro { right: calc(var(--pad) + 292px); }
+}
+@media (min-width: 701px) and (max-height: 670px), (min-width: 701px) and (max-width: 1000px) {
+  .desk { --mid: max(calc(50svh + var(--u) * .5), calc(var(--u) * 4.1 + 106px)); min-height: calc(var(--mid) + var(--u) * 3.55 + 88px); }
+  .desk .names { font-size: min(13px, calc(var(--u) * .225)); }
+  .desk .intro { left: var(--pad); }
+}
+
+/* Only the keys that answer a question move. The hit areas stay put. */
+.desk .k::before, .desk .k .live {
+  transition: transform .17s cubic-bezier(.22,1.5,.45,1), opacity .12s;
+}
+.desk .k:active::before, .desk .k[data-lit]::before {
+  opacity: 1; transform: translateY(.8%) scale(.993); transition-duration: .05s;
+}
+.desk .k[data-lit]::after { animation: cap-in .14s ease-out; }
+@keyframes cap-in { from { opacity: 0; } }
+.desk .k:active .live { transform: translateY(1%) scale(.987); transition-duration: .05s; }
+.desk .k[data-off]::after { opacity: .76 !important; }
+.desk .k:focus-visible { z-index: 2; outline-color: #ffbd12; outline-offset: 0; }
+.desk .k[data-lit]:focus-visible { outline-color: #10265b; outline-offset: -6px; }
+.desk .live.clip, .desk .scan img { object-fit: contain; background: #07080b; }
+.desk .phones-live img { width: min(26cqw, 37cqh); height: auto; margin: 0; align-self: center; animation-name: phone-shift; }
+@keyframes phone-shift { from { transform: translateY(2%); } to { transform: translateY(-2%); } }
+.desk .scan i { animation-name: board-hit; }
+@keyframes board-hit {
+  0%, 58%, 100% { opacity: 0; transform: scale(1.2); }
+  4%, 52% { opacity: 1; transform: none; }
+}
+.desk .live:not([data-play]) :is(b,em) { animation: none; }
+
+/* The photographed cap switches at contact. Its letter rebounds with it. */
+.words { pointer-events: none; }
+.desk .words span {
+  left: calc(var(--u) * var(--x) + var(--col) * var(--w));
+  top: calc(var(--u) * var(--y) + var(--line) * var(--w));
+  animation: key-return .2s cubic-bezier(.15,.75,.35,1) backwards;
+  animation-delay: calc(var(--i) * 16ms);
+}
+.words[data-typing] span { animation-delay: 0s; }
+.desk .words i { font-size: calc(var(--u) * .52); font-weight: 800; }
+@keyframes key-return {
+  0% { transform: translateY(3%) scale(.96); }
+  64% { transform: translateY(-1%) scale(1.005); }
+  100% { transform: none; }
+}
+@media (max-width: 700px) {
+  .desk .used { justify-content: space-between; bottom: max(12px, env(safe-area-inset-bottom)); }
+  .used button { min-width: 48px; color: #123b99; }
+  .desk .intro h1 { font-size: clamp(19px, 6.5vw, 44px); }
+  .desk .hold { top: calc(var(--u) * 2.64 - 48px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .desk :is(.rise,.hold) { display: none; }
+  .desk .k:active .live, .desk .k::before, .desk .names b { transform: none; }
+}
+@media (max-width: 700px) {
+  .desk .used > span { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .85em; }
+  .desk .used a { display: inline-flex; align-items: center; min-height: 32px; }
+  .desk .used button:hover { color: var(--ink); }
+}
+@media (max-width: 359px) and (max-width: 700px) {
+  .desk .hold { font-size: 12px; padding-inline: 9px; min-height: 34px; }
+}
+@media (max-width: 700px) {
+}
+/* The leaf shadows move. Both layers are invisible until the video plays, so the photograph below is always the fallback.
+   No opacity, z-index or isolation on .wind itself: the video has to multiply with the photograph.
+   The two curves belong together: with them the shadows keep their depth while one picture replaces the other. */
+.wind { position: absolute; inset: 0; pointer-events: none; }
+.photo .wind > * { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .8s linear; }
+.photo .wind > video { mix-blend-mode: multiply; transition-timing-function: cubic-bezier(.4, .2, .67, .5); }
+.photo .wind:not([data-on]) > * { transition-duration: .4s; }
+.photo .wind[data-on] > * { opacity: 1; }
+.photo .wind[data-on] > video { transition-timing-function: cubic-bezier(.33, .5, .6, .8); }
+@media (prefers-reduced-motion: reduce) { .wind { display: none; } }
+
+.names { pointer-events: none; }
+.names a { pointer-events: auto; color: inherit; text-decoration: none; }
+@media (hover: hover) { .names a:hover b { background: #ffc531; color: #101f48; border-color: #ffc531; } }
+/* Fingers need 44px */
+@media (max-width: 1080px) {
+  .names a { min-height: 44px; margin: -15px 0; }
+  .desk .hold { min-height: 44px; }
+  .mail { padding: 8px 0; }
+  .page-bar a { min-width: 44px; }
+}

@@ -2,17 +2,20 @@
 
 Source of my portfolio site: [tanchunjie.vercel.app](https://tanchunjie.vercel.app).
 
-Five projects get a full-screen scene you can play with and a short page of their own (`/work/:slug`). Four more are listed at the bottom of the home page.
+The home page is a keyboard. My name is on the blue keys, five small screens show the main projects, and the other keys are the tools I used. You can type on it: a skill, a project name, or 1 to 5 to open a screen. On a phone each project gets its own full screen instead.
 
 ## Stack
 
-React 19, TypeScript, Vite and Tailwind CSS 4. Motion uses Framer Motion.
+React 19, TypeScript, Vite and plain CSS. The keyboard is a set of photographs rendered in Blender, with real links and buttons lying over the keys.
 
-The chatbot on the home page is the real trained network from [tarumt-ai-chatbot](https://github.com/chunjie0213-ai/tarumt-ai-chatbot), running in the browser (`src/lib/campusModel.ts`). A test compares its answers with the original model.
+Two project pages have something to try:
+
+- **TAR UMT Chatbot:** the trained network from [tarumt-ai-chatbot](https://github.com/chunjie0213-ai/tarumt-ai-chatbot) runs in the browser (`src/campusModel.ts`). A test compares its predictions with the original model.
+- **HRIPCB Vision Lab:** find the faults on a circuit board, then compare with what the model found.
 
 ## Run it
 
-Needs Node.js 20.19 or newer.
+Needs Node.js 22.18 or newer.
 
 ```bash
 git clone https://github.com/chunjie0213-ai/portfolio.git
@@ -34,11 +37,13 @@ No environment variables are needed.
 
 | Path | Contents |
 |---|---|
-| `src/data/portfolio.config.ts` | Profile text and all project content |
-| `src/components/` | Pages and interface components |
+| `src/data.ts` | Profile text and all project content |
+| `src/Board.tsx`, `src/Band.tsx`, `src/Phone.tsx` | The keyboard, the project screens and the phone version |
+| `src/ProjectDialog.tsx` | The page of each project |
+| `src/oldLinks.ts` | Sends links from the old site (`/work/...`) to the right page |
+| `public/desk/` | Photographs and short films of the keys |
 | `public/shots/`, `public/demos/` | Screenshots of the real apps and short silent recordings |
-| `scripts/portfolio-config.test.mjs` | The checks run by `npm test` |
-| `vercel.json`, `public/_redirects` | Routing and cache settings for Vercel, Netlify or Cloudflare Pages |
+| `vercel.json`, `public/_redirects` | Routing and cache settings |
 
 ## Mock data
 

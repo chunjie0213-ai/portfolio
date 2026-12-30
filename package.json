@@ -1,6 +1,6 @@
 {
   "name": "chunjie-portfolio",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,23 +8,17 @@
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "node --test scripts/portfolio-config.test.mjs",
-    "record:demos": "node scripts/record-demos.mjs"
+    "test": "node --test scripts/site.test.mjs"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
-    "framer-motion": "^14.14.0",
-    "lucide-react": "^1.77.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
-    "playwright": "^1.65.1",
-    "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
     "vite": "^8.3.8"
   }
