@@ -1,0 +1,919 @@
+/* ==========================================================================
+   Project pages & end of page
+   Loaded after style.css. Animates only transform, opacity, clip-path.
+   ========================================================================== */
+
+/* ---------- Project dialog: top key-bar & sheet container ---------- */
+.page-bar {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px max(var(--pad), calc(50% - 720px + var(--pad)));
+  background: var(--ground);
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
+}
+
+.key-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: nowrap;
+}
+
+.key-tab {
+  display: block;
+  padding-bottom: 4px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ink) 32%, var(--ground));
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.key-tab-face {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ink) 8%, var(--ground));
+  color: var(--ink);
+  border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  white-space: nowrap;
+  transition: transform .15s cubic-bezier(.3, 1.8, .5, 1), opacity .15s;
+}
+
+.key-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--sw);
+  border: 1px solid color-mix(in srgb, var(--ink) 45%, transparent);
+  flex-shrink: 0;
+}
+
+.key-num {
+  display: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.key-tab[aria-current='page'] {
+  background: var(--ink);
+}
+
+.key-tab[aria-current='page'] .key-tab-face {
+  background: var(--ink);
+  color: var(--ground);
+  border-color: var(--ink);
+  transform: translateY(3px);
+}
+
+.key-tab[aria-current='page'] .key-dot {
+  border-color: color-mix(in srgb, var(--ground) 55%, transparent);
+}
+
+@media (hover: hover) {
+  .key-tab:not([aria-current='page']):hover .key-tab-face {
+    transform: translateY(2px);
+  }
+}
+
+.key-tab:is(:active, [data-down]) .key-tab-face {
+  transform: translateY(4px);
+  transition-duration: .04s;
+}
+
+.key-tab:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+
+.page-bar .shut {
+  position: static;
+  min-height: 44px;
+  padding: 0 18px;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.page h1:focus {
+  outline: none;
+}
+
+.page .sheet {
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: clamp(20px, 3vh, 36px) var(--pad) 0;
+}
+
+/* Shared project typography & metadata */
+.page h1 {
+  font-size: clamp(36px, 4.4vw, 72px);
+  letter-spacing: -.05em;
+  line-height: .96;
+  margin-left: -.03em;
+}
+
+.page .page-line {
+  margin-top: clamp(12px, 1.6vh, 18px);
+  font-size: clamp(17px, 1.45vw, 23px);
+  font-weight: 500;
+  line-height: 1.32;
+  letter-spacing: -.015em;
+  max-width: 28em;
+}
+
+.page .mine {
+  margin-top: clamp(16px, 2.2vh, 24px);
+  font-size: clamp(16px, 1.25vw, 20px);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -.015em;
+  max-width: 30em;
+}
+
+.page-meta {
+  display: grid;
+  gap: 8px;
+  margin-top: clamp(16px, 2.2vh, 24px);
+  padding-top: 14px;
+  border-top: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+  font-size: 15px;
+}
+
+.page-meta div {
+  display: grid;
+  grid-template-columns: 5.8em 1fr;
+  gap: 10px;
+}
+
+.page-meta dt {
+  font-weight: 700;
+}
+
+.page .page-link {
+  margin-top: clamp(18px, 2.4vh, 26px);
+}
+
+.page figure {
+  margin-top: 0;
+  max-width: none;
+}
+
+.page figcaption {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+/* Film bezel matching keyboard screen framing */
+.page figure.film .film-frame {
+  padding: 8px;
+  border-radius: 14px;
+  background: #0b0c10;
+}
+
+.page figure.film video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.film-toggle {
+  flex-shrink: 0;
+}
+
+/* ---------- First-screen hero split (MYLawatan, mySumber, Chatbot, Small) ---------- */
+.hero-split {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: start;
+  gap: clamp(24px, 3.6vw, 56px);
+}
+
+.hero-media figure img {
+  border-radius: 12px;
+  border: 2px solid color-mix(in srgb, var(--ink) 18%, transparent);
+}
+
+/* ---------- 1. MYLawatan: travel postcards & story flow ---------- */
+.sheet[data-slug='mylawatan'] .postcard-hero img,
+.sheet[data-slug='mylawatan'] .postcard-pair img,
+.sheet[data-slug='mylawatan'] .band-wide > figure:not(.film) img {
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+}
+
+.band-wide {
+  margin-top: clamp(36px, 5.5vh, 64px);
+}
+
+.postcard-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(20px, 3vw, 44px);
+  margin-top: clamp(24px, 4vh, 44px);
+}
+
+.postcard-drop {
+  margin-top: clamp(24px, 4vw, 56px);
+}
+
+/* ---------- 2. mySumber: 3 phones on first screen + utility ledger ---------- */
+.hero-phones {
+  grid-template-columns: minmax(0, 4.5fr) minmax(0, 7.5fr);
+  align-items: start;
+}
+
+.page .hero-phones .phones {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 1.8vw, 24px);
+  max-width: none;
+  margin-inline: 0;
+}
+
+.page .hero-phones .phones figure img {
+  border-radius: clamp(16px, 1.8vw, 26px);
+  border: 4px solid #042434;
+}
+
+.page .hero-phones .phones figcaption {
+  font-size: 14px;
+  justify-content: center;
+  text-align: center;
+}
+
+@media (min-width: 901px) and (min-width: 701px) {
+  .phone-mid:not([data-wait]) {
+    transform: translateY(18px);
+  }
+}
+
+.meter-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(20px, 3vw, 40px);
+  margin: clamp(44px, 7vh, 76px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.page .meter-facts li {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 0 0;
+  border-top: 2px solid color-mix(in srgb, currentColor 42%, transparent);
+  font-size: clamp(18px, 1.55vw, 24px);
+  font-weight: 600;
+  letter-spacing: -.025em;
+  line-height: 1.25;
+}
+
+.meter-num {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  opacity: .68;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 3. ConstructGuard: control-room spec sheet ---------- */
+.cg-head {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  align-items: end;
+  gap: 20px clamp(24px, 3.6vw, 56px);
+  padding-bottom: clamp(18px, 2.6vh, 26px);
+  border-bottom: 2px solid color-mix(in srgb, var(--ink) 30%, transparent);
+}
+
+.cg-head-side .page-meta {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.cg-head-side .page-link {
+  margin-top: 14px;
+}
+
+.cg-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 7.2fr) minmax(0, 4.8fr);
+  align-items: start;
+  gap: clamp(24px, 3.4vw, 52px);
+  margin-top: clamp(20px, 2.8vh, 30px);
+}
+
+.cg-notes {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(18px, 2.8vh, 28px);
+}
+
+.cg-notes .mine {
+  margin-top: 0;
+  font-size: clamp(18px, 1.45vw, 23px);
+}
+
+.page .cg-fact {
+  margin: 0;
+  padding-top: 18px;
+  border-top: 2px solid color-mix(in srgb, var(--ink) 30%, transparent);
+  font-size: clamp(20px, 1.9vw, 30px);
+  line-height: 1.18;
+}
+
+.cg-audit {
+  margin-top: clamp(36px, 6vh, 64px);
+}
+
+.cg-audit figure img {
+  border: 2px solid color-mix(in srgb, var(--ink) 28%, transparent);
+  border-radius: 12px;
+}
+
+.cg-rules {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(20px, 3vw, 40px);
+  margin: clamp(28px, 4.5vh, 48px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.page .cg-rules li {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 0 0;
+  border-top: 2px solid color-mix(in srgb, currentColor 36%, transparent);
+  font-size: clamp(18px, 1.6vw, 24px);
+}
+
+/* ---------- 4. HRIPCB Vision Lab: inspection workbench on screen 1 ---------- */
+.pcb-head {
+  display: grid;
+  grid-template-columns: minmax(0, 5.5fr) minmax(0, 6.5fr);
+  align-items: end;
+  gap: 18px clamp(24px, 3.6vw, 56px);
+  padding-bottom: clamp(16px, 2.2vh, 24px);
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 26%, transparent);
+}
+
+.pcb-head h1 {
+  font-size: clamp(32px, 3.8vw, 60px);
+}
+
+.pcb-head-side .mine {
+  margin-top: 0;
+  font-size: clamp(16px, 1.2vw, 19px);
+}
+
+.pcb-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 24px;
+  margin-top: 12px;
+}
+
+.pcb-meta-row .page-meta {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+  font-size: 14px;
+  gap: 4px;
+}
+
+.pcb-meta-row .page-link {
+  margin-top: 0;
+}
+
+.page .try.pcb-bench {
+  display: grid;
+  grid-template-columns: minmax(0, 8.2fr) minmax(0, 3.8fr);
+  align-items: start;
+  gap: clamp(20px, 2.8vw, 40px);
+  margin-top: clamp(18px, 2.4vh, 26px);
+  max-width: none;
+}
+
+.pcb-bench .board {
+  margin-top: 0;
+  border: 2px solid color-mix(in srgb, #fff 28%, transparent);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #072d1a;
+}
+
+.pcb-bench .board img {
+  border-radius: 0;
+}
+
+.pcb-bench .board[data-done] {
+  cursor: default;
+}
+
+.pcb-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.page .try.pcb-bench h2 {
+  font-size: clamp(22px, 2vw, 32px);
+  line-height: 1.12;
+  letter-spacing: -.03em;
+  max-width: 14em;
+}
+
+.pcb-slots {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pcb-slots li {
+  display: grid;
+  place-items: center;
+  min-height: 26px;
+  border-radius: 4px;
+  background: color-mix(in srgb, #fff 14%, transparent);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, #fff 78%, transparent);
+}
+
+.pcb-slots li[data-state='yours'] {
+  background: #fff;
+  color: #0d5230;
+}
+
+.pcb-slots li[data-state='model'] {
+  background: #ffd84a;
+  color: #231a05;
+}
+
+.pcb-bench .try-foot {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  margin-top: 0;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.page .pcb-btn {
+  --cap: #ffd84a;
+  --on: #231a05;
+  --side: #9e7300;
+  font-weight: 700;
+}
+
+.page .pcb-btn:focus-visible {
+  outline: 3px solid #ffd84a;
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+
+.pcb-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(20px, 3vw, 40px);
+  margin-top: clamp(36px, 6vh, 60px);
+}
+
+.page .pcb-facts li {
+  font-size: clamp(19px, 1.7vw, 26px);
+  line-height: 1.25;
+}
+
+.lab-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(20px, 2.8vw, 40px);
+  margin-top: clamp(28px, 4.5vh, 48px);
+}
+
+.lab-pair img {
+  border: 2px solid color-mix(in srgb, #fff 24%, transparent);
+  border-radius: 10px;
+}
+
+/* ---------- 5. TAR UMT Chatbot: live campus console on screen 1 ---------- */
+.hero-chat {
+  grid-template-columns: minmax(0, 4.8fr) minmax(0, 7.2fr);
+}
+
+.page .try.chat {
+  margin-top: 0;
+  max-width: none;
+}
+
+.chat-box {
+  display: flex;
+  flex-direction: column;
+  border: 2px solid var(--ink);
+  border-bottom-width: 7px;
+  border-radius: 16px;
+  background: #fff;
+  color: var(--ink);
+  overflow: hidden;
+}
+
+.chat-head {
+  padding: 16px 20px;
+  background: var(--ink);
+  color: #fff;
+}
+
+.page .try.chat h2 {
+  font-size: clamp(18px, 1.45vw, 22px);
+  font-weight: 600;
+  letter-spacing: -.02em;
+  line-height: 1.2;
+  max-width: none;
+}
+
+.page .chat .slips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 0;
+  padding: 14px 20px;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  background: color-mix(in srgb, var(--ink) 7%, #fff);
+}
+
+.page .chat .slips button {
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: 9px;
+  border: 1.5px solid var(--ink);
+  background: #fff;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform .14s cubic-bezier(.3, 1.8, .5, 1);
+}
+
+.page .chat .slips button[data-active] {
+  background: var(--ink);
+  color: #fff;
+}
+
+@media (hover: hover) {
+  .page .chat .slips button:hover {
+    transform: translateY(1.5px);
+    text-decoration: none;
+  }
+}
+
+.page .chat .slips button:is(:active, [data-down]) {
+  transform: translateY(3px);
+  transition-duration: .04s;
+}
+
+.page .chat .answer {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  min-height: 220px;
+  padding: 20px;
+}
+
+.answer-hint {
+  font-size: 16px;
+  color: #4d3e6b;
+  margin-top: auto;
+  margin-bottom: auto;
+}
+
+.answer-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: reply-in .26s cubic-bezier(.2, .8, .2, 1);
+}
+
+@keyframes reply-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.answer-asked {
+  align-self: flex-end;
+  padding: 9px 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ink) 13%, #fff);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.page .chat .answer-text {
+  margin: 0;
+  font-size: clamp(17px, 1.45vw, 22px);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -.015em;
+  max-width: 34em;
+}
+
+.answer-meta {
+  font-size: 14px;
+  color: #433361;
+  padding-top: 8px;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+}
+
+.page .chat form {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 0;
+  padding: 12px 16px;
+  border-top: 2px solid var(--ink);
+  border-bottom: 0;
+}
+
+.page .chat form:focus-within {
+  border-bottom-width: 0;
+  padding-bottom: 12px;
+}
+
+.page .chat input {
+  min-height: 46px;
+  font-size: clamp(17px, 1.4vw, 21px);
+  letter-spacing: -.015em;
+}
+
+.chat-evidence {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  align-items: start;
+  gap: clamp(24px, 3.6vw, 52px);
+  margin-top: clamp(36px, 6vh, 64px);
+}
+
+.chat-evidence figure img {
+  border: 2px solid color-mix(in srgb, var(--ink) 20%, transparent);
+  border-radius: 12px;
+}
+
+.chat-evidence .facts {
+  margin-top: 0;
+}
+
+.chat-evidence .facts li {
+  font-size: clamp(18px, 1.55vw, 24px);
+  padding: 18px 0;
+}
+
+.chat-evidence .facts li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* ---------- Small project dialog layout ---------- */
+.hero-small {
+  grid-template-columns: minmax(0, 4.6fr) minmax(0, 7.4fr);
+}
+
+/* ---------- Footer & Next Keycap handoff ---------- */
+.page footer.page-foot {
+  margin-top: clamp(44px, 7vh, 72px);
+  padding-bottom: clamp(32px, 5vh, 56px);
+}
+
+.page .next {
+  display: block;
+  margin-top: 24px;
+  padding: 0 0 9px;
+  border-top: 0;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--next-ground) 64%, #000);
+  text-decoration: none;
+  font-size: 16px;
+  letter-spacing: 0;
+  line-height: 1.2;
+  transform: none;
+  transition: none;
+}
+
+.next-face {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: clamp(22px, 3vw, 34px) clamp(22px, 3.2vw, 38px);
+  border-radius: 20px;
+  background: var(--next-ground);
+  color: var(--next-ink);
+  border: 2px solid color-mix(in srgb, var(--next-ink) 18%, transparent);
+  transition: transform .16s cubic-bezier(.3, 1.8, .5, 1);
+}
+
+.next-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+}
+
+.page .next .next-label,
+.page .next .next-num {
+  display: inline;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: none;
+}
+
+.next-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.next-title {
+  display: block;
+  font-size: clamp(30px, 4.2vw, 68px);
+  font-weight: 700;
+  letter-spacing: -.05em;
+  line-height: .98;
+}
+
+.page .next .next-line {
+  display: block;
+  margin: 4px 0 0;
+  font-size: clamp(16px, 1.35vw, 21px);
+  font-weight: 500;
+  letter-spacing: -.01em;
+  line-height: 1.35;
+  max-width: 34em;
+}
+
+@media (hover: hover) {
+  .page .next:hover {
+    transform: none;
+    text-decoration: none;
+  }
+  .page .next:hover .next-face {
+    transform: translateY(3px);
+  }
+}
+
+.page .next:is(:active, [data-down]) .next-face {
+  transform: translateY(8px);
+  transition-duration: .04s;
+}
+
+.page .next:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 5px;
+  border-radius: 20px;
+}
+
+/* ---------- Compact laptop (1024x768) refinements ---------- */
+@media (max-width: 1120px) {
+  .key-tab-face {
+    padding: 0 9px;
+    font-size: 12px;
+    gap: 6px;
+  }
+  .hero-split,
+  .hero-phones,
+  .hero-chat,
+  .hero-small {
+    gap: 24px;
+  }
+  .page .try.pcb-bench {
+    grid-template-columns: minmax(0, 7.6fr) minmax(0, 4.4fr);
+    gap: 22px;
+  }
+}
+
+/* ---------- Tablets & phones ---------- */
+@media (max-width: 900px), (max-width: 700px) {
+  .hero-split,
+  .hero-phones,
+  .hero-chat,
+  .hero-small,
+  .cg-head,
+  .cg-stage,
+  .pcb-head,
+  .page .try.pcb-bench,
+  .chat-evidence,
+  .postcard-pair,
+  .lab-pair,
+  .meter-facts,
+  .cg-rules,
+  .pcb-facts {
+    grid-template-columns: 1fr;
+  }
+  .postcard-drop {
+    margin-top: 0;
+  }
+  .page .hero-phones .phones {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .page .chat .answer {
+    min-height: 160px;
+  }
+}
+
+@media (max-width: 860px) {
+  .key-strip {
+    gap: 6px;
+  }
+  .key-tab-face {
+    min-height: 40px;
+    min-width: 40px;
+    padding: 0 8px;
+    justify-content: center;
+  }
+  .key-name {
+    display: none;
+  }
+  .key-num {
+    display: inline;
+  }
+}
+
+@media (max-width: 420px) {
+  .page-bar {
+    gap: 10px;
+    padding-inline: 16px;
+  }
+  .key-strip {
+    gap: 4px;
+  }
+  .key-tab-face {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 6px;
+    gap: 5px;
+  }
+  .page-bar .shut {
+    padding: 0 14px;
+  }
+}
+
+@media (max-width: 680px) {
+  .page .hero-phones .phones {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    max-width: 300px;
+    margin-inline: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .key-tab:hover .key-tab-face,
+  .key-tab:active .key-tab-face,
+  .page .next:hover .next-face,
+  .page .next:active .next-face,
+  .pcb-btn:hover,
+  .pcb-btn:active,
+  .page .chat .slips button:hover,
+  .page .chat .slips button:active {
+    transform: none !important;
+  }
+}
+
+/* The focus ring is always the text colour of the page, so it can be seen on every ground */
+.page :focus-visible, .band :focus-visible { outline-color: var(--ink); }
+.page .next:focus-visible { outline-offset: 4px; }
+.page .chat .slips button { min-height: 44px; }
+@media (prefers-reduced-motion: reduce) { .miss { opacity: 1; } }
+.cross { position: absolute; width: 34px; height: 34px; margin: -17px; pointer-events: none; background: linear-gradient(#ffd84a, #ffd84a) 50% / 3px 100% no-repeat, linear-gradient(#ffd84a, #ffd84a) 50% / 100% 3px no-repeat; outline: 1px solid #0b2410; outline-offset: -1px; }
